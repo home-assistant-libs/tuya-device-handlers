@@ -10,7 +10,7 @@ from tuya_device_handlers.registry import QuirksRegistry
 def test_quirk_overrides_category_and_adds_fan_datapoints(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
-    """Verify category override and missing fan datapoints without and with the quirk."""
+    """Verify category override and fan datapoints with and without quirk."""
     device = create_device("xdd_jaw7hqx0ulo3bkbi.json")
     added_dpcodes = (
         "fan_switch",
