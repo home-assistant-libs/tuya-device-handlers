@@ -1,8 +1,9 @@
 """Quirk for the unvgwjvxa1dgmzjz smart litter box.
 
-The cloud definition omits the device status, the daily visit counter and a
-RAW payload containing the latest cat weight and visit duration. It also
-labels dpId 7 as the daily counter although that datapoint reports deltas.
+The cloud definition omits the device status, the daily visit counter, three
+configuration switches and a RAW payload containing the latest cat weight and
+visit duration. It also labels dpId 7 as the daily counter although that
+datapoint reports deltas.
 
 See https://github.com/home-assistant/core/pull/193823.
 """
@@ -52,10 +53,25 @@ from tuya_device_handlers.const import DPMode
         scale=0,
         step=1,
     )
+    .add_dpid_boolean(
+        dpid=111,
+        dpcode="infrared_sensor_off",
+        dpmode=DPMode.READ | DPMode.WRITE,
+    )
     .add_dpid_raw(
         dpid=113,
         dpcode="cat_data",
         dpmode=DPMode.READ,
+    )
+    .add_dpid_boolean(
+        dpid=114,
+        dpcode="child_lock",
+        dpmode=DPMode.READ | DPMode.WRITE,
+    )
+    .add_dpid_boolean(
+        dpid=119,
+        dpcode="store_full_notify",
+        dpmode=DPMode.READ | DPMode.WRITE,
     )
     .register(TUYA_QUIRKS_REGISTRY)
 )

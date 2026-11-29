@@ -22,13 +22,25 @@ def test_quirk_adds_missing_datapoints(
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         assert 24 not in device.local_strategy
         assert 106 not in device.local_strategy
+        assert 111 not in device.local_strategy
         assert 113 not in device.local_strategy
+        assert 114 not in device.local_strategy
+        assert 119 not in device.local_strategy
 
     filled_quirks_registry.initialise_device_quirk(device)
 
     assert device.local_strategy[24]["status_code"] == "status"
     assert device.local_strategy[106]["status_code"] == "excretion_times_day"
+    assert device.local_strategy[111]["status_code"] == "infrared_sensor_off"
     assert device.local_strategy[113]["status_code"] == "cat_data"
+    assert device.local_strategy[114]["status_code"] == "child_lock"
+    assert device.local_strategy[119]["status_code"] == "store_full_notify"
+    assert "infrared_sensor_off" in device.function
+    assert "infrared_sensor_off" in device.status_range
+    assert "child_lock" in device.function
+    assert "child_lock" in device.status_range
+    assert "store_full_notify" in device.function
+    assert "store_full_notify" in device.status_range
     assert device.status_range["excretion_times_day"].report_type is None
     assert device.status_range["excretion_times_total"].report_type == "sum"
 
