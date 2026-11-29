@@ -73,5 +73,10 @@ from tuya_device_handlers.const import DPMode
         dpcode="store_full_notify",
         dpmode=DPMode.READ | DPMode.WRITE,
     )
+    .add_dpid_boolean(
+        dpid=126,
+        dpcode="level_cat_litter",
+        dpmode=DPMode.READ | DPMode.WRITE,
+    )
     .register(TUYA_QUIRKS_REGISTRY)
 )
