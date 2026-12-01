@@ -29,7 +29,9 @@ _REDACTED_DPCODES = {
 @pytest.mark.parametrize("device_code", _DEVICE_MOCKS)
 def test_fixtures_valid(device_code: str) -> None:
     """Ensure Tuya fixture files are valid."""
-    with open(f"tests/fixtures/devices/{device_code}.json") as fixture_file:
+    with open(
+        f"tests/fixtures/devices/{device_code}.json", encoding="utf-8"
+    ) as fixture_file:
         details: dict[str, Any] = json.load(fixture_file)
     for key in _EXCLUDE_KEYS:
         assert key not in details, (
