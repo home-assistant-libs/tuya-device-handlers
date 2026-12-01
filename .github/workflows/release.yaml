@@ -30,7 +30,7 @@ jobs:
       - name: 🏗 Set up uv and Python ${{ env.DEFAULT_PYTHON }}
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
-          version: "0.13.10"
+          version: "0.13.11"
           python-version: ${{ env.DEFAULT_PYTHON }}
           # No cache on release builds, to avoid cache poisoning
           enable-cache: false
