@@ -11,16 +11,16 @@ _DEVICES_DIR = (
     / "devices"
 )
 _QUIRK_MODULES = sorted(
-    str(path.relative_to(_DEVICES_DIR))
+    path.relative_to(_DEVICES_DIR)
     for path in _DEVICES_DIR.glob("*/*.py")
     if path.name != "__init__.py"
 )
 
 
 @pytest.mark.parametrize("module", _QUIRK_MODULES)
-def test_quirk_module_naming(module: str) -> None:
+def test_quirk_module_naming(module: pathlib.Path) -> None:
     """Ensure quirk modules are named `<category>_<product_id>.py`."""
-    category, _, name = module.partition("/")
+    category, name = module.parts
     assert name.startswith(f"{category}_"), (
         f"Quirk module `{module}` should be named"
         f" `{category}/{category}_<product_id>.py`"
