@@ -24,21 +24,6 @@ RW_MODE = DPMode.READ | DPMode.WRITE
     .applies_to(product_id="jaw7hqx0ulo3bkbi")
     .override_category("fsd")
     .add_dpid_boolean(
-        dpid=20,
-        dpcode="switch_led",
-        dpmode=RW_MODE,
-    )
-    .add_dpid_integer(
-        dpid=22,
-        dpcode="bright_value",
-        dpmode=RW_MODE,
-        unit="",
-        min=10,
-        max=1000,
-        scale=0,
-        step=1,
-    )
-    .add_dpid_boolean(
         dpid=101,
         dpcode="fan_switch",
         dpmode=RW_MODE,
