@@ -1,0 +1,326 @@
+{
+  "custom_components": {
+    "xiaozhi_mcp": {
+      "documentation": "https://github.com/mac8005/xiaozhi-mcp-ha",
+      "version": "0.0.29",
+      "requirements": [
+        "websockets==15.0.1"
+      ]
+    },
+    "xiaomi_cloud_map_extractor": {
+      "documentation": "https://github.com/PiotrMachowski/Home-Assistant-custom-components-Xiaomi-Cloud-Map-Extractor",
+      "version": "v2.2.5",
+      "requirements": [
+        "pillow",
+        "pybase64",
+        "python-miio",
+        "requests",
+        "pycryptodome"
+      ]
+    },
+    "glass_sidebar": {
+      "documentation": "https://github.com/roykolk20-design/Home-Assistant-Glasssidebar",
+      "version": "1.8.2",
+      "requirements": []
+    },
+    "frosted_glass_manager": {
+      "documentation": "https://github.com/wessamlauf/frosted-glass-manager",
+      "version": "1.4.0",
+      "requirements": []
+    },
+    "bubble_card_tools": {
+      "documentation": "https://github.com/Clooos/Bubble-Card-Tools",
+      "version": "1.1.1",
+      "requirements": []
+    },
+    "neatsvor": {
+      "documentation": "https://github.com/CoderAS-ru/hass-neatsvor",
+      "version": "2.2.3",
+      "requirements": [
+        "numpy>=1.21.0",
+        "aiofiles>=22.0.0",
+        "aiomqtt>=2.0.0",
+        "paho-mqtt>=1.6.0",
+        "mdi-pil>=1.1.7"
+      ]
+    },
+    "ui_lovelace_minimalist": {
+      "documentation": "https://ui-lovelace-minimalist.github.io/UI/",
+      "version": "v1.5.10",
+      "requirements": [
+        "aiofiles>=0.8.0"
+      ]
+    },
+    "iphonedetect": {
+      "documentation": "https://github.com/mudape/iphonedetect",
+      "version": "2.5.0",
+      "requirements": [
+        "pyroute2==0.9.6"
+      ]
+    }
+  },
+  "integration_manifest": {
+    "domain": "tuya",
+    "name": "Tuya",
+    "categories": [
+      "hubs_protocols.smart_home_hubs"
+    ],
+    "codeowners": [
+      "Tuya",
+      "zlinoliver"
+    ],
+    "config_flow": true,
+    "connectivity": [
+      "cloud"
+    ],
+    "dependencies": [
+      "ffmpeg"
+    ],
+    "dhcp": [
+      {
+        "macaddress": "105A17*"
+      },
+      {
+        "macaddress": "10D561*"
+      },
+      {
+        "macaddress": "1869D8*"
+      },
+      {
+        "macaddress": "381F8D*"
+      },
+      {
+        "macaddress": "508A06*"
+      },
+      {
+        "macaddress": "68572D*"
+      },
+      {
+        "macaddress": "708976*"
+      },
+      {
+        "macaddress": "7CF666*"
+      },
+      {
+        "macaddress": "84E342*"
+      },
+      {
+        "macaddress": "D4A651*"
+      },
+      {
+        "macaddress": "D81F12*"
+      }
+    ],
+    "documentation": "https://www.home-assistant.io/integrations/tuya",
+    "integration_type": "hub",
+    "iot_class": "cloud_push",
+    "loggers": [
+      "tuya_sharing"
+    ],
+    "requirements": [
+      "tuya-device-handlers==0.0.34",
+      "tuya-device-sharing-sdk==0.2.15"
+    ],
+    "is_built_in": true,
+    "overwrites_built_in": false
+  },
+  "setup_times": {
+    "null": {
+      "setup": 0.0005560259996855166
+    },
+    "01M8VN8G1SCEW9FR0BJTFC1PK7": {
+      "wait_import_platforms": -0.19268077600008837,
+      "config_entry_setup": 11.66300452500036
+    }
+  },
+  "data": {
+    "endpoint": "https://apigw.tuyaeu.com",
+    "terminal_id": "",
+    "mqtt_connected": true,
+    "disabled_by": null,
+    "disabled_polling": false,
+    "id": "",
+    "name": "\u0414\u0432\u043e\u0439\u043d\u043e\u0439 \u0432\u044b\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u044c \u0432 \u0433\u0430\u0440\u0430\u0436\u0435",
+    "category": "wxkg",
+    "product_id": "dfgbtub0",
+    "product_name": "Smart Zigbee M2 Switch",
+    "online": true,
+    "sub": true,
+    "time_zone": "+08:00",
+    "active_time": "2026-08-15T13:44:32+00:00",
+    "create_time": "2026-08-15T13:44:32+00:00",
+    "update_time": "2026-08-15T13:44:32+00:00",
+    "function": {
+      "switch_mode1": {
+        "type": "Enum",
+        "value": "{\"range\": [\"click\", \"double_click\", \"press\"]}"
+      },
+      "battery_percentage": {
+        "type": "Integer",
+        "value": "{\"unit\": \"%\", \"min\": 0, \"max\": 100, \"scale\": 0, \"step\": 1}"
+      }
+    },
+    "local_strategy": {
+      "1": {
+        "value_convert": "enum",
+        "status_code": "switch_mode1",
+        "config_item": {
+          "statusFormat": "{\"switch_mode1\": \"$\"}",
+          "valueDesc": "{\"range\": [\"click\", \"double_click\", \"press\"]}",
+          "valueType": "Enum",
+          "enumMappingMap": {
+            "single_click": {
+              "value": "click"
+            },
+            "double_click": {
+              "value": "double_click"
+            },
+            "long_press": {
+              "value": "press"
+            },
+            "click": {
+              "value": "click"
+            },
+            "press": {
+              "value": "press"
+            }
+          },
+          "pid": "dfgbtub0"
+        }
+      },
+      "2": {
+        "value_convert": "enum",
+        "status_code": "switch_mode2",
+        "config_item": {
+          "statusFormat": "{\"switch_mode2\":\"$\"}",
+          "valueDesc": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+          "valueType": "Enum",
+          "enumMappingMap": {
+            "double_click": {
+              "code": "switch_mode2",
+              "value": "double_click"
+            },
+            "long_press": {
+              "code": "switch_mode2",
+              "value": "press"
+            },
+            "single_click": {
+              "code": "switch_mode2",
+              "value": "click"
+            }
+          },
+          "pid": "dfgbtub0"
+        }
+      },
+      "10": {
+        "value_convert": "default",
+        "status_code": "battery_percentage",
+        "config_item": {
+          "statusFormat": "{\"battery_percentage\": \"$\"}",
+          "valueDesc": "{\"unit\": \"%\", \"min\": 0, \"max\": 100, \"scale\": 0, \"step\": 1}",
+          "valueType": "Integer",
+          "enumMappingMap": {},
+          "pid": "dfgbtub0"
+        }
+      }
+    },
+    "status_range": {
+      "switch1_value": {
+        "type": "Enum",
+        "value": "{\"range\":[\"single_click\",\"double_click\",\"long_press\"]}",
+        "report_type": null
+      },
+      "switch_mode2": {
+        "type": "Enum",
+        "value": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+        "report_type": null
+      },
+      "battery_percentage": {
+        "type": "Integer",
+        "value": "{\"unit\": \"%\", \"min\": 0, \"max\": 100, \"scale\": 0, \"step\": 1}",
+        "report_type": null
+      },
+      "switch_mode1": {
+        "type": "Enum",
+        "value": "{\"range\": [\"click\", \"double_click\", \"press\"]}",
+        "report_type": null
+      }
+    },
+    "status": {
+      "switch1_value": "single_click",
+      "switch_mode2": "double_click"
+    },
+    "set_up": true,
+    "support_local": true,
+    "quirk": "/config/tuya_quirks/wxkg_dfgbtub0.py:6",
+    "warnings": null,
+    "original_category": "wxkg",
+    "original_function": {},
+    "original_local_strategy": {
+      "1": {
+        "value_convert": "default",
+        "status_code": "switch1_value",
+        "config_item": {
+          "statusFormat": "{\"switch1_value\":\"$\"}",
+          "valueDesc": "{\"range\":[\"single_click\",\"double_click\",\"long_press\"]}",
+          "valueType": "Enum",
+          "enumMappingMap": {},
+          "pid": "dfgbtub0"
+        }
+      },
+      "2": {
+        "value_convert": "enum",
+        "status_code": "switch_mode2",
+        "config_item": {
+          "statusFormat": "{\"switch_mode2\":\"$\"}",
+          "valueDesc": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+          "valueType": "Enum",
+          "enumMappingMap": {
+            "double_click": {
+              "code": "switch_mode2",
+              "value": "double_click"
+            },
+            "long_press": {
+              "code": "switch_mode2",
+              "value": "press"
+            },
+            "single_click": {
+              "code": "switch_mode2",
+              "value": "click"
+            }
+          },
+          "pid": "dfgbtub0"
+        }
+      },
+      "10": {
+        "value_convert": "enum",
+        "status_code": "battery_percentage",
+        "config_item": {
+          "statusFormat": "{\"battery_percentage\":\"$\"}",
+          "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+          "valueType": "Integer",
+          "enumMappingMap": {},
+          "pid": "dfgbtub0"
+        }
+      }
+    },
+    "original_status_range": {
+      "switch1_value": {
+        "type": "Enum",
+        "value": "{\"range\":[\"single_click\",\"double_click\",\"long_press\"]}",
+        "report_type": null
+      },
+      "switch_mode2": {
+        "type": "Enum",
+        "value": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+        "report_type": null
+      },
+      "battery_percentage": {
+        "type": "Integer",
+        "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "report_type": null
+      }
+    },
+  },
+  "issues": []
+}
