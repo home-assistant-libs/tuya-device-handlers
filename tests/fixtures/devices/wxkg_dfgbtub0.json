@@ -184,6 +184,7 @@
         "type": "Integer",
         "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
         "report_type": null
+     }
     }
   },
   "issues": []
