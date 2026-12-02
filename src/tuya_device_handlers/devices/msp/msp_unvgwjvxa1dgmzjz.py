@@ -55,6 +55,11 @@ from tuya_device_handlers.const import DPMode
     )
     .add_dpid_boolean(
         dpid=101,
+        dpcode="level_cat_litter",
+        dpmode=DPMode.READ | DPMode.WRITE,
+    )
+    .add_dpid_boolean(
+        dpid=102,
         dpcode="empty_cat_litter",
         dpmode=DPMode.READ | DPMode.WRITE,
     )
@@ -76,11 +81,6 @@ from tuya_device_handlers.const import DPMode
     .add_dpid_boolean(
         dpid=119,
         dpcode="store_full_notify",
-        dpmode=DPMode.READ | DPMode.WRITE,
-    )
-    .add_dpid_boolean(
-        dpid=126,
-        dpcode="level_cat_litter",
         dpmode=DPMode.READ | DPMode.WRITE,
     )
     .register(TUYA_QUIRKS_REGISTRY)
