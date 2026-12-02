@@ -54,6 +54,11 @@ from tuya_device_handlers.const import DPMode
         step=1,
     )
     .add_dpid_boolean(
+        dpid=101,
+        dpcode="empty_cat_litter",
+        dpmode=DPMode.READ | DPMode.WRITE,
+    )
+    .add_dpid_boolean(
         dpid=111,
         dpcode="infrared_sensor_off",
         dpmode=DPMode.READ | DPMode.WRITE,
