@@ -31,7 +31,7 @@ dev = [
     "covdefaults==2.3.0",
     "coverage[toml]==7.18.0",
     # Imported by tuya-device-sharing-sdk but not declared as a dependency
-    "cryptography==51.0.0",
+    "cryptography==51.0.1",
     "pre-commit-hooks==6.0.0",
     "prek==0.6.0",
     "pylint==4.1.5",
