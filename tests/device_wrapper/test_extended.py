@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device_wrapper import SetValueOutOfRangeError
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
@@ -87,3 +88,78 @@ def test_get_update_commands(
 
     assert wrapper
     assert wrapper.get_update_commands(mock_device, value) == expected
+
+
+@pytest.mark.parametrize(
+    ("values", "value", "expected"),
+    [
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            33,
+            35,
+        ),
+        (
+            '{"unit": "%", "min": 32, "max": 80, "scale": 0, "step": 5}',
+            80,
+            77,
+        ),
+        (
+            '{"unit": "%", "min": 300, "max": 800, "scale": 1, "step": 25}',
+            33,
+            325,
+        ),
+        (
+            '{"unit": "%", "min": 305, "max": 805, "scale": 1, "step": 50}',
+            30,
+            305,
+        ),
+        (
+            '{"unit": "%", "min": 305, "max": 805, "scale": 1, "step": 50}',
+            31,
+            305,
+        ),
+        (
+            '{"unit": "%", "min": 300, "max": 800, "scale": 1, "step": 6}',
+            34,
+            342,
+        ),
+        (
+            '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}',
+            33,
+            33,
+        ),
+    ],
+)
+def test_get_update_commands_rounded_integer(
+    values: str,
+    value: int,
+    expected: int,
+    mock_device: CustomerDevice,
+) -> None:
+    """Test DPCodeRoundedIntegerWrapper normalizes writes to the step."""
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    wrapper = DPCodeRoundedIntegerWrapper.find_dpcode(
+        mock_device, "demo_integer"
+    )
+
+    assert wrapper
+    assert wrapper.get_update_commands(mock_device, value) == [
+        {"code": "demo_integer", "value": expected}
+    ]
+
+
+def test_get_update_commands_rounded_integer_out_of_range(
+    mock_device: CustomerDevice,
+) -> None:
+    """Test rounded writes reject values outside the datapoint range."""
+    values = '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}'
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    wrapper = DPCodeRoundedIntegerWrapper.find_dpcode(
+        mock_device, "demo_integer"
+    )
+
+    assert wrapper
+    with pytest.raises(SetValueOutOfRangeError):
+        wrapper.get_update_commands(mock_device, 81)

@@ -351,6 +351,18 @@ class IntegerTypeInformation(TypeInformation[float]):
             raise PrepareSetValueError(msg)
         return new_value
 
+    def normalize_step_value(self, value: int) -> int:
+        """Round a raw datapoint value to the nearest supported step."""
+        if self.step <= 1:
+            return value
+        max_supported = (
+            self.min + ((self.max - self.min) // self.step) * self.step
+        )
+        normalized = (
+            self.min + round((value - self.min) / self.step) * self.step
+        )
+        return min(max(normalized, self.min), max_supported)
+
     def read_device_value(self, device: CustomerDevice) -> float | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:

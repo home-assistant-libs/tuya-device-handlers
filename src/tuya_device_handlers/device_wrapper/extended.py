@@ -19,7 +19,26 @@ from .common import (
 
 
 class DPCodeRoundedIntegerWrapper(DPCodeIntegerWrapper[int]):
-    """Wrapper to ensure float values are always rounded."""
+    """Wrapper to round values and normalize writes to the step."""
+
+    def _convert_value_to_raw_value(
+        self, device: CustomerDevice, value: Any
+    ) -> int:
+        """Convert a Home Assistant value to a raw datapoint value."""
+        if not isinstance(value, (int, float)):
+            return super()._convert_value_to_raw_value(device, value)
+
+        type_information = self.type_information
+        min_value = round(type_information.scale_value(type_information.min))
+        max_value = round(type_information.scale_value(type_information.max))
+        if min_value <= value <= max_value:
+            # HA exposes rounded bounds; clamp into the raw datapoint range.
+            return type_information.normalize_step_value(
+                type_information.scale_value_back(value)
+            )
+        return type_information.normalize_step_value(
+            super()._convert_value_to_raw_value(device, value)
+        )
 
     def read_device_status(self, device: CustomerDevice) -> int | None:
         """Read and round the device status."""
