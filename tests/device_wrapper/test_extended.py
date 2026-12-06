@@ -15,6 +15,9 @@ from tuya_device_handlers.device_wrapper.extended import (
     DPCodePercentageWrapper,
     DPCodeRoundedIntegerWrapper,
 )
+from tuya_device_handlers.type_information_ex import (
+    InvertedIntegerTypeInformationEx,
+)
 
 
 @pytest.mark.parametrize(
@@ -128,6 +131,16 @@ def test_get_update_commands(
             33,
             33,
         ),
+        (
+            '{"unit": "%", "min": 304, "max": 806, "scale": 1, "step": 1}',
+            30,
+            304,
+        ),
+        (
+            '{"unit": "%", "min": 304, "max": 806, "scale": 1, "step": 1}',
+            81,
+            806,
+        ),
     ],
 )
 def test_get_update_commands_rounded_integer(
@@ -149,7 +162,9 @@ def test_get_update_commands_rounded_integer(
     ]
 
 
+@pytest.mark.parametrize("value", [29, 81])
 def test_get_update_commands_rounded_integer_out_of_range(
+    value: int,
     mock_device: CustomerDevice,
 ) -> None:
     """Test rounded writes reject values outside the datapoint range."""
@@ -162,4 +177,47 @@ def test_get_update_commands_rounded_integer_out_of_range(
 
     assert wrapper
     with pytest.raises(SetValueOutOfRangeError):
-        wrapper.get_update_commands(mock_device, 81)
+        wrapper.get_update_commands(mock_device, value)
+
+
+@pytest.mark.parametrize("value", [None, "33"])
+def test_get_update_commands_rounded_integer_invalid(
+    value: Any,
+    mock_device: CustomerDevice,
+) -> None:
+    """Test rounded writes reject non-numeric values."""
+    values = '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}'
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    wrapper = DPCodeRoundedIntegerWrapper.find_dpcode(
+        mock_device, "demo_integer"
+    )
+
+    assert wrapper
+    with pytest.raises(SetValueOutOfRangeError):
+        wrapper.get_update_commands(mock_device, value)
+
+
+def test_get_update_commands_rounded_integer_inverted(
+    mock_device: CustomerDevice,
+) -> None:
+    """Test rounded writes preserve type-information conversions."""
+    values = '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}'
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    type_information = InvertedIntegerTypeInformationEx(
+        dpcode="demo_integer",
+        type_data="",
+        report_type=None,
+        min=0,
+        max=100,
+        scale=0,
+        step=1,
+    )
+    wrapper = DPCodeRoundedIntegerWrapper(
+        dpcode="demo_integer", type_information=type_information
+    )
+
+    assert wrapper.get_update_commands(mock_device, 30) == [
+        {"code": "demo_integer", "value": 70}
+    ]

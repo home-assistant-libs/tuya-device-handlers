@@ -33,8 +33,9 @@ class DPCodeRoundedIntegerWrapper(DPCodeIntegerWrapper[int]):
         max_value = round(type_information.scale_value(type_information.max))
         if min_value <= value <= max_value:
             # HA exposes rounded bounds; clamp into the raw datapoint range.
-            return type_information.normalize_step_value(
-                type_information.scale_value_back(value)
+            value = min(
+                max(value, type_information.scale_value(type_information.min)),
+                type_information.scale_value(type_information.max),
             )
         return type_information.normalize_step_value(
             super()._convert_value_to_raw_value(device, value)
