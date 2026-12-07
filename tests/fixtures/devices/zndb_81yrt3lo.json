@@ -1,0 +1,151 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Zigbee Dual Meter",
+  "category": "zndb",
+  "product_id": "81yrt3lo",
+  "product_name": "Zigbee Dual Meter",
+  "online": true,
+  "sub": true,
+  "time_zone": "+10:00",
+  "active_time": "2026-06-06T09:41:31+02:00",
+  "create_time": "2026-06-06T09:41:31+02:00",
+  "update_time": "2026-06-06T09:41:31+02:00",
+  "function": {
+    "energy_month": {
+      "type": "Json",
+      "value": "{}"
+    },
+    "energy_daily": {
+      "type": "Json",
+      "value": "{}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "forward_energy_total",
+      "config_item": {
+        "statusFormat": "{\"forward_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "reverse_energy_total",
+      "config_item": {
+        "statusFormat": "{\"reverse_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "3": {
+      "value_convert": "db_v1_month",
+      "status_code": "energy_month",
+      "config_item": {
+        "statusFormat": "{\"energy_month\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "4": {
+      "value_convert": "db_v1_daily",
+      "status_code": "energy_daily",
+      "config_item": {
+        "statusFormat": "{\"energy_daily\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "6": {
+      "value_convert": "db_v1_params",
+      "status_code": "phase_a",
+      "config_item": {
+        "statusFormat": "{\"phase_a\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "7": {
+      "value_convert": "db_v1_params",
+      "status_code": "phase_b",
+      "config_item": {
+        "statusFormat": "{\"phase_b\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "115": {
+      "value_convert": "default",
+      "status_code": "total_power",
+      "config_item": {
+        "statusFormat": "{\"total_power\":\"$\"}",
+        "valueDesc": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    }
+  },
+  "status_range": {
+    "forward_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
+    },
+    "reverse_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
+    },
+    "energy_month": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "energy_daily": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "phase_a": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "phase_b": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "total_power": {
+      "type": "Integer",
+      "value": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "forward_energy_total": 554,
+    "reverse_energy_total": 0,
+    "total_power": 12458
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": null
+}
