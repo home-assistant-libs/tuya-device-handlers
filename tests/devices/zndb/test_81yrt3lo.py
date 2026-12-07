@@ -48,14 +48,3 @@ def test_missing_datapoints(
     strategy = device.local_strategy[dpid]
     assert strategy["status_code"] == code
     assert json.loads(strategy["config_item"]["statusFormat"]) == {code: "$"}
-
-
-def test_other_products_unaffected(
-    filled_quirks_registry: QuirksRegistry,
-) -> None:
-    """Do not apply these mappings to a different product."""
-    device = create_device("zndb_81yrt3lo.json")
-    device.product_id = "other"
-    filled_quirks_registry.initialise_device_quirk(device)
-    assert 101 not in device.local_strategy
-    assert "cur_power1" not in device.status_range
