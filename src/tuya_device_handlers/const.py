@@ -48,12 +48,11 @@ class DPType(StrEnum):
         The cloud is known to return ill-formed values, for example uppercase
         (`"ENUM"` instead of `"Enum"`) or unrelated aliases (`"bool"`).
         """
-        for candidate in (current_type, current_type.capitalize()):
-            try:
-                return DPType(candidate)
-            except ValueError:
-                continue
-        return _DPTYPE_MAPPING.get(current_type.lower())
+        try:
+            return DPType(current_type)
+        except ValueError:
+            pass
+        return _DPTYPE_MAPPING.get(current_type)
 
 
 _DPTYPE_MAPPING: dict[str, DPType] = {
@@ -64,4 +63,7 @@ _DPTYPE_MAPPING: dict[str, DPType] = {
     "raw": DPType.RAW,
     "string": DPType.STRING,
     "value": DPType.INTEGER,
+    "BOOLEAN": DPType.BOOLEAN,
+    "ENUM": DPType.ENUM,
+    "STRING": DPType.STRING,
 }
