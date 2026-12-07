@@ -82,5 +82,10 @@
       }
     }
   },
-  "status": {}
+  "status": {
+    "power": true,
+    "mode": 0,
+    "temp": 19,
+    "wind": 1
+  }
 }
