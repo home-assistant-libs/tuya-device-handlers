@@ -23,7 +23,6 @@ from tuya_device_handlers.const import DPType
         ("raw", DPType.RAW),
         ("string", DPType.STRING),
         ("value", DPType.INTEGER),
-        # Ill-formed (uppercase) values reported by the cloud
         ("BOOLEAN", DPType.BOOLEAN),
         ("ENUM", DPType.ENUM),
         ("STRING", DPType.STRING),
