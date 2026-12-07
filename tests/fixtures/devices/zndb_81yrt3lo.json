@@ -1,963 +1,446 @@
 {
-  "home_assistant": {
-    "arch": "aarch64",
-    "dev": false,
-    "docker": true,
-    "hassio": true,
-    "installation_type": "Home Assistant OS",
-    "os_name": "Linux",
-    "os_version": "6.18.59-haos-raspi",
-    "python_version": "3.14.10",
-    "timezone": "Europe/Madrid",
-    "version": "2026.12.0",
-    "virtualenv": false,
-    "container_arch": "aarch64",
-    "supervisor": "2026.12.0",
-    "host_os": "Home Assistant OS 18.5",
-    "docker_version": "29.8.2",
-    "chassis": "embedded",
-    "run_as_root": true
-  },
-  "custom_components": {
-    "daikin_onecta": {
-      "documentation": "https://github.com/jwillemsen/daikin_onecta",
-      "version": "6.2.2",
-      "requirements": [
-        "daikin-onecta==0.7.11"
-      ]
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "ZB_PM Lines",
+  "category": "zndb",
+  "product_id": "81yrt3lo",
+  "product_name": "Zigbee Dual Meter",
+  "online": true,
+  "sub": true,
+  "time_zone": "+01:00",
+  "active_time": "2026-04-05T17:21:30+00:00",
+  "create_time": "2026-04-05T17:21:30+00:00",
+  "update_time": "2026-04-05T17:21:30+00:00",
+  "function": {
+    "energy_month": {
+      "type": "Json",
+      "value": "{}"
     },
-    "localthings": {
-      "documentation": "https://github.com/mbillow/localthings",
-      "version": "0.41.0",
-      "requirements": [
-        "cbor2>=5.4.6",
-        "smartthings-local>=0.1.25"
-      ]
-    },
-    "localtuya": {
-      "documentation": "https://github.com/xZetsubou/hass-localtuya/",
-      "version": "2026.10.0",
-      "requirements": []
+    "energy_daily": {
+      "type": "Json",
+      "value": "{}"
     }
   },
-  "integration_manifest": {
-    "domain": "tuya",
-    "name": "Tuya",
-    "categories": [
-      "hubs_protocols.smart_home_hubs"
-    ],
-    "codeowners": [
-      "Tuya",
-      "zlinoliver"
-    ],
-    "config_flow": true,
-    "connectivity": [
-      "cloud"
-    ],
-    "dependencies": [
-      "ffmpeg"
-    ],
-    "dhcp": [
-      {
-        "macaddress": "105A17*"
-      },
-      {
-        "macaddress": "10D561*"
-      },
-      {
-        "macaddress": "1869D8*"
-      },
-      {
-        "macaddress": "381F8D*"
-      },
-      {
-        "macaddress": "508A06*"
-      },
-      {
-        "macaddress": "68572D*"
-      },
-      {
-        "macaddress": "708976*"
-      },
-      {
-        "macaddress": "7CF666*"
-      },
-      {
-        "macaddress": "84E342*"
-      },
-      {
-        "macaddress": "D4A651*"
-      },
-      {
-        "macaddress": "D81F12*"
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "forward_energy_total",
+      "config_item": {
+        "statusFormat": "{\"forward_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
       }
-    ],
-    "documentation": "https://www.home-assistant.io/integrations/tuya",
-    "integration_type": "hub",
-    "iot_class": "cloud_push",
-    "loggers": [
-      "tuya_sharing"
-    ],
-    "requirements": [
-      "tuya-device-handlers==2026.12.2",
-      "tuya-device-sharing-sdk==0.2.15"
-    ],
-    "is_built_in": true,
-    "overwrites_built_in": false
-  },
-  "setup_times": {
-    "null": {
-      "setup": 0.0007987999997567385
     },
-    "01KHJT5QV9XBS0XWTP6CZVG900": {
-      "config_entry_setup": 11.927522985002724,
-      "wait_import_platforms": -0.2054736630016123
+    "2": {
+      "value_convert": "default",
+      "status_code": "reverse_energy_total",
+      "config_item": {
+        "statusFormat": "{\"reverse_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "3": {
+      "value_convert": "db_v1_month",
+      "status_code": "energy_month",
+      "config_item": {
+        "statusFormat": "{\"energy_month\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "4": {
+      "value_convert": "db_v1_daily",
+      "status_code": "energy_daily",
+      "config_item": {
+        "statusFormat": "{\"energy_daily\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "6": {
+      "value_convert": "db_v1_params",
+      "status_code": "phase_a",
+      "config_item": {
+        "statusFormat": "{\"phase_a\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "7": {
+      "value_convert": "db_v1_params",
+      "status_code": "phase_b",
+      "config_item": {
+        "statusFormat": "{\"phase_b\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "115": {
+      "value_convert": "default",
+      "status_code": "total_power",
+      "config_item": {
+        "statusFormat": "{\"total_power\":\"$\"}",
+        "valueDesc": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "101": {
+      "value_convert": "default",
+      "status_code": "cur_power1",
+      "config_item": {
+        "statusFormat": "{\"cur_power1\": \"$\"}",
+        "valueDesc": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "105": {
+      "value_convert": "default",
+      "status_code": "cur_power2",
+      "config_item": {
+        "statusFormat": "{\"cur_power2\": \"$\"}",
+        "valueDesc": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "106": {
+      "value_convert": "default",
+      "status_code": "total_energy1",
+      "config_item": {
+        "statusFormat": "{\"total_energy1\": \"$\"}",
+        "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "107": {
+      "value_convert": "default",
+      "status_code": "reverse_energy1",
+      "config_item": {
+        "statusFormat": "{\"reverse_energy1\": \"$\"}",
+        "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "108": {
+      "value_convert": "default",
+      "status_code": "total_energy2",
+      "config_item": {
+        "statusFormat": "{\"total_energy2\": \"$\"}",
+        "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "109": {
+      "value_convert": "default",
+      "status_code": "reverse_energy2",
+      "config_item": {
+        "statusFormat": "{\"reverse_energy2\": \"$\"}",
+        "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "111": {
+      "value_convert": "default",
+      "status_code": "supply_frequency",
+      "config_item": {
+        "statusFormat": "{\"supply_frequency\": \"$\"}",
+        "valueDesc": "{\"unit\": \"Hz\", \"min\": 0, \"max\": 10000, \"scale\": 2, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "112": {
+      "value_convert": "default",
+      "status_code": "cur_voltage",
+      "config_item": {
+        "statusFormat": "{\"cur_voltage\": \"$\"}",
+        "valueDesc": "{\"unit\": \"V\", \"min\": 0, \"max\": 28000, \"scale\": 1, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "113": {
+      "value_convert": "default",
+      "status_code": "cur_current1",
+      "config_item": {
+        "statusFormat": "{\"cur_current1\": \"$\"}",
+        "valueDesc": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "114": {
+      "value_convert": "default",
+      "status_code": "cur_current2",
+      "config_item": {
+        "statusFormat": "{\"cur_current2\": \"$\"}",
+        "valueDesc": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
     }
   },
-  "data": {
-    "endpoint": "https://apigw.tuyaeu.com",
-    "terminal_id": "1795388414407BRtXnu",
-    "mqtt_connected": true,
-    "disabled_by": null,
-    "disabled_polling": false,
-    "id": "bf9171184a293cda3c5wo1",
-    "name": "ZB_PM Lines",
-    "category": "zndb",
-    "product_id": "81yrt3lo",
-    "product_name": "Zigbee Dual Meter",
-    "online": true,
-    "sub": true,
-    "time_zone": "+01:00",
-    "active_time": "2026-04-05T17:21:30+00:00",
-    "create_time": "2026-04-05T17:21:30+00:00",
-    "update_time": "2026-04-05T17:21:30+00:00",
-    "function": {
-      "energy_month": {
-        "type": "Json",
-        "value": "{}"
-      },
-      "energy_daily": {
-        "type": "Json",
-        "value": "{}"
-      }
+  "status_range": {
+    "forward_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
     },
-    "local_strategy": {
-      "1": {
-        "value_convert": "default",
-        "status_code": "forward_energy_total",
-        "config_item": {
-          "statusFormat": "{\"forward_energy_total\":\"$\"}",
-          "valueDesc": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "2": {
-        "value_convert": "default",
-        "status_code": "reverse_energy_total",
-        "config_item": {
-          "statusFormat": "{\"reverse_energy_total\":\"$\"}",
-          "valueDesc": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "3": {
-        "value_convert": "db_v1_month",
-        "status_code": "energy_month",
-        "config_item": {
-          "statusFormat": "{\"energy_month\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "4": {
-        "value_convert": "db_v1_daily",
-        "status_code": "energy_daily",
-        "config_item": {
-          "statusFormat": "{\"energy_daily\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "6": {
-        "value_convert": "db_v1_params",
-        "status_code": "phase_a",
-        "config_item": {
-          "statusFormat": "{\"phase_a\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "7": {
-        "value_convert": "db_v1_params",
-        "status_code": "phase_b",
-        "config_item": {
-          "statusFormat": "{\"phase_b\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "115": {
-        "value_convert": "default",
-        "status_code": "total_power",
-        "config_item": {
-          "statusFormat": "{\"total_power\":\"$\"}",
-          "valueDesc": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "101": {
-        "value_convert": "default",
-        "status_code": "cur_power1",
-        "config_item": {
-          "statusFormat": "{\"cur_power1\": \"$\"}",
-          "valueDesc": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "105": {
-        "value_convert": "default",
-        "status_code": "cur_power2",
-        "config_item": {
-          "statusFormat": "{\"cur_power2\": \"$\"}",
-          "valueDesc": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "106": {
-        "value_convert": "default",
-        "status_code": "total_energy1",
-        "config_item": {
-          "statusFormat": "{\"total_energy1\": \"$\"}",
-          "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "107": {
-        "value_convert": "default",
-        "status_code": "reverse_energy1",
-        "config_item": {
-          "statusFormat": "{\"reverse_energy1\": \"$\"}",
-          "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "108": {
-        "value_convert": "default",
-        "status_code": "total_energy2",
-        "config_item": {
-          "statusFormat": "{\"total_energy2\": \"$\"}",
-          "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "109": {
-        "value_convert": "default",
-        "status_code": "reverse_energy2",
-        "config_item": {
-          "statusFormat": "{\"reverse_energy2\": \"$\"}",
-          "valueDesc": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "111": {
-        "value_convert": "default",
-        "status_code": "supply_frequency",
-        "config_item": {
-          "statusFormat": "{\"supply_frequency\": \"$\"}",
-          "valueDesc": "{\"unit\": \"Hz\", \"min\": 0, \"max\": 10000, \"scale\": 2, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "112": {
-        "value_convert": "default",
-        "status_code": "cur_voltage",
-        "config_item": {
-          "statusFormat": "{\"cur_voltage\": \"$\"}",
-          "valueDesc": "{\"unit\": \"V\", \"min\": 0, \"max\": 28000, \"scale\": 1, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "113": {
-        "value_convert": "default",
-        "status_code": "cur_current1",
-        "config_item": {
-          "statusFormat": "{\"cur_current1\": \"$\"}",
-          "valueDesc": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "114": {
-        "value_convert": "default",
-        "status_code": "cur_current2",
-        "config_item": {
-          "statusFormat": "{\"cur_current2\": \"$\"}",
-          "valueDesc": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      }
+    "reverse_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
     },
-    "status_range": {
-      "forward_energy_total": {
-        "type": "Integer",
-        "value": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-        "report_type": "minux"
-      },
-      "reverse_energy_total": {
-        "type": "Integer",
-        "value": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-        "report_type": "minux"
-      },
-      "energy_month": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "energy_daily": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "phase_a": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "phase_b": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "total_power": {
-        "type": "Integer",
-        "value": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
-        "report_type": null
-      },
-      "cur_power1": {
-        "type": "Integer",
-        "value": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
-        "report_type": null
-      },
-      "cur_power2": {
-        "type": "Integer",
-        "value": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
-        "report_type": null
-      },
-      "total_energy1": {
-        "type": "Integer",
-        "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-        "report_type": null
-      },
-      "reverse_energy1": {
-        "type": "Integer",
-        "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-        "report_type": null
-      },
-      "total_energy2": {
-        "type": "Integer",
-        "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-        "report_type": null
-      },
-      "reverse_energy2": {
-        "type": "Integer",
-        "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
-        "report_type": null
-      },
-      "supply_frequency": {
-        "type": "Integer",
-        "value": "{\"unit\": \"Hz\", \"min\": 0, \"max\": 10000, \"scale\": 2, \"step\": 1}",
-        "report_type": null
-      },
-      "cur_voltage": {
-        "type": "Integer",
-        "value": "{\"unit\": \"V\", \"min\": 0, \"max\": 28000, \"scale\": 1, \"step\": 1}",
-        "report_type": null
-      },
-      "cur_current1": {
-        "type": "Integer",
-        "value": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
-        "report_type": null
-      },
-      "cur_current2": {
-        "type": "Integer",
-        "value": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
-        "report_type": null
-      }
+    "energy_month": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
     },
-    "status": {
-      "forward_energy_total": 408514,
-      "reverse_energy_total": 446,
-      "total_power": 7104,
-      "cur_voltage": 2325,
-      "cur_current2": 2183,
-      "cur_power2": 4037,
-      "cur_current1": 1870,
-      "cur_power1": 3067,
-      "supply_frequency": 4913,
-      "total_energy2": 79444,
-      "total_energy1": 329070
+    "energy_daily": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
     },
-    "set_up": true,
-    "support_local": true,
-    "quirk": "/config/tuya_quirks/zndb_81yrt3lo.py:15",
-    "warnings": null,
-    "original_category": "zndb",
-    "original_function": {
-      "energy_month": {
-        "type": "Json",
-        "value": "{}"
-      },
-      "energy_daily": {
-        "type": "Json",
-        "value": "{}"
-      }
+    "phase_a": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
     },
-    "original_local_strategy": {
-      "1": {
-        "value_convert": "default",
-        "status_code": "forward_energy_total",
-        "config_item": {
-          "statusFormat": "{\"forward_energy_total\":\"$\"}",
-          "valueDesc": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "2": {
-        "value_convert": "default",
-        "status_code": "reverse_energy_total",
-        "config_item": {
-          "statusFormat": "{\"reverse_energy_total\":\"$\"}",
-          "valueDesc": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "3": {
-        "value_convert": "db_v1_month",
-        "status_code": "energy_month",
-        "config_item": {
-          "statusFormat": "{\"energy_month\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "4": {
-        "value_convert": "db_v1_daily",
-        "status_code": "energy_daily",
-        "config_item": {
-          "statusFormat": "{\"energy_daily\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "6": {
-        "value_convert": "db_v1_params",
-        "status_code": "phase_a",
-        "config_item": {
-          "statusFormat": "{\"phase_a\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "7": {
-        "value_convert": "db_v1_params",
-        "status_code": "phase_b",
-        "config_item": {
-          "statusFormat": "{\"phase_b\":\"$\"}",
-          "valueDesc": "{}",
-          "valueType": "Json",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      },
-      "115": {
-        "value_convert": "default",
-        "status_code": "total_power",
-        "config_item": {
-          "statusFormat": "{\"total_power\":\"$\"}",
-          "valueDesc": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
-          "valueType": "Integer",
-          "enumMappingMap": {},
-          "pid": "81yrt3lo"
-        }
-      }
+    "phase_b": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
     },
-    "original_status_range": {
-      "forward_energy_total": {
-        "type": "Integer",
-        "value": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-        "report_type": "minux"
-      },
-      "reverse_energy_total": {
-        "type": "Integer",
-        "value": "{\"unit\":\"kW\u00b7h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
-        "report_type": "minux"
-      },
-      "energy_month": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "energy_daily": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "phase_a": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "phase_b": {
-        "type": "Json",
-        "value": "{}",
-        "report_type": null
-      },
-      "total_power": {
-        "type": "Integer",
-        "value": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
-        "report_type": null
-      }
+    "total_power": {
+      "type": "Integer",
+      "value": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
+      "report_type": null
     },
-    "home_assistant": {
-      "name": "ZB_PM Lines",
-      "name_by_user": null,
-      "disabled": false,
-      "disabled_by": null,
-      "entities": [
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "energy",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "kWh",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_total_energy",
-            "state": "4085.14",
-            "attributes": {
-              "state_class": "total_increasing",
-              "unit_of_measurement": "kWh",
-              "device_class": "energy",
-              "friendly_name": "ZB_PM Lines Total energy"
-            },
-            "last_changed": "2026-12-07T12:43:17.702105+00:00",
-            "last_reported": "2026-12-07T12:43:17.702105+00:00",
-            "last_updated": "2026-12-07T12:43:17.702105+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "W",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_total_power",
-            "state": "710.4",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "W",
-              "device_class": "power",
-              "friendly_name": "ZB_PM Lines Total power"
-            },
-            "last_changed": "2026-12-07T12:48:18.035468+00:00",
-            "last_reported": "2026-12-07T12:48:18.035468+00:00",
-            "last_updated": "2026-12-07T12:48:18.035468+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "current",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "A",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_phase_a_current",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "A",
-              "device_class": "current",
-              "friendly_name": "Bottom Current"
-            },
-            "last_changed": "2026-12-07T09:28:00.156960+00:00",
-            "last_reported": "2026-12-07T09:28:00.156960+00:00",
-            "last_updated": "2026-12-07T09:28:00.156960+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "W",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_phase_a_power",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "W",
-              "device_class": "power",
-              "friendly_name": "Bottom Power"
-            },
-            "last_changed": "2026-12-07T09:28:00.157645+00:00",
-            "last_reported": "2026-12-07T09:28:00.157645+00:00",
-            "last_updated": "2026-12-07T09:28:00.157645+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "voltage",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "V",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_phase_a_voltage",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "V",
-              "device_class": "voltage",
-              "friendly_name": "Bottom Voltage"
-            },
-            "last_changed": "2026-12-07T09:28:00.158294+00:00",
-            "last_reported": "2026-12-07T09:28:00.158294+00:00",
-            "last_updated": "2026-12-07T09:28:00.158294+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "current",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "A",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_phase_b_current",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "A",
-              "device_class": "current",
-              "friendly_name": "Top Current"
-            },
-            "last_changed": "2026-12-07T09:28:00.161265+00:00",
-            "last_reported": "2026-12-07T09:28:00.161265+00:00",
-            "last_updated": "2026-12-07T09:28:00.161265+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "W",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_phase_b_power",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "W",
-              "device_class": "power",
-              "friendly_name": "Top Power"
-            },
-            "last_changed": "2026-12-07T09:28:00.161907+00:00",
-            "last_reported": "2026-12-07T09:28:00.161907+00:00",
-            "last_updated": "2026-12-07T09:28:00.161907+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "voltage",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "V",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_phase_b_voltage",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "V",
-              "device_class": "voltage",
-              "friendly_name": "Top Voltage"
-            },
-            "last_changed": "2026-12-07T09:28:00.162562+00:00",
-            "last_reported": "2026-12-07T09:28:00.162562+00:00",
-            "last_updated": "2026-12-07T09:28:00.162562+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "apparent_power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "VA",
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_phase_a_apparent_power",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "VA",
-              "device_class": "apparent_power",
-              "friendly_name": "ZB_PM Lines Bottom apparent power"
-            },
-            "last_changed": "2026-12-07T09:28:00.159662+00:00",
-            "last_reported": "2026-12-07T09:28:00.159662+00:00",
-            "last_updated": "2026-12-07T09:28:00.159662+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "power_factor",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": null,
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_phase_a_power_factor",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "device_class": "power_factor",
-              "friendly_name": "ZB_PM Lines Bottom power factor"
-            },
-            "last_changed": "2026-12-07T09:28:00.160362+00:00",
-            "last_reported": "2026-12-07T09:28:00.160362+00:00",
-            "last_updated": "2026-12-07T09:28:00.160362+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "apparent_power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "VA",
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_phase_b_apparent_power",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "VA",
-              "device_class": "apparent_power",
-              "friendly_name": "ZB_PM Lines Top apparent power"
-            },
-            "last_changed": "2026-12-07T09:28:00.164171+00:00",
-            "last_reported": "2026-12-07T09:28:00.164171+00:00",
-            "last_updated": "2026-12-07T09:28:00.164171+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "power_factor",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": null,
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_phase_b_power_factor",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "device_class": "power_factor",
-              "friendly_name": "ZB_PM Lines Top power factor"
-            },
-            "last_changed": "2026-12-07T09:28:00.165030+00:00",
-            "last_reported": "2026-12-07T09:28:00.165030+00:00",
-            "last_updated": "2026-12-07T09:28:00.165030+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": "diagnostic",
-          "device_class": null,
-          "original_device_class": "frequency",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "Hz",
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_supply_frequency",
-            "state": "49.13",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "Hz",
-              "device_class": "frequency",
-              "friendly_name": "ZB_PM Lines Supply frequency"
-            },
-            "last_changed": "2026-12-07T12:48:17.884206+00:00",
-            "last_reported": "2026-12-07T12:48:17.884206+00:00",
-            "last_updated": "2026-12-07T12:48:17.884206+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "voltage",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "V",
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_voltage",
-            "state": "232.5",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "V",
-              "device_class": "voltage",
-              "friendly_name": "ZB_PM Lines Voltage"
-            },
-            "last_changed": "2026-12-07T12:48:17.765352+00:00",
-            "last_reported": "2026-12-07T12:48:17.765352+00:00",
-            "last_updated": "2026-12-07T12:48:17.765352+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "energy",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "kWh",
-          "state": {
-            "entity_id": "sensor.zigbee_dual_meter_total_production",
-            "state": "4.46",
-            "attributes": {
-              "state_class": "total_increasing",
-              "unit_of_measurement": "kWh",
-              "device_class": "energy",
-              "friendly_name": "ZB_PM Lines Total production"
-            },
-            "last_changed": "2026-12-07T09:28:00.148047+00:00",
-            "last_reported": "2026-12-07T11:18:16.903684+00:00",
-            "last_updated": "2026-12-07T09:28:00.148047+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "reactive_power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "kvar",
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_phase_a_reactive_power",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "kvar",
-              "device_class": "reactive_power",
-              "friendly_name": "ZB_PM Lines Phase A reactive power"
-            },
-            "last_changed": "2026-12-07T09:28:00.159003+00:00",
-            "last_reported": "2026-12-07T09:28:00.159003+00:00",
-            "last_updated": "2026-12-07T09:28:00.159003+00:00"
-          }
-        },
-        {
-          "disabled": false,
-          "disabled_by": null,
-          "entity_category": null,
-          "device_class": null,
-          "original_device_class": "reactive_power",
-          "icon": null,
-          "original_icon": null,
-          "unit_of_measurement": "kvar",
-          "state": {
-            "entity_id": "sensor.maletero_zb_pm_lines_phase_b_reactive_power",
-            "state": "unknown",
-            "attributes": {
-              "state_class": "measurement",
-              "unit_of_measurement": "kvar",
-              "device_class": "reactive_power",
-              "friendly_name": "ZB_PM Lines Phase B reactive power"
-            },
-            "last_changed": "2026-12-07T09:28:00.163339+00:00",
-            "last_reported": "2026-12-07T09:28:00.163339+00:00",
-            "last_updated": "2026-12-07T09:28:00.163339+00:00"
-          }
-        }
-      ]
+    "cur_power1": {
+      "type": "Integer",
+      "value": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
+      "report_type": null
+    },
+    "cur_power2": {
+      "type": "Integer",
+      "value": "{\"unit\": \"W\", \"min\": 0, \"max\": 600000, \"scale\": 1, \"step\": 1}",
+      "report_type": null
+    },
+    "total_energy1": {
+      "type": "Integer",
+      "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+      "report_type": null
+    },
+    "reverse_energy1": {
+      "type": "Integer",
+      "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+      "report_type": null
+    },
+    "total_energy2": {
+      "type": "Integer",
+      "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+      "report_type": null
+    },
+    "reverse_energy2": {
+      "type": "Integer",
+      "value": "{\"unit\": \"kWh\", \"min\": 0, \"max\": 4294967295, \"scale\": 2, \"step\": 1}",
+      "report_type": null
+    },
+    "supply_frequency": {
+      "type": "Integer",
+      "value": "{\"unit\": \"Hz\", \"min\": 0, \"max\": 10000, \"scale\": 2, \"step\": 1}",
+      "report_type": null
+    },
+    "cur_voltage": {
+      "type": "Integer",
+      "value": "{\"unit\": \"V\", \"min\": 0, \"max\": 28000, \"scale\": 1, \"step\": 1}",
+      "report_type": null
+    },
+    "cur_current1": {
+      "type": "Integer",
+      "value": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
+      "report_type": null
+    },
+    "cur_current2": {
+      "type": "Integer",
+      "value": "{\"unit\": \"A\", \"min\": 0, \"max\": 1000000, \"scale\": 3, \"step\": 1}",
+      "report_type": null
     }
   },
-  "issues": []
+  "status": {
+    "forward_energy_total": 408514,
+    "reverse_energy_total": 446,
+    "total_power": 7104,
+    "cur_voltage": 2325,
+    "cur_current2": 2183,
+    "cur_power2": 4037,
+    "cur_current1": 1870,
+    "cur_power1": 3067,
+    "supply_frequency": 4913,
+    "total_energy2": 79444,
+    "total_energy1": 329070
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": "/config/tuya_quirks/zndb_81yrt3lo.py:15",
+  "warnings": null,
+  "original_category": "zndb",
+  "original_function": {
+    "energy_month": {
+      "type": "Json",
+      "value": "{}"
+    },
+    "energy_daily": {
+      "type": "Json",
+      "value": "{}"
+    }
+  },
+  "original_local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "forward_energy_total",
+      "config_item": {
+        "statusFormat": "{\"forward_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "reverse_energy_total",
+      "config_item": {
+        "statusFormat": "{\"reverse_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "3": {
+      "value_convert": "db_v1_month",
+      "status_code": "energy_month",
+      "config_item": {
+        "statusFormat": "{\"energy_month\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "4": {
+      "value_convert": "db_v1_daily",
+      "status_code": "energy_daily",
+      "config_item": {
+        "statusFormat": "{\"energy_daily\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "6": {
+      "value_convert": "db_v1_params",
+      "status_code": "phase_a",
+      "config_item": {
+        "statusFormat": "{\"phase_a\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "7": {
+      "value_convert": "db_v1_params",
+      "status_code": "phase_b",
+      "config_item": {
+        "statusFormat": "{\"phase_b\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Json",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    },
+    "115": {
+      "value_convert": "default",
+      "status_code": "total_power",
+      "config_item": {
+        "statusFormat": "{\"total_power\":\"$\"}",
+        "valueDesc": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "81yrt3lo"
+      }
+    }
+  },
+  "original_status_range": {
+    "forward_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
+    },
+    "reverse_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
+    },
+    "energy_month": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "energy_daily": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "phase_a": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "phase_b": {
+      "type": "Json",
+      "value": "{}",
+      "report_type": null
+    },
+    "total_power": {
+      "type": "Integer",
+      "value": "{\"unit\":\"W\",\"min\":-99999999,\"max\":99999999,\"scale\":1,\"step\":1}",
+      "report_type": null
+    }
+  }
 }
