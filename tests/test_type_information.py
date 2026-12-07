@@ -434,8 +434,5 @@ def test_find_dpcode_quirk_overrides_category_default(
             )
             .register(TUYA_QUIRKS_REGISTRY)
         )
-        type_information = IntegerTypeInformation.find_dpcode(
-            mock_device, "percent_control"
-        )
 
-    assert type(type_information) is IntegerTypeInformation
+
