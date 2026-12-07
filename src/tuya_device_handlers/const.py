@@ -51,8 +51,7 @@ class DPType(StrEnum):
         try:
             return DPType(current_type)
         except ValueError:
-            pass
-        return _DPTYPE_MAPPING.get(current_type)
+            return _DPTYPE_MAPPING.get(current_type)
 
 
 _DPTYPE_MAPPING: dict[str, DPType] = {
