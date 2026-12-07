@@ -46,32 +46,10 @@ from tuya_device_handlers.const import DPMode
         scale=2,
         step=1,
     )
-    # Channel A exported energy
-    .add_dpid_integer(
-        dpid=107,
-        dpcode="reverse_energy1",
-        dpmode=DPMode.READ,
-        unit="kWh",
-        min=0,
-        max=0xFFFFFFFF,
-        scale=2,
-        step=1,
-    )
     # Channel B imported energy
     .add_dpid_integer(
         dpid=108,
         dpcode="total_energy2",
-        dpmode=DPMode.READ,
-        unit="kWh",
-        min=0,
-        max=0xFFFFFFFF,
-        scale=2,
-        step=1,
-    )
-    # Channel B exported energy
-    .add_dpid_integer(
-        dpid=109,
-        dpcode="reverse_energy2",
         dpmode=DPMode.READ,
         unit="kWh",
         min=0,
