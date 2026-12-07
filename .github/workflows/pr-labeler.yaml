@@ -1,12 +1,12 @@
 name: PR Labeler
 
-# pull_request_target is needed to label PRs from forks. It is safe here as
-# the PR code is never checked out or run: the labeler only lists the changed
-# files and reads its configuration from the base branch, and the label check
-# only reads the PR's labels.
+# pull_request rather than pull_request_target, which GitHub blocks by default
+# in public repositories since 2 December 2026 (#860). Fork PRs get a
+# read-only token, so the labeler only runs for branches of this repository;
+# label fork PRs by hand. The label check works for every PR.
 # yamllint disable-line rule:truthy
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types:
       - opened
       - reopened
@@ -20,6 +20,8 @@ permissions:
 jobs:
   pr_labeler:
     name: 🏷️ Label PR
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,8 +32,8 @@ jobs:
 
   # Runs after the labeler, and reads the current labels rather than the event
   # payload: labels added with GITHUB_TOKEN don't trigger another run.
-  # It also runs when the labeler fails, as a skipped job would pass as a
-  # required check.
+  # It also runs when the labeler fails or is skipped (fork PRs), as a
+  # skipped job would pass as a required check.
   label_check:
     name: PR label
     needs: pr_labeler
