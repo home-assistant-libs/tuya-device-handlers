@@ -1,8 +1,9 @@
 """Quirk for EZAIOT TRV901W WiFi radiator valve (siuigsky8rpz2slf).
 
 The cloud database only lists `eco` and `auto` for the `mode` datapoint, but
-the device also sends `Comfort` and further mode presets. Redeclare the full
-enum range so Home Assistant exposes them as preset modes.
+the device also sends `Comfort` for it, which the cloud enum doesn't list.
+Redeclare the full enum range so Home Assistant exposes it as a preset.
+See #848.
 """
 
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
