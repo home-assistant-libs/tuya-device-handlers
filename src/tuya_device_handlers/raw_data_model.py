@@ -93,15 +93,15 @@ class ElectricityData:
 
 
 @dataclass(kw_only=True)
-class CatLitterBoxData:
-    """Cat litter box visit data."""
+class Unvgwjvxa1dgmzjzVisitData:
+    """Visit data in the format used by product unvgwjvxa1dgmzjz."""
 
     weight: int
     duration: int
 
     @classmethod
     def from_bytes(cls, raw: bytes) -> Self | None:
-        """Parse a litter box visit payload."""
+        """Parse an unvgwjvxa1dgmzjz visit payload."""
         if len(raw) != 6:
             return None
         weight, duration = struct.unpack(">IH", raw)

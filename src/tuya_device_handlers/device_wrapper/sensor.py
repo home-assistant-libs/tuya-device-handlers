@@ -6,8 +6,8 @@ import logging
 from tuya_sharing import CustomerDevice
 
 from tuya_device_handlers.raw_data_model import (
-    CatLitterBoxData,
     ElectricityData,
+    Unvgwjvxa1dgmzjzVisitData,
 )
 from tuya_device_handlers.type_information import (
     IntegerTypeInformation,
@@ -177,28 +177,30 @@ class RemainingTimeTimestampWrapper(DPCodeIntegerWrapper[datetime]):
         return self._end_time
 
 
-class _CatLitterBoxRawWrapper(
-    DPCodeParsedAttributeWrapper[bytes, RawTypeInformation, CatLitterBoxData]
+class _Unvgwjvxa1dgmzjzRawWrapper(
+    DPCodeParsedAttributeWrapper[
+        bytes, RawTypeInformation, Unvgwjvxa1dgmzjzVisitData
+    ]
 ):
-    """Base wrapper for an attribute in a litter box visit payload."""
+    """Base wrapper for an attribute in an unvgwjvxa1dgmzjz visit payload."""
 
     _DPTYPE = RawTypeInformation
 
     @classmethod
-    def _parse(cls, raw_value: bytes) -> CatLitterBoxData | None:
+    def _parse(cls, raw_value: bytes) -> Unvgwjvxa1dgmzjzVisitData | None:
         """Parse the litter box payload."""
-        return CatLitterBoxData.from_bytes(raw_value)
+        return Unvgwjvxa1dgmzjzVisitData.from_bytes(raw_value)
 
 
-class CatLitterBoxWeightRawWrapper(_CatLitterBoxRawWrapper):
-    """Extract the cat weight from a litter box visit payload."""
+class Unvgwjvxa1dgmzjzWeightRawWrapper(_Unvgwjvxa1dgmzjzRawWrapper):
+    """Extract the cat weight from an unvgwjvxa1dgmzjz visit payload."""
 
     _ATTRIBUTE_NAME = "weight"
     native_unit = "g"
 
 
-class CatLitterBoxDurationRawWrapper(_CatLitterBoxRawWrapper):
-    """Extract the duration from a litter box visit payload."""
+class Unvgwjvxa1dgmzjzDurationRawWrapper(_Unvgwjvxa1dgmzjzRawWrapper):
+    """Extract the duration from an unvgwjvxa1dgmzjz visit payload."""
 
     _ATTRIBUTE_NAME = "duration"
     native_unit = "s"
