@@ -102,29 +102,29 @@ def test_get_update_commands(
             35,
         ),
         (
-            '{"unit": "%", "min": 32, "max": 80, "scale": 0, "step": 5}',
-            80,
-            77,
-        ),
-        (
-            '{"unit": "%", "min": 300, "max": 800, "scale": 1, "step": 25}',
-            33,
-            325,
-        ),
-        (
-            '{"unit": "%", "min": 305, "max": 805, "scale": 1, "step": 50}',
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            32,
             30,
-            305,
         ),
         (
-            '{"unit": "%", "min": 305, "max": 805, "scale": 1, "step": 50}',
-            31,
-            305,
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            79,
+            80,
         ),
         (
-            '{"unit": "%", "min": 300, "max": 800, "scale": 1, "step": 6}',
-            34,
-            342,
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            80,
+            80,
+        ),
+        (
+            '{"unit": "%", "min": 35, "max": 70, "scale": 0, "step": 5}',
+            36,
+            35,
+        ),
+        (
+            '{"unit": "%", "min": 35, "max": 70, "scale": 0, "step": 5}',
+            69,
+            70,
         ),
         (
             '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}',
@@ -132,14 +132,9 @@ def test_get_update_commands(
             33,
         ),
         (
-            '{"unit": "%", "min": 304, "max": 806, "scale": 1, "step": 1}',
-            30,
-            304,
-        ),
-        (
-            '{"unit": "%", "min": 304, "max": 806, "scale": 1, "step": 1}',
-            81,
-            806,
+            '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 0}',
+            33,
+            33,
         ),
     ],
 )

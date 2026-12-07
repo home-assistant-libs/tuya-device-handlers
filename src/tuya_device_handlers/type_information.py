@@ -354,7 +354,7 @@ class IntegerTypeInformation(TypeInformation[float]):
     def normalize_step_value(self, value: int) -> int:
         """Round a raw datapoint value to the nearest supported step."""
         if self.step <= 1:
-            return min(max(value, self.min), self.max)
+            return value
         max_supported = (
             self.min + ((self.max - self.min) // self.step) * self.step
         )

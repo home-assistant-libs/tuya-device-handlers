@@ -25,19 +25,7 @@ class DPCodeRoundedIntegerWrapper(DPCodeIntegerWrapper[int]):
         self, device: CustomerDevice, value: Any
     ) -> int:
         """Convert a Home Assistant value to a raw datapoint value."""
-        if not isinstance(value, (int, float)):
-            return super()._convert_value_to_raw_value(device, value)
-
-        type_information = self.type_information
-        min_value = round(type_information.scale_value(type_information.min))
-        max_value = round(type_information.scale_value(type_information.max))
-        if min_value <= value <= max_value:
-            # HA exposes rounded bounds; clamp into the raw datapoint range.
-            value = min(
-                max(value, type_information.scale_value(type_information.min)),
-                type_information.scale_value(type_information.max),
-            )
-        return type_information.normalize_step_value(
+        return self.type_information.normalize_step_value(
             super()._convert_value_to_raw_value(device, value)
         )
 
