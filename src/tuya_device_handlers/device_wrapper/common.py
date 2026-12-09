@@ -4,6 +4,10 @@ from typing import Any, Self
 
 from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.datapoint_alias import (
+    get_status_dpcode,
+    read_raw_value,
+)
 from tuya_device_handlers.type_information import (
     BitmapTypeInformation,
     BooleanTypeInformation,
@@ -42,7 +46,10 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
         By default, skip if updated_status_properties is not given or
         does not include this dpcode.
         """
-        return self.dpcode not in updated_status_properties
+        return (
+            get_status_dpcode(device, self.dpcode)
+            not in updated_status_properties
+        )
 
     def read_device_status(self, device: CustomerDevice) -> T | None:
         """Read device status and convert to a Home Assistant value."""
@@ -55,7 +62,7 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
         may override to provide specific conversion or
         validation.
         """
-        return device.status.get(self.dpcode)
+        return read_raw_value(device, self.dpcode)
 
     def _convert_value_to_raw_value(
         self, device: CustomerDevice, value: Any

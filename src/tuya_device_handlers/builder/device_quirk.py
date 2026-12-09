@@ -11,6 +11,10 @@ from typing import TYPE_CHECKING, Any, ClassVar, Self
 from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
 
 from tuya_device_handlers.const import DPMode, DPType
+from tuya_device_handlers.datapoint_alias import (
+    DatapointAlias,
+    set_datapoint_aliases,
+)
 from tuya_device_handlers.device_wrapper.base import DeviceWrapper
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
     FeederSchedule,
@@ -144,12 +148,32 @@ class _InitialStatusValueMapping(_QuirkEntry):
 
 @dataclass(kw_only=True)
 class _DatapointDefinition(_QuirkEntry):
-    """Definition for a Tuya datapoint."""
+    """Definition for a Tuya datapoint.
+
+    When `cloud_dpcode` is set, the definition is an alias: the datapoint
+    is presented as `dpcode`, but the device and the cloud keep using
+    `cloud_dpcode`. `value_mapping` then translates cloud values to the
+    values of the presented datapoint.
+    """
 
     dpmode: DPMode
     dptype: DPType
     values: str | None = None
     report_type: str | None = None
+    cloud_dpcode: str | None = None
+    value_mapping: dict[Any, Any] | None = None
+
+    def __post_init__(self) -> None:
+        """Validate the alias."""
+        if self.cloud_dpcode == self.dpcode:
+            msg = f"Datapoint `{self.dpcode}` cannot be an alias of itself"
+            raise ValueError(msg)
+        if self.value_mapping is not None and self.cloud_dpcode is None:
+            msg = (
+                f"Datapoint `{self.dpcode}` has a value_mapping "
+                "but no cloud_dpcode"
+            )
+            raise ValueError(msg)
 
     def apply(self, device: CustomerDevice) -> None:
         """Add or update the datapoint on the device."""
@@ -162,6 +186,10 @@ class _DatapointDefinition(_QuirkEntry):
             device.function[self.dpcode] = self.to_function()
         else:
             device.function.pop(self.dpcode, None)
+
+        if self.cloud_dpcode is not None:
+            # Reports must keep arriving under the cloud code
+            return
 
         if device.support_local:
             device.local_strategy[self.dpid] = self.to_local_strategy(
@@ -252,12 +280,31 @@ class DeviceQuirk(DeviceQuirkProtocol):
         if self._override_category is not None:
             device.category = self._override_category
 
+        aliases: dict[str, DatapointAlias] = {}
+        presented_dpcodes: set[str] = set()
         # Entries are applied in the order the builder methods were called.
         # A _LocalConvertStrategy reads device.status_range, so it must be
         # added after the datapoint definition that provides its dpcode.
         for entry in self._quirk_entries:
-            if entry.applies_to_device(device):
-                entry.apply(device)
+            if not entry.applies_to_device(device):
+                continue
+            entry.apply(device)
+            if not isinstance(entry, _DatapointDefinition):
+                continue
+            presented_dpcodes.add(entry.dpcode)
+            aliases.pop(entry.dpcode, None)
+            if entry.cloud_dpcode is not None:
+                aliases[entry.dpcode] = DatapointAlias(
+                    cloud_dpcode=entry.cloud_dpcode,
+                    value_mapping=entry.value_mapping,
+                )
+
+        # Hide the cloud codes, unless another datapoint took the code over
+        for alias in aliases.values():
+            if alias.cloud_dpcode not in presented_dpcodes:
+                device.function.pop(alias.cloud_dpcode, None)
+                device.status_range.pop(alias.cloud_dpcode, None)
+        set_datapoint_aliases(device, aliases)
 
     def applies_to(
         self,
@@ -289,6 +336,29 @@ class DeviceQuirk(DeviceQuirkProtocol):
             raise ValueError(msg)
         registry.register(self._applies_to, self)
 
+    def _add_datapoint_definition(self, entry: _DatapointDefinition) -> None:
+        """Add a datapoint definition, checking it against the aliases."""
+        definitions = [
+            other
+            for other in (*self._quirk_entries, entry)
+            if isinstance(other, _DatapointDefinition)
+        ]
+        cloud_dpcodes = {
+            other.cloud_dpcode
+            for other in definitions
+            if other.cloud_dpcode is not None
+        }
+        for other in definitions:
+            # The SDK checks local reports for a cloud code against the
+            # Enum range declared under that code, and drops the others
+            if other.dptype is DPType.ENUM and other.dpcode in cloud_dpcodes:
+                msg = (
+                    f"Enum datapoint `{other.dpcode}` cannot reuse the cloud "
+                    "code of an aliased datapoint"
+                )
+                raise ValueError(msg)
+        self._quirk_entries.append(entry)
+
     def add_dpid_bitmap(
         self,
         *,
@@ -296,16 +366,20 @@ class DeviceQuirk(DeviceQuirkProtocol):
         dpcode: str,
         dpmode: DPMode,
         label_range: list[str],
+        cloud_dpcode: str | None = None,
+        value_mapping: dict[Any, Any] | None = None,
         apply_when: Callable[[CustomerDevice], bool] | None = None,
     ) -> Self:
         """Add datapoint Bitmap definition."""
-        self._quirk_entries.append(
+        self._add_datapoint_definition(
             _DatapointDefinition(
                 dpid=dpid,
                 dpcode=dpcode,
                 dpmode=dpmode,
                 dptype=DPType.BITMAP,
                 values=json.dumps({"label": label_range}),
+                cloud_dpcode=cloud_dpcode,
+                value_mapping=value_mapping,
                 apply_when=apply_when,
             )
         )
@@ -317,16 +391,20 @@ class DeviceQuirk(DeviceQuirkProtocol):
         dpid: int,
         dpcode: str,
         dpmode: DPMode,
+        cloud_dpcode: str | None = None,
+        value_mapping: dict[Any, Any] | None = None,
         apply_when: Callable[[CustomerDevice], bool] | None = None,
     ) -> Self:
         """Add datapoint Boolean definition."""
-        self._quirk_entries.append(
+        self._add_datapoint_definition(
             _DatapointDefinition(
                 dpid=dpid,
                 dpcode=dpcode,
                 dpmode=dpmode,
                 dptype=DPType.BOOLEAN,
                 values="{}",
+                cloud_dpcode=cloud_dpcode,
+                value_mapping=value_mapping,
                 apply_when=apply_when,
             )
         )
@@ -339,16 +417,20 @@ class DeviceQuirk(DeviceQuirkProtocol):
         dpcode: str,
         dpmode: DPMode,
         enum_range: list[str],
+        cloud_dpcode: str | None = None,
+        value_mapping: dict[Any, Any] | None = None,
         apply_when: Callable[[CustomerDevice], bool] | None = None,
     ) -> Self:
         """Add datapoint Enum definition."""
-        self._quirk_entries.append(
+        self._add_datapoint_definition(
             _DatapointDefinition(
                 dpid=dpid,
                 dpcode=dpcode,
                 dpmode=dpmode,
                 dptype=DPType.ENUM,
                 values=json.dumps({"range": enum_range}),
+                cloud_dpcode=cloud_dpcode,
+                value_mapping=value_mapping,
                 apply_when=apply_when,
             )
         )
@@ -366,10 +448,12 @@ class DeviceQuirk(DeviceQuirkProtocol):
         scale: int,
         step: int,
         report_type: str | None = None,
+        cloud_dpcode: str | None = None,
+        value_mapping: dict[Any, Any] | None = None,
         apply_when: Callable[[CustomerDevice], bool] | None = None,
     ) -> Self:
         """Add datapoint Integer definition."""
-        self._quirk_entries.append(
+        self._add_datapoint_definition(
             _DatapointDefinition(
                 dpid=dpid,
                 dpcode=dpcode,
@@ -385,6 +469,8 @@ class DeviceQuirk(DeviceQuirkProtocol):
                         "step": step,
                     }
                 ),
+                cloud_dpcode=cloud_dpcode,
+                value_mapping=value_mapping,
                 apply_when=apply_when,
             )
         )
@@ -396,16 +482,20 @@ class DeviceQuirk(DeviceQuirkProtocol):
         dpid: int,
         dpcode: str,
         dpmode: DPMode,
+        cloud_dpcode: str | None = None,
+        value_mapping: dict[Any, Any] | None = None,
         apply_when: Callable[[CustomerDevice], bool] | None = None,
     ) -> Self:
         """Add datapoint Raw definition."""
-        self._quirk_entries.append(
+        self._add_datapoint_definition(
             _DatapointDefinition(
                 dpid=dpid,
                 dpcode=dpcode,
                 dpmode=dpmode,
                 dptype=DPType.RAW,
                 values="{}",
+                cloud_dpcode=cloud_dpcode,
+                value_mapping=value_mapping,
                 apply_when=apply_when,
             )
         )
