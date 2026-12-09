@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device_wrapper import SetValueOutOfRangeError
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
@@ -13,6 +14,9 @@ from tuya_device_handlers.device_wrapper.extended import (
     DPCodeInvertedPercentageWrapper,
     DPCodePercentageWrapper,
     DPCodeRoundedIntegerWrapper,
+)
+from tuya_device_handlers.type_information_ex import (
+    InvertedIntegerTypeInformationEx,
 )
 
 
@@ -87,3 +91,133 @@ def test_get_update_commands(
 
     assert wrapper
     assert wrapper.get_update_commands(mock_device, value) == expected
+
+
+@pytest.mark.parametrize(
+    ("values", "value", "expected"),
+    [
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            30,
+            30,
+        ),
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            33,
+            35,
+        ),
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            32,
+            30,
+        ),
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            79,
+            80,
+        ),
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            80,
+            80,
+        ),
+        (
+            '{"unit": "%", "min": 35, "max": 70, "scale": 0, "step": 5}',
+            36,
+            35,
+        ),
+        (
+            '{"unit": "%", "min": 35, "max": 70, "scale": 0, "step": 5}',
+            69,
+            70,
+        ),
+        (
+            '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}',
+            33,
+            33,
+        ),
+        (
+            '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 0}',
+            33,
+            33,
+        ),
+    ],
+)
+def test_get_update_commands_rounded_integer(
+    values: str,
+    value: int,
+    expected: int,
+    mock_device: CustomerDevice,
+) -> None:
+    """Test DPCodeRoundedIntegerWrapper normalizes writes to the step."""
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    wrapper = DPCodeRoundedIntegerWrapper.find_dpcode(
+        mock_device, "demo_integer"
+    )
+
+    assert wrapper
+    assert wrapper.get_update_commands(mock_device, value) == [
+        {"code": "demo_integer", "value": expected}
+    ]
+
+
+@pytest.mark.parametrize("value", [29, 81])
+def test_get_update_commands_rounded_integer_out_of_range(
+    value: int,
+    mock_device: CustomerDevice,
+) -> None:
+    """Test rounded writes reject values outside the datapoint range."""
+    values = '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}'
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    wrapper = DPCodeRoundedIntegerWrapper.find_dpcode(
+        mock_device, "demo_integer"
+    )
+
+    assert wrapper
+    with pytest.raises(SetValueOutOfRangeError):
+        wrapper.get_update_commands(mock_device, value)
+
+
+@pytest.mark.parametrize("value", [None, "33"])
+def test_get_update_commands_rounded_integer_invalid(
+    value: Any,
+    mock_device: CustomerDevice,
+) -> None:
+    """Test rounded writes reject non-numeric values."""
+    values = '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}'
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    wrapper = DPCodeRoundedIntegerWrapper.find_dpcode(
+        mock_device, "demo_integer"
+    )
+
+    assert wrapper
+    with pytest.raises(SetValueOutOfRangeError):
+        wrapper.get_update_commands(mock_device, value)
+
+
+def test_get_update_commands_rounded_integer_inverted(
+    mock_device: CustomerDevice,
+) -> None:
+    """Test rounded writes preserve type-information conversions."""
+    values = '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}'
+    mock_device.function["demo_integer"].values = values
+    mock_device.status_range["demo_integer"].values = values
+    type_information = InvertedIntegerTypeInformationEx(
+        dpcode="demo_integer",
+        type_data="",
+        report_type=None,
+        min=0,
+        max=100,
+        scale=0,
+        step=1,
+    )
+    wrapper = DPCodeRoundedIntegerWrapper(
+        dpcode="demo_integer", type_information=type_information
+    )
+
+    assert wrapper.get_update_commands(mock_device, 30) == [
+        {"code": "demo_integer", "value": 70}
+    ]
