@@ -7,27 +7,27 @@ import pytest
 from syrupy.assertion import SnapshotAssertion
 
 from tuya_device_handlers.raw_data_model import (
+    CatLitterBoxVisitData,
     ElectricityData,
     FeederScheduleData,
-    Unvgwjvxa1dgmzjzVisitData,
 )
 
 
 @pytest.mark.parametrize(
     ("base64_string", "expected"),
     [
-        ("AAAFbAAA", Unvgwjvxa1dgmzjzVisitData(weight=1388, duration=0)),
-        ("AAAF2ABW", Unvgwjvxa1dgmzjzVisitData(weight=1496, duration=86)),
+        ("AAAFbAAA", CatLitterBoxVisitData(weight=1388, duration=0)),
+        ("AAAF2ABW", CatLitterBoxVisitData(weight=1496, duration=86)),
         ("", None),
         ("AAAF2A==", None),
     ],
 )
 def test_cat_litter_box_data(
-    base64_string: str, expected: Unvgwjvxa1dgmzjzVisitData | None
+    base64_string: str, expected: CatLitterBoxVisitData | None
 ) -> None:
-    """Test Unvgwjvxa1dgmzjzVisitData."""
+    """Test CatLitterBoxVisitData."""
     assert (
-        Unvgwjvxa1dgmzjzVisitData.from_bytes(base64.b64decode(base64_string))
+        CatLitterBoxVisitData.from_bytes(base64.b64decode(base64_string))
         == expected
     )
 

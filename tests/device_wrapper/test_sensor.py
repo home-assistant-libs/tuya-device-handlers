@@ -14,6 +14,8 @@ from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
 from tuya_device_handlers.device_wrapper.sensor import (
+    CatLitterBoxVisitDurationRawWrapper,
+    CatLitterBoxVisitWeightRawWrapper,
     DeltaIntegerWrapper,
     ElectricityApparentPowerHexStringWrapper,
     ElectricityApparentPowerJsonWrapper,
@@ -34,8 +36,6 @@ from tuya_device_handlers.device_wrapper.sensor import (
     ElectricityVoltageJsonWrapper,
     ElectricityVoltageRawWrapper,
     RemainingTimeTimestampWrapper,
-    Unvgwjvxa1dgmzjzDurationRawWrapper,
-    Unvgwjvxa1dgmzjzWeightRawWrapper,
     WindDirectionEnumWrapper,
 )
 
@@ -307,13 +307,13 @@ def test_sensor_invalid_value(
 
 
 def test_cat_litter_box_raw_wrappers(mock_device: CustomerDevice) -> None:
-    """Test extracting values from an unvgwjvxa1dgmzjz visit payload."""
+    """Test extracting values from a litter box visit payload."""
     dpcode = "demo_raw"
     mock_device.status[dpcode] = "AAAF2ABW"
     mock_device.status_range[dpcode].values = "{}"
 
     assert (
-        weight := Unvgwjvxa1dgmzjzWeightRawWrapper.find_dpcode(
+        weight := CatLitterBoxVisitWeightRawWrapper.find_dpcode(
             mock_device, dpcode
         )
     )
@@ -321,7 +321,7 @@ def test_cat_litter_box_raw_wrappers(mock_device: CustomerDevice) -> None:
     assert weight.native_unit == "g"
 
     assert (
-        duration := Unvgwjvxa1dgmzjzDurationRawWrapper.find_dpcode(
+        duration := CatLitterBoxVisitDurationRawWrapper.find_dpcode(
             mock_device, dpcode
         )
     )
