@@ -8,6 +8,9 @@ from tuya_device_handlers.type_information import BitmapTypeInformation
 
 from .common import DPCodeBitmapWrapper, DPCodeWrapper
 
+# Raw value compared by DPCodeInSetWrapper
+type DPCodeInSetValue = bool | float | int | str
+
 
 class DPCodeBitmapBitWrapper(DPCodeBitmapWrapper[bool]):
     """Simple wrapper for a specific bit in bitmap values."""
@@ -54,14 +57,14 @@ class DPCodeInSetWrapper(DPCodeWrapper[bool]):
     reporting its door as `unknown`) is read as None instead of False.
     """
 
-    _valid_values: set[bool | float | int | str]
-    _off_values: set[bool | float | int | str] | None
+    _valid_values: set[DPCodeInSetValue]
+    _off_values: set[DPCodeInSetValue] | None
 
     def __init__(
         self,
         dpcode: str,
-        valid_values: set[bool | float | int | str],
-        off_values: set[bool | float | int | str] | None = None,
+        valid_values: set[DPCodeInSetValue],
+        off_values: set[DPCodeInSetValue] | None = None,
     ) -> None:
         """Init DPCodeInSetWrapper."""
         super().__init__(dpcode)

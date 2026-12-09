@@ -3,7 +3,10 @@
 import pytest
 
 from tests import create_device
-from tuya_device_handlers.definition.binary_sensor import get_default_definition
+from tuya_device_handlers.definition.binary_sensor import (
+    BinarySensorValues,
+    get_default_definition,
+)
 from tuya_device_handlers.device_wrapper.binary_sensor import (
     DPCodeBitmapBitWrapper,
     DPCodeInSetWrapper,
@@ -22,7 +25,7 @@ from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 def test_get_default_definition(
     dpcode: str,
     bitmap_code: str | None,
-    on_values: bool | float | int | str | set[bool | float | int | str],
+    on_values: BinarySensorValues,
     wrapper_type: type,
 ) -> None:
     """Test get_default_definition."""
@@ -57,7 +60,7 @@ def test_get_default_definition_fails(bitmap_code: str | None) -> None:
     ],
 )
 def test_get_default_definition_off_value(
-    off_value: bool | float | int | str | set[bool | float | int | str] | None,
+    off_value: BinarySensorValues | None,
     expected_device_status: bool | None,
 ) -> None:
     """Test values outside on_value and off_value are read as None."""
