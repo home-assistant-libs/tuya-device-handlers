@@ -7,6 +7,7 @@ from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
 
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.const import DEVICE_WARNINGS
+from tuya_device_handlers.datapoint_alias import get_datapoint_aliases
 
 
 def _format_functions(functions: dict[str, DeviceFunction]) -> dict[str, Any]:
@@ -67,6 +68,10 @@ def customer_device_as_dict(device: CustomerDevice) -> dict[str, Any]:
         ),
         "warnings": DEVICE_WARNINGS.get(device.id),
     }
+    if aliases := get_datapoint_aliases(device):
+        data["aliases"] = {
+            dpcode: alias.cloud_dpcode for dpcode, alias in aliases.items()
+        }
     if quirk:
         if hasattr(quirk, "original_category"):
             data["original_category"] = quirk.original_category

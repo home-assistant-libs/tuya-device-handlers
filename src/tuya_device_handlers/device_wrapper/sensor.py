@@ -5,6 +5,7 @@ import logging
 
 from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.datapoint_alias import get_status_dpcode
 from tuya_device_handlers.raw_data_model import ElectricityData
 from tuya_device_handlers.type_information import (
     IntegerTypeInformation,
@@ -82,7 +83,12 @@ class DeltaIntegerWrapper(DPCodeIntegerWrapper):
                 device, updated_status_properties, dp_timestamps
             )
             or dp_timestamps is None
-            or (current_timestamp := dp_timestamps.get(self.dpcode)) is None
+            or (
+                current_timestamp := dp_timestamps.get(
+                    get_status_dpcode(device, self.dpcode)
+                )
+            )
+            is None
             or current_timestamp == self._last_dp_timestamp
             or (raw_value := self._read_dpcode_value(device)) is None
         ):

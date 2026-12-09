@@ -813,3 +813,76 @@ def test_register_without_applies_to_raises() -> None:
         ValueError, match="does not have an applies_to condition"
     ):
         quirk.register(QuirksRegistry())
+
+
+def test_add_dpid_alias() -> None:
+    """cloud_dpcode and value_mapping are stored on the definition."""
+    quirk = DeviceQuirk().add_dpid_enum(
+        dpid=5,
+        dpcode="mode",
+        dpmode=DPMode.READ | DPMode.WRITE,
+        enum_range=["eco", "comfort"],
+        cloud_dpcode="eco",
+        value_mapping={True: "eco", False: "comfort"},
+    )
+    entry = quirk._quirk_entries[0]
+    assert isinstance(entry, _DatapointDefinition)
+    assert entry.dpcode == "mode"
+    assert entry.cloud_dpcode == "eco"
+    assert entry.value_mapping == {True: "eco", False: "comfort"}
+
+
+@pytest.mark.parametrize(
+    ("alias", "error"),
+    [
+        pytest.param(
+            {"cloud_dpcode": "x"},
+            "cannot be an alias of itself",
+            id="alias of itself",
+        ),
+        pytest.param(
+            {"value_mapping": {True: False}},
+            "has a value_mapping but no cloud_dpcode",
+            id="value mapping without cloud code",
+        ),
+    ],
+)
+def test_add_dpid_alias_invalid(alias: dict[str, Any], error: str) -> None:
+    """An alias needs another code than its own to map values from."""
+    with pytest.raises(ValueError, match=error):
+        DeviceQuirk().add_dpid_boolean(
+            dpid=1, dpcode="x", dpmode=DPMode.READ, **alias
+        )
+
+
+@pytest.mark.parametrize("enum_first", [True, False])
+def test_add_dpid_enum_reusing_aliased_cloud_code_raises(
+    enum_first: bool,
+) -> None:
+    """An Enum cannot be presented under an aliased datapoint's cloud code.
+
+    The SDK would check the reports of the aliased datapoint against the
+    range of the Enum, and drop them.
+    """
+
+    def add_enum(quirk: DeviceQuirk) -> DeviceQuirk:
+        return quirk.add_dpid_enum(
+            dpid=1,
+            dpcode="mode",
+            dpmode=DPMode.READ,
+            enum_range=["a", "b"],
+            cloud_dpcode="work_mode",
+        )
+
+    def add_alias(quirk: DeviceQuirk) -> DeviceQuirk:
+        return quirk.add_dpid_boolean(
+            dpid=2, dpcode="switch", dpmode=DPMode.READ, cloud_dpcode="mode"
+        )
+
+    first, second = (
+        (add_enum, add_alias) if enum_first else (add_alias, add_enum)
+    )
+    quirk = first(DeviceQuirk())
+    with pytest.raises(ValueError, match="cannot reuse the cloud code"):
+        second(quirk)
+    assert len(quirk._quirk_entries) == 1
