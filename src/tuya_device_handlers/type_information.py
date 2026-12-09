@@ -12,6 +12,7 @@ from tuya_sharing import CustomerDevice
 
 from . import TUYA_QUIRKS_REGISTRY
 from .const import DEVICE_WARNINGS, DPType
+from .datapoint_alias import read_raw_value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -181,7 +182,7 @@ class BitmapTypeInformation(TypeInformation[int]):
 
     def read_device_value(self, device: CustomerDevice) -> int | None:
         """Read the device value for this datapoint."""
-        if (raw_value := device.status.get(self.dpcode)) is None:
+        if (raw_value := read_raw_value(device, self.dpcode)) is None:
             return None
         if isinstance(raw_value, int):
             return raw_value
@@ -215,7 +216,7 @@ class BooleanTypeInformation(TypeInformation[bool]):
 
     def read_device_value(self, device: CustomerDevice) -> bool | None:
         """Read the device value for this datapoint."""
-        if (raw_value := device.status.get(self.dpcode)) is None:
+        if (raw_value := read_raw_value(device, self.dpcode)) is None:
             return None
         if raw_value in (True, False):
             return raw_value
@@ -274,7 +275,7 @@ class EnumTypeInformation(TypeInformation[str]):
 
     def read_device_value(self, device: CustomerDevice) -> str | None:
         """Read the device value for this datapoint."""
-        if (raw_value := device.status.get(self.dpcode)) is None:
+        if (raw_value := read_raw_value(device, self.dpcode)) is None:
             return None
         # Validate input against defined range
         if raw_value in self.range:
@@ -353,7 +354,7 @@ class IntegerTypeInformation(TypeInformation[float]):
 
     def read_device_value(self, device: CustomerDevice) -> float | None:
         """Read the device value for this datapoint."""
-        if (raw_value := device.status.get(self.dpcode)) is None:
+        if (raw_value := read_raw_value(device, self.dpcode)) is None:
             return None
         # Validate input against defined range
         if isinstance(raw_value, int) and (self.min <= raw_value <= self.max):
@@ -386,7 +387,7 @@ class JsonTypeInformation(TypeInformation[dict[str, Any]]):
         self, device: CustomerDevice
     ) -> dict[str, Any] | None:
         """Read the device value for this datapoint."""
-        if (raw_value := device.status.get(self.dpcode)) is None:
+        if (raw_value := read_raw_value(device, self.dpcode)) is None:
             return None
         try:
             return json.loads(raw_value)
@@ -412,7 +413,7 @@ class RawTypeInformation(TypeInformation[bytes]):
 
     def read_device_value(self, device: CustomerDevice) -> bytes | None:
         """Read the device value for this datapoint."""
-        if (raw_value := device.status.get(self.dpcode)) is None:
+        if (raw_value := read_raw_value(device, self.dpcode)) is None:
             return None
         try:
             return base64.b64decode(raw_value)
@@ -438,4 +439,4 @@ class StringTypeInformation(TypeInformation[str]):
 
     def read_device_value(self, device: CustomerDevice) -> str | None:
         """Read the device value for this datapoint."""
-        return device.status.get(self.dpcode)
+        return read_raw_value(device, self.dpcode)
