@@ -174,6 +174,17 @@ class _DatapointDefinition(_QuirkEntry):
                 "but no cloud_dpcode"
             )
             raise ValueError(msg)
+        if (
+            self.value_mapping is not None
+            and DPMode.WRITE in self.dpmode
+            and len(set(self.value_mapping.values())) < len(self.value_mapping)
+        ):
+            # Commands could not be translated back to a single cloud value
+            msg = (
+                f"Writable datapoint `{self.dpcode}` needs a one-to-one "
+                "value_mapping"
+            )
+            raise ValueError(msg)
 
     def apply(self, device: CustomerDevice) -> None:
         """Add or update the datapoint on the device."""

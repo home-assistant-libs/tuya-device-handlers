@@ -6,6 +6,7 @@ from tuya_sharing import CustomerDevice
 
 from tuya_device_handlers.datapoint_alias import (
     get_status_dpcode,
+    get_update_commands,
     read_raw_value,
 )
 from tuya_device_handlers.type_information import (
@@ -81,12 +82,11 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
 
         The Home Assistant value is converted back to a raw device value.
         """
-        return [
-            {
-                "code": self.dpcode,
-                "value": self._convert_value_to_raw_value(device, value),
-            }
-        ]
+        return get_update_commands(
+            device,
+            self.dpcode,
+            self._convert_value_to_raw_value(device, value),
+        )
 
 
 class DPCodeTypeInformationWrapper[

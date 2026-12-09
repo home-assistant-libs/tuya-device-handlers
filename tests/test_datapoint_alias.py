@@ -18,6 +18,8 @@ from tuya_device_handlers.datapoint_alias import (
     get_datapoint_aliases,
     get_status_dpcode,
 )
+from tuya_device_handlers.definition.climate import get_default_definition
+from tuya_device_handlers.device_wrapper import SetValueOutOfRangeError
 from tuya_device_handlers.device_wrapper.binary_sensor import DPCodeInSetWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBooleanWrapper,
@@ -25,6 +27,7 @@ from tuya_device_handlers.device_wrapper.common import (
 )
 from tuya_device_handlers.device_wrapper.sensor import DeltaIntegerWrapper
 from tuya_device_handlers.helpers.diagnostics import customer_device_as_dict
+from tuya_device_handlers.helpers.homeassistant import TuyaUnitOfTemperature
 
 from .device_wrapper import send_wrapper_update
 
@@ -180,6 +183,66 @@ def test_alias_read_without_type_information(
     assert wrapper.skip_update(eco_device, ["eco"]) is False
 
 
+@pytest.mark.parametrize(
+    ("value_mapping", "raw_value", "expected"),
+    [
+        pytest.param(None, True, True, id="no mapping"),
+        pytest.param({True: "eco"}, "eco", True, id="mapped"),
+        pytest.param({True: "eco"}, "comfort", "comfort", id="not in mapping"),
+        pytest.param({True: "eco"}, [1], [1], id="unhashable"),
+    ],
+)
+def test_alias_get_update_commands(
+    value_mapping: dict[Any, Any] | None,
+    raw_value: Any,
+    expected: Any,
+) -> None:
+    """Commands use the cloud code, with the value translated back."""
+    alias = DatapointAlias(cloud_dpcode="eco", value_mapping=value_mapping)
+    assert alias.get_update_commands(raw_value) == [
+        {"code": "eco", "value": expected}
+    ]
+
+
+@pytest.mark.parametrize(
+    ("preset", "expected"),
+    [("eco", True), ("comfort", False)],
+)
+def test_alias_commands(
+    eco_device: CustomerDevice, preset: str, expected: bool
+) -> None:
+    """A wrapper sends its commands under the cloud code."""
+    wrapper = DPCodeEnumWrapper.find_dpcode(eco_device, "mode")
+    assert wrapper
+    assert wrapper.get_update_commands(eco_device, preset) == [
+        {"code": "eco", "value": expected}
+    ]
+
+
+def test_alias_commands_reject_value_out_of_range(
+    eco_device: CustomerDevice,
+) -> None:
+    """The presented range is validated before the value is translated."""
+    wrapper = DPCodeEnumWrapper.find_dpcode(eco_device, "mode")
+    assert wrapper
+    with pytest.raises(SetValueOutOfRangeError):
+        wrapper.get_update_commands(eco_device, "holiday")
+
+
+def test_alias_climate_presets(eco_device: CustomerDevice) -> None:
+    """The climate definition finds the presets and sends the cloud code."""
+    definition = get_default_definition(
+        eco_device, TuyaUnitOfTemperature.CELSIUS
+    )
+    preset_wrapper = definition.preset_wrapper
+    assert preset_wrapper
+    assert preset_wrapper.options == ["eco", "comfort"]
+    assert preset_wrapper.read_device_status(eco_device) == "comfort"
+    assert preset_wrapper.get_update_commands(eco_device, "eco") == [
+        {"code": "eco", "value": True}
+    ]
+
+
 def test_alias_skip_update(eco_device: CustomerDevice) -> None:
     """Updates are announced under the cloud code."""
     wrapper = DPCodeEnumWrapper.find_dpcode(eco_device, "mode")
@@ -244,6 +307,13 @@ def test_alias_swapped_codes(
     assert mode.read_device_status(mock_device) == "duration"
     assert valve.skip_update(mock_device, ["start"]) is False
     assert valve.skip_update(mock_device, ["switch"]) is True
+
+    assert valve.get_update_commands(mock_device, False) == [
+        {"code": "start", "value": False}
+    ]
+    assert mode.get_update_commands(mock_device, "capacity") == [
+        {"code": "switch", "value": True}
+    ]
 
     # Applying the quirk again must not swap the values back
     quirk.initialise_device(mock_device)

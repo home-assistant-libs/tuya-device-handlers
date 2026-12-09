@@ -886,3 +886,25 @@ def test_add_dpid_enum_reusing_aliased_cloud_code_raises(
     with pytest.raises(ValueError, match="cannot reuse the cloud code"):
         second(quirk)
     assert len(quirk._quirk_entries) == 1
+
+
+def test_add_dpid_alias_writable_needs_one_to_one_mapping() -> None:
+    """Commands need a single cloud value for each presented value."""
+    mapping = {"wait_rfid": "charger_wait", "wait_charing": "charger_wait"}
+    quirk = DeviceQuirk().add_dpid_enum(
+        dpid=1,
+        dpcode="work_state",
+        dpmode=DPMode.READ,
+        enum_range=["charger_wait"],
+        cloud_dpcode="state",
+        value_mapping=mapping,
+    )
+    with pytest.raises(ValueError, match="needs a one-to-one value_mapping"):
+        quirk.add_dpid_enum(
+            dpid=2,
+            dpcode="work_state_2",
+            dpmode=DPMode.READ | DPMode.WRITE,
+            enum_range=["charger_wait"],
+            cloud_dpcode="state_2",
+            value_mapping=mapping,
+        )

@@ -15,7 +15,8 @@ class DatapointAlias:
     The device and the cloud keep reporting the datapoint under
     `cloud_dpcode`, so `device.status` is read under that code.
     `value_mapping` translates cloud values to presented values; values
-    missing from it are passed through unchanged.
+    missing from it are passed through unchanged. Commands are sent under
+    `cloud_dpcode`, with the value translated back.
     """
 
     cloud_dpcode: str
@@ -30,6 +31,15 @@ class DatapointAlias:
             return self.value_mapping.get(raw_value, raw_value)
         except TypeError:  # unhashable raw value
             return raw_value
+
+    def get_update_commands(self, raw_value: Any) -> list[dict[str, Any]]:
+        """Get the commands setting the presented datapoint to a raw value."""
+        if self.value_mapping is not None:
+            for cloud_value, presented_value in self.value_mapping.items():
+                if presented_value == raw_value:
+                    raw_value = cloud_value
+                    break
+        return [{"code": self.cloud_dpcode, "value": raw_value}]
 
 
 def get_datapoint_aliases(device: CustomerDevice) -> dict[str, DatapointAlias]:
@@ -57,3 +67,12 @@ def read_raw_value(device: CustomerDevice, dpcode: str) -> Any | None:
     if alias := get_datapoint_aliases(device).get(dpcode):
         return alias.read_raw_value(device)
     return device.status.get(dpcode)
+
+
+def get_update_commands(
+    device: CustomerDevice, dpcode: str, raw_value: Any
+) -> list[dict[str, Any]]:
+    """Get the commands setting a presented datapoint to a raw value."""
+    if alias := get_datapoint_aliases(device).get(dpcode):
+        return alias.get_update_commands(raw_value)
+    return [{"code": dpcode, "value": raw_value}]
