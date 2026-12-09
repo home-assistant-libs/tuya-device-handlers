@@ -121,6 +121,7 @@ your diagnostics.
 - **Online, on the [Tuya Developer Platform](https://platform.tuya.com):** in
   the [API Explorer](https://platform.tuya.com/cloud/explorer), go to **Device
   Control** and run, with your device id:
+
   - **Query Things Data Model**, for each datapoint's dpid, type, range and
     whether it can be written;
   - **Query Properties**, for each datapoint's dpid, code and current value.
@@ -220,6 +221,31 @@ entity descriptions. A DPCode that exists in the enum still produces no entity
 unless _your_ category's tuple references it — which is the usual reason a
 device gets its switch but not its power sensors. A category can also be
 missing from one platform while present in another.
+
+### The datapoint is there, under another code
+
+Sometimes the device has the datapoint core is looking for, but under a
+different code or with different values: a thermostat with a Boolean `eco`
+where core reads its presets from `mode`, or a valve that opens with `start`
+where core uses `switch`. A quirk can present such a datapoint under the code
+core knows, with `cloud_dpcode` naming the code the cloud uses:
+
+```python
+.add_dpid_enum(
+    dpid=5,
+    dpcode="mode",
+    dpmode=DPMode.READ | DPMode.WRITE,
+    enum_range=["eco", "comfort"],
+    cloud_dpcode="eco",
+    value_mapping={True: "eco", False: "comfort"},
+)
+```
+
+The device keeps reporting `eco`, and Home Assistant sends its commands as
+`eco`, with `value_mapping` translating the values in both directions. The
+diagnostics then list the pair under `aliases`. This only helps when the cloud
+accepts commands for `cloud_dpcode`: see
+[Commands rejected by the cloud](#commands-rejected-by-the-cloud-error-2008).
 
 ## Step 4 — Open a pull request against home-assistant/core
 

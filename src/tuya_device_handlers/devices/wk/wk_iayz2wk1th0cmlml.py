@@ -9,6 +9,10 @@ of 5-35 °C, and a current temperature of 45 °C instead of 22.5 °C.
 DP 3 is declared as ``upper_temp`` but holds the measured room temperature.
 It is kept under that DPCode, which the default climate definition already
 reads as the current temperature.
+
+The device has no ``mode`` datapoint, only a Boolean ``eco`` (DP 5), so the
+climate entity has no presets. ``eco`` is presented as ``mode`` with the
+``eco`` and ``comfort`` presets; commands are still sent as ``eco``.
 """
 
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
@@ -53,6 +57,14 @@ class HalfDegreeIntegerTypeInformation(IntegerTypeInformation):
         dpid=3,
         dpcode="upper_temp",
         type_information_cls=HalfDegreeIntegerTypeInformation,
+    )
+    .add_dpid_enum(
+        dpid=5,
+        dpcode="mode",
+        dpmode=DPMode.READ | DPMode.WRITE,
+        enum_range=["eco", "comfort"],
+        cloud_dpcode="eco",
+        value_mapping={True: "eco", False: "comfort"},
     )
     .register(TUYA_QUIRKS_REGISTRY)
 )

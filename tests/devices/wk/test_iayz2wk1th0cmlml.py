@@ -51,3 +51,40 @@ def test_quirk(
     assert target.get_update_commands(device, 21.5) == [
         {"code": "temp_set", "value": 43}
     ]
+
+
+def test_quirk_eco_presets(
+    filled_quirks_registry: QuirksRegistry,
+) -> None:
+    """Test quirk presents the Boolean eco datapoint as presets."""
+    device = create_device("wk_IAYz2WK1th0cMLmL.json")
+    assert device.status["eco"] is False
+    assert "mode" not in device.function
+
+    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
+        definition = get_default_definition(
+            device, TuyaUnitOfTemperature.CELSIUS
+        )
+    assert definition.preset_wrapper is None
+
+    filled_quirks_registry.initialise_device_quirk(device)
+
+    definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
+    preset = definition.preset_wrapper
+    assert preset is not None
+    assert preset.options == ["eco", "comfort"]
+    assert preset.read_device_status(device) == "comfort"
+    assert preset.skip_update(device, ["eco"]) is False
+
+    device.status["eco"] = True
+    assert preset.read_device_status(device) == "eco"
+
+    assert preset.get_update_commands(device, "eco") == [
+        {"code": "eco", "value": True}
+    ]
+    assert preset.get_update_commands(device, "comfort") == [
+        {"code": "eco", "value": False}
+    ]
+    # `eco` and `comfort` are presets, not HVAC modes
+    assert definition.hvac_mode_wrapper is not None
+    assert definition.hvac_mode_wrapper.options == []
