@@ -98,6 +98,11 @@ def test_get_update_commands(
     [
         (
             '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
+            30,
+            30,
+        ),
+        (
+            '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}',
             33,
             35,
         ),

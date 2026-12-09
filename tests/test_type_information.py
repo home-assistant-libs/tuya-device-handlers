@@ -96,41 +96,6 @@ def test_integer_scaling(mock_device: CustomerDevice) -> None:
 
 
 @pytest.mark.parametrize(
-    ("min_value", "max_value", "step", "value", "expected"),
-    [
-        (30, 80, 5, 30, 30),
-        (30, 80, 5, 32, 30),
-        (30, 80, 5, 33, 35),
-        (30, 80, 5, 79, 80),
-        (30, 80, 5, 80, 80),
-        (35, 70, 5, 36, 35),
-        (35, 70, 5, 69, 70),
-        (0, 100, 1, 33, 33),
-        (0, 100, 0, 33, 33),
-    ],
-)
-def test_integer_step_normalization(
-    min_value: int,
-    max_value: int,
-    step: int,
-    value: int,
-    expected: int,
-) -> None:
-    """Test normalize_step_value rounds raw values to the datapoint step."""
-    type_information = IntegerTypeInformation(
-        dpcode="demo_integer",
-        type_data="",
-        report_type=None,
-        min=min_value,
-        max=max_value,
-        scale=0,
-        step=step,
-    )
-
-    assert type_information.normalize_step_value(value) == expected
-
-
-@pytest.mark.parametrize(
     ("values", "expected_unit"),
     [
         ('{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}', "%"),

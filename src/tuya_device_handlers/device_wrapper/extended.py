@@ -21,11 +21,23 @@ from .common import (
 class DPCodeRoundedIntegerWrapper(DPCodeIntegerWrapper[int]):
     """Wrapper to round values and normalize writes to the step."""
 
+    def _normalize_step_value(self, value: int) -> int:
+        """Round a raw datapoint value to the nearest supported step."""
+        type_information = self.type_information
+        if type_information.step <= 1:
+            return value
+        minimum = type_information.min
+        maximum = type_information.max
+        step = type_information.step
+        max_supported = minimum + ((maximum - minimum) // step) * step
+        normalized = minimum + round((value - minimum) / step) * step
+        return min(max(normalized, minimum), max_supported)
+
     def _convert_value_to_raw_value(
         self, device: CustomerDevice, value: Any
     ) -> int:
         """Convert a Home Assistant value to a raw datapoint value."""
-        return self.type_information.normalize_step_value(
+        return self._normalize_step_value(
             super()._convert_value_to_raw_value(device, value)
         )
 
