@@ -7,12 +7,14 @@ from tuya_sharing import CustomerDevice
 
 from tuya_device_handlers.device_wrapper import SetValueOutOfRangeError
 from tuya_device_handlers.device_wrapper.climate import (
+    DefaultClimateActionWrapper,
     DefaultHVACModeWrapper,
     DefaultPresetModeWrapper,
     EcoPresetModeWrapper,
     SwingModeCompositeWrapper,
 )
 from tuya_device_handlers.helpers.homeassistant import (
+    TuyaClimateAction,
     TuyaClimateHVACMode,
     TuyaClimateSwingMode,
 )

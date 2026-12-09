@@ -1,5 +1,11 @@
 ---
 device-quirk:
-  - changed-files:
-      # Every glob must match every file, so this has to stay a single glob.
-      - all-globs-to-all-files: "{src/tuya_device_handlers/devices,tests/devices,tests/fixtures/devices}/**"
+  - all:
+      - changed-files:
+          # At least one quirk module, so fixture-only or test-only PRs don't
+          # get the label.
+          - any-glob-to-any-file: "src/tuya_device_handlers/devices/*/**"
+          # Every glob must match every file, so this has to stay a single
+          # glob. Quirk modules and tests sit in a category folder; shared
+          # files such as tests/devices/test_naming.py must not get the label.
+          - all-globs-to-all-files: "{src/tuya_device_handlers/devices/*/**,tests/devices/*/**,tests/fixtures/devices/**}"
