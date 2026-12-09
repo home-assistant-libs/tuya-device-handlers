@@ -46,3 +46,29 @@ def test_get_default_definition_fails(bitmap_code: str | None) -> None:
     """Test get_default_definition."""
     device = create_device("cs_zibqa9dutqyaxym2.json")
     assert not get_default_definition(device, "bad", bitmap_code, True)
+
+
+@pytest.mark.parametrize(
+    ("off_value", "expected_device_status"),
+    [
+        (None, False),
+        ("closed", None),
+        ({"closed"}, None),
+    ],
+)
+def test_get_default_definition_off_value(
+    off_value: bool | float | int | str | set[bool | float | int | str] | None,
+    expected_device_status: bool | None,
+) -> None:
+    """Test values outside on_value and off_value are read as None."""
+    device = create_device("cs_zibqa9dutqyaxym2.json")
+    device.status["countdown_set"] = "unknown"
+    assert (
+        definition := get_default_definition(
+            device, "countdown_set", None, "open", off_value
+        )
+    )
+    assert (
+        definition.binary_sensor_wrapper.read_device_status(device)
+        == expected_device_status
+    )

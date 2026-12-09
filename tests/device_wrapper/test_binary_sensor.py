@@ -73,3 +73,24 @@ def test_inset_device_status(
 
     assert wrapper
     assert wrapper.read_device_status(mock_device) == expected_device_status
+
+
+@pytest.mark.parametrize(
+    ("status", "expected_device_status"),
+    [
+        (None, None),
+        ("open", True),
+        ("closed", False),
+        ("unknown", None),
+    ],
+)
+def test_inset_device_status_with_off_values(
+    status: Any | None,
+    expected_device_status: Any | None,
+    mock_device: CustomerDevice,
+) -> None:
+    """Test read_device_status reads values outside both sets as None."""
+    mock_device.status["demo_door_enum"] = status
+    wrapper = DPCodeInSetWrapper("demo_door_enum", {"open"}, {"closed"})
+
+    assert wrapper.read_device_status(mock_device) == expected_device_status

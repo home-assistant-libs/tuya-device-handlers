@@ -37,6 +37,12 @@ def get_default_definition(
     dpcode: str,
     bitmap_key: str | None = None,
     on_value: bool | float | int | str | set[bool | float | int | str] = True,
+    off_value: bool
+    | float
+    | int
+    | str
+    | set[bool | float | int | str]
+    | None = None,
 ) -> BinarySensorDefinition | None:
     """Get the default binary sensor definition for a device."""
     if bitmap_key is not None:
@@ -60,5 +66,10 @@ def get_default_definition(
         binary_sensor_wrapper=DPCodeInSetWrapper(
             dpcode,
             on_value if isinstance(on_value, set) else {on_value},
+            None
+            if off_value is None
+            else off_value
+            if isinstance(off_value, set)
+            else {off_value},
         )
     )

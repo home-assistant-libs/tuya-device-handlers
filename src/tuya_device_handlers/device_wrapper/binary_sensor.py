@@ -48,19 +48,32 @@ class DPCodeBitmapBitWrapper(DPCodeBitmapWrapper[bool]):
 
 
 class DPCodeInSetWrapper(DPCodeWrapper[bool]):
-    """DPCode Wrapper to check if value is in a set."""
+    """DPCode Wrapper to check if value is in a set.
+
+    When off values are given, any value outside both sets (for example a lock
+    reporting its door as `unknown`) is read as None instead of False.
+    """
 
     _valid_values: set[bool | float | int | str]
+    _off_values: set[bool | float | int | str] | None
 
     def __init__(
-        self, dpcode: str, valid_values: set[bool | float | int | str]
+        self,
+        dpcode: str,
+        valid_values: set[bool | float | int | str],
+        off_values: set[bool | float | int | str] | None = None,
     ) -> None:
         """Init DPCodeInSetWrapper."""
         super().__init__(dpcode)
         self._valid_values = valid_values
+        self._off_values = off_values
 
     def read_device_status(self, device: CustomerDevice) -> bool | None:
         """Read the device value for the dpcode."""
         if (raw_value := self._read_dpcode_value(device)) is None:
             return None
-        return raw_value in self._valid_values
+        if raw_value in self._valid_values:
+            return True
+        if self._off_values is None or raw_value in self._off_values:
+            return False
+        return None
