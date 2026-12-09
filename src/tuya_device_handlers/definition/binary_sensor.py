@@ -8,11 +8,15 @@ from tuya_sharing import CustomerDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.binary_sensor import (
     DPCodeBitmapBitWrapper,
+    DPCodeInSetValue,
     DPCodeInSetWrapper,
 )
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 
 from .base import BaseEntityQuirk
+
+# A raw value, or a set of raw values
+type BinarySensorValues = DPCodeInSetValue | set[DPCodeInSetValue]
 
 
 @dataclass(kw_only=True)
@@ -32,11 +36,17 @@ class BinarySensorQuirk(BaseEntityQuirk):
     ]
 
 
+def _as_set(values: BinarySensorValues) -> set[DPCodeInSetValue]:
+    """Return the raw value(s) as a set."""
+    return values if isinstance(values, set) else {values}
+
+
 def get_default_definition(
     device: CustomerDevice,
     dpcode: str,
     bitmap_key: str | None = None,
-    on_value: bool | float | int | str | set[bool | float | int | str] = True,
+    on_value: BinarySensorValues = True,
+    off_value: BinarySensorValues | None = None,
 ) -> BinarySensorDefinition | None:
     """Get the default binary sensor definition for a device."""
     if bitmap_key is not None:
@@ -59,6 +69,7 @@ def get_default_definition(
     return BinarySensorDefinition(
         binary_sensor_wrapper=DPCodeInSetWrapper(
             dpcode,
-            on_value if isinstance(on_value, set) else {on_value},
+            _as_set(on_value),
+            None if off_value is None else _as_set(off_value),
         )
     )
