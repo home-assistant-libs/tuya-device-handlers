@@ -37,6 +37,8 @@ from tuya_device_handlers.const import DPMode
             "CAT_LEAVE",
             "CLEANING",
             "CLEAN_STOP",
+            "DUMPING",
+            "DUMP_STOP",
             "APPEASING",
             "APPEASE_STOP",
             "RESET_STOP",

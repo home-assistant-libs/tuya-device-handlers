@@ -5,8 +5,8 @@ from unittest.mock import patch
 from tests import create_device
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.device_wrapper.sensor import (
-    CatLitterBoxDurationRawWrapper,
-    CatLitterBoxWeightRawWrapper,
+    CatLitterBoxVisitDurationRawWrapper,
+    CatLitterBoxVisitWeightRawWrapper,
     DeltaIntegerWrapper,
 )
 from tuya_device_handlers.registry import QuirksRegistry
@@ -101,10 +101,10 @@ def test_quirk_decodes_visit_payload(
     filled_quirks_registry.initialise_device_quirk(device)
     device.status["cat_data"] = "AAAF2ABW"
 
-    weight_wrapper = CatLitterBoxWeightRawWrapper.find_dpcode(
+    weight_wrapper = CatLitterBoxVisitWeightRawWrapper.find_dpcode(
         device, "cat_data"
     )
-    duration_wrapper = CatLitterBoxDurationRawWrapper.find_dpcode(
+    duration_wrapper = CatLitterBoxVisitDurationRawWrapper.find_dpcode(
         device, "cat_data"
     )
 
@@ -123,6 +123,8 @@ def test_quirk_maps_status_updates(
 
     assert "CAT_ENTER" in device.status_range["status"].values
     assert "APPEASING" in device.status_range["status"].values
+    assert "DUMPING" in device.status_range["status"].values
+    assert "DUMP_STOP" in device.status_range["status"].values
     assert "APPEASE_STOP" in device.status_range["status"].values
     assert "RESET_STOP" in device.status_range["status"].values
     assert "POWER_ON_RESET" in device.status_range["status"].values
