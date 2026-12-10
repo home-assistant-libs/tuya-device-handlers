@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+from unittest.mock import patch
 
 import pytest
 from tuya_sharing import CustomerDevice, Manager
@@ -9,6 +10,10 @@ from tuya_sharing import CustomerDevice, Manager
 from tests import create_device
 from tuya_device_handlers.definition.sensor import (
     get_default_definition as sensor_definition,
+)
+from tuya_device_handlers.definition.switch import (
+    SwitchDefinition,
+    get_default_definition,
 )
 from tuya_device_handlers.devices.qccdz import ChargerQuirk, get_charger_quirk
 from tuya_device_handlers.registry import QuirksRegistry
@@ -288,3 +293,28 @@ def test_request_requires_reported_state_metadata(
     """A writable command alone cannot supply request feedback."""
     device.status_range.pop("charge_discharge")
     assert charger(device).charging_request(device) is None
+
+
+def test_request_only_product(
+    device: CustomerDevice, filled_quirks_registry: QuirksRegistry
+) -> None:
+    """A charger can opt into request handling independently of telemetry."""
+
+    class RequestOnlyCharger(ChargerQuirk):
+        @staticmethod
+        def charging_request(device: CustomerDevice) -> SwitchDefinition | None:
+            return get_default_definition(device, "auto_start_enabled")
+
+    device.product_id = "request_only_test_product"
+    with patch.object(
+        filled_quirks_registry, "_quirks", filled_quirks_registry._quirks.copy()
+    ):
+        RequestOnlyCharger().applies_to(product_id=device.product_id).register(
+            filled_quirks_registry
+        )
+        quirk = charger(device)
+        definition = quirk.charging_request(device)
+        assert definition is not None
+        assert definition.switch_wrapper.read_device_status(device) is True
+        assert quirk.vehicle_connection(device) is None
+        assert quirk.fault(device) is None

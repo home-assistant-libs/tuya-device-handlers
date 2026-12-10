@@ -1,6 +1,5 @@
 """Quirks for Tuya QCCDZ category (EV charger)."""
 
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,25 +19,26 @@ class FaultDefinition(BinarySensorDefinition):
     attributes_wrapper: DeviceWrapper[dict[str, Any]]
 
 
-class ChargerQuirk(DeviceQuirk, ABC):
+class ChargerQuirk(DeviceQuirk):
     """Product-specific interpretations for a charger's basic entities."""
 
     @staticmethod
-    @abstractmethod
-    def charging_request(device: CustomerDevice) -> SwitchDefinition | None:
+    def charging_request(_device: CustomerDevice, /) -> SwitchDefinition | None:
         """Get the writable charging request when supported."""
+        return None
 
     @staticmethod
-    @abstractmethod
     def vehicle_connection(
-        device: CustomerDevice,
+        _device: CustomerDevice,
+        /,
     ) -> BinarySensorDefinition | None:
         """Get vehicle presence from the product's connection states."""
+        return None
 
     @staticmethod
-    @abstractmethod
-    def fault(device: CustomerDevice) -> FaultDefinition | None:
+    def fault(_device: CustomerDevice, /) -> FaultDefinition | None:
         """Get total fault and simultaneous causes."""
+        return None
 
 
 def get_charger_quirk(device: CustomerDevice) -> ChargerQuirk | None:
