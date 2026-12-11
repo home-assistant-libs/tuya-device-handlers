@@ -1,8 +1,8 @@
 """Quirk for Zigbee Thermostat (product_id h4cgnbzg).
 
-DP 102 (``temp_current``) is ignored by Home Assistant as unknown, but the
-device reports tenths of a degree (e.g. 125 = 12.5 °C), consistent with
-its ``temp_set`` datapoint (scale 1).
+The cloud doesn't declare DP 102, but the device reports the current room
+temperature on it in tenths of a degree (e.g. 265 = 26.5 °C), so the climate
+entity never shows a current temperature.
 
 """
 
@@ -18,10 +18,8 @@ from tuya_device_handlers.const import DPMode
         dpcode="temp_current",
         dpmode=DPMode.READ,
         unit="℃",
-        min=50,
-        max=300,
         scale=1,
-        step=5,
+        step=1,
     )
     .register(TUYA_QUIRKS_REGISTRY)
 )
