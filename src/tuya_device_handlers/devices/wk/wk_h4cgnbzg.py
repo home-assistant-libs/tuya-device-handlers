@@ -18,6 +18,8 @@ from tuya_device_handlers.const import DPMode
         dpcode="temp_current",
         dpmode=DPMode.READ,
         unit="℃",
+        min=0,
+        max=850,
         scale=1,
         step=1,
     )
