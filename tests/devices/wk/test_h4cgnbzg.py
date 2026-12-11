@@ -11,7 +11,7 @@ def test_quirk(
 ) -> None:
     """Test quirk adds temp_current (reported in tenths of a degree)."""
     device = create_device("wk_h4cgnbzg.json")
-    assert device.status["temp_current"] == 125
+    assert device.status["temp_current"] == 215
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None
@@ -25,5 +25,5 @@ def test_quirk(
     assert definition.current_temperature_wrapper is not None
     assert (
         definition.current_temperature_wrapper.read_device_status(device)
-        == 12.5
+        == 21.5
     )
