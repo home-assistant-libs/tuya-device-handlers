@@ -1,0 +1,154 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Thermostat-Hama-176592",
+  "category": "wk",
+  "product_id": "h4cgnbzg",
+  "product_name": "176592/93/176649/50/176661/62",
+  "online": true,
+  "sub": true,
+  "time_zone": "+01:00",
+  "active_time": "2026-11-27T21:06:59+00:00",
+  "create_time": "2026-11-27T21:06:59+00:00",
+  "update_time": "2026-11-27T21:06:59+00:00",
+  "function": {
+    "window_check": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "frost": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "temp_correction": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":-6,\"max\":6,\"scale\":0,\"step\":1}"
+    },
+    "child_lock": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "temp_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":50,\"max\":300,\"scale\":1,\"step\":5}"
+    }
+  },
+  "local_strategy": {
+    "8": {
+      "value_convert": "default",
+      "status_code": "window_check",
+      "config_item": {
+        "statusFormat": "{\"window_check\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "h4cgnbzg"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "frost",
+      "config_item": {
+        "statusFormat": "{\"frost\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "h4cgnbzg"
+      }
+    },
+    "27": {
+      "value_convert": "default",
+      "status_code": "temp_correction",
+      "config_item": {
+        "statusFormat": "{\"temp_correction\":\"$\"}",
+        "valueDesc": "{\"unit\":\"\",\"min\":-6,\"max\":6,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "h4cgnbzg"
+      }
+    },
+    "40": {
+      "value_convert": "default",
+      "status_code": "child_lock",
+      "config_item": {
+        "statusFormat": "{\"child_lock\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "h4cgnbzg"
+      }
+    },
+    "101": {
+      "value_convert": "default",
+      "status_code": "switch",
+      "config_item": {
+        "statusFormat": "{\"switch\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "h4cgnbzg"
+      }
+    },
+    "103": {
+      "value_convert": "default",
+      "status_code": "temp_set",
+      "config_item": {
+        "statusFormat": "{\"temp_set\":\"$\"}",
+        "valueDesc": "{\"unit\":\"℃\",\"min\":50,\"max\":300,\"scale\":1,\"step\":5}\t",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "h4cgnbzg"
+      }
+    }
+  },
+  "status_range": {
+    "window_check": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "frost": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "temp_correction": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":-6,\"max\":6,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "child_lock": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "temp_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":50,\"max\":300,\"scale\":1,\"step\":5}\t",
+      "report_type": null
+    }
+  },
+  "status": {
+    "window_check": true,
+    "frost": true,
+    "temp_correction": 0,
+    "child_lock": true,
+    "switch": true,
+    "temp_set": 210
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": null
+}
