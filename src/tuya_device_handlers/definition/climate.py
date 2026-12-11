@@ -2,11 +2,16 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import json
 from typing import Any
 
 from tuya_sharing import CustomerDevice
 
-from tuya_device_handlers.const import CELSIUS_ALIASES, FAHRENHEIT_ALIASES
+from tuya_device_handlers.const import (
+    CELSIUS_ALIASES,
+    FAHRENHEIT_ALIASES,
+    DPType,
+)
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.climate import (
     DefaultClimateActionWrapper,
@@ -17,9 +22,9 @@ from tuya_device_handlers.device_wrapper.climate import (
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBooleanWrapper,
     DPCodeEnumWrapper,
-    DPCodeIntegerEnumWrapper,
     DPCodeIntegerWrapper,
     DPCodeStringWrapper,
+    DPCodeWrapper,
 )
 from tuya_device_handlers.device_wrapper.exception import (
     SetValueOutOfRangeError,
@@ -33,7 +38,6 @@ from tuya_device_handlers.helpers.homeassistant import (
     TuyaClimateSwingMode,
     TuyaUnitOfTemperature,
 )
-from tuya_device_handlers.type_information import IntegerEnumTypeInformation
 
 from .base import BaseEntityQuirk
 
@@ -202,6 +206,71 @@ _INFRARED_AC_FAN_MODES = {
 }
 
 
+def _parse_ir_type_data(type_data: str) -> tuple[int, int, int] | None:
+    """Parse an integer range from a type_data JSON string."""
+    try:
+        parsed = json.loads(type_data)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return None
+    if (
+        not isinstance(parsed, dict)
+        or "min" not in parsed
+        or "max" not in parsed
+    ):
+        return None
+    try:
+        min_value = int(parsed["min"])
+        max_value = int(parsed["max"])
+        scale = int(parsed.get("scale", 0))
+        step = int(parsed.get("step", 1)) or 1
+    except (TypeError, ValueError):
+        return None
+    type_ok = "type" not in parsed or str(parsed["type"]).lower() in (
+        "integer",
+        "",
+    )
+    if scale != 0 or not type_ok:
+        return None
+    return min_value, max_value, step
+
+
+def _parse_ir_integer_range(
+    device: CustomerDevice,
+    dpcodes: str | tuple[str, ...] | None,
+    *,
+    prefer_function: bool = False,
+) -> tuple[int, int, int, str] | None:
+    """Parse an integer range from an ENUM/INTEGER datapoint."""
+    if dpcodes is None:
+        return None
+
+    if not isinstance(dpcodes, tuple):
+        dpcodes = (dpcodes,)
+
+    lookup_tuple = (
+        (device.function, device.status_range)
+        if prefer_function
+        else (device.status_range, device.function)
+    )
+
+    for dpcode in dpcodes:
+        for device_specs in lookup_tuple:
+            current = device_specs.get(dpcode)
+            if not current:
+                continue
+            if DPType.try_parse(current.type) not in (
+                DPType.ENUM,
+                DPType.INTEGER,
+            ):
+                continue
+            result = _parse_ir_type_data(current.values)
+            if result is None:
+                continue
+            min_value, max_value, step = result
+            return min_value, max_value, step, dpcode
+    return None
+
+
 class InfraredAcPowerWrapper(DeviceWrapper[bool]):
     """Power wrapper for IR air conditioners.
 
@@ -231,21 +300,61 @@ class InfraredAcPowerWrapper(DeviceWrapper[bool]):
         return [{"code": code, "value": code}]
 
 
-class InfraredAcHVACModeWrapper(DPCodeIntegerEnumWrapper[TuyaClimateHVACMode]):
+class InfraredAcHVACModeWrapper(DPCodeWrapper[TuyaClimateHVACMode]):
     """HVAC mode wrapper for IR air conditioners (`M`)."""
 
     options: list[str]
+    values: list[int]
+    min_value: float
+    max_value: float
+    value_step: float
 
     def __init__(
-        self, dpcode: str, type_information: IntegerEnumTypeInformation
+        self,
+        dpcode: str,
+        *,
+        min_value: int = 0,
+        max_value: int = 0,
+        value_step: int = 1,
+        values: list[int] | None = None,
     ) -> None:
         """Init InfraredAcHVACModeWrapper."""
-        super().__init__(dpcode, type_information)
+        super().__init__(dpcode)
+        self.min_value = min_value
+        self.max_value = max_value
+        self.value_step = value_step or 1
+        if values is None:
+            values = list(
+                range(self.min_value, self.max_value + 1, self.value_step)
+            )
+        self.values = values
         self.options = [
             str(hvac_mode)
-            for raw_value in type_information.range
+            for raw_value in self.values
             if (hvac_mode := _INFRARED_AC_MODE_TO_HVACMODE.get(raw_value))
         ]
+
+    @classmethod
+    def find_dpcode(
+        cls,
+        device: CustomerDevice,
+        dpcodes: str | tuple[str, ...] | None,
+        *,
+        prefer_function: bool = False,
+    ) -> "InfraredAcHVACModeWrapper | None":
+        """Find an InfraredAcHVACModeWrapper for the given DP codes."""
+        parsed = _parse_ir_integer_range(
+            device, dpcodes, prefer_function=prefer_function
+        )
+        if parsed is None:
+            return None
+        min_value, max_value, value_step, dpcode = parsed
+        return cls(
+            dpcode=dpcode,
+            min_value=min_value,
+            max_value=max_value,
+            value_step=value_step,
+        )
 
     def read_device_status(
         self, device: CustomerDevice
@@ -271,21 +380,61 @@ class InfraredAcHVACModeWrapper(DPCodeIntegerEnumWrapper[TuyaClimateHVACMode]):
         raise SetValueOutOfRangeError(msg)
 
 
-class InfraredAcFanModeWrapper(DPCodeIntegerEnumWrapper[str]):
+class InfraredAcFanModeWrapper(DPCodeWrapper[str]):
     """Fan mode wrapper for IR air conditioners (`F`)."""
 
     options: list[str]
+    values: list[int]
+    min_value: float
+    max_value: float
+    value_step: float
 
     def __init__(
-        self, dpcode: str, type_information: IntegerEnumTypeInformation
+        self,
+        dpcode: str,
+        *,
+        min_value: int = 0,
+        max_value: int = 0,
+        value_step: int = 1,
+        values: list[int] | None = None,
     ) -> None:
         """Init InfraredAcFanModeWrapper."""
-        super().__init__(dpcode, type_information)
+        super().__init__(dpcode)
+        self.min_value = min_value
+        self.max_value = max_value
+        self.value_step = value_step or 1
+        if values is None:
+            values = list(
+                range(self.min_value, self.max_value + 1, self.value_step)
+            )
+        self.values = values
         self.options = [
             fan_mode
-            for raw_value in type_information.range
+            for raw_value in self.values
             if (fan_mode := _INFRARED_AC_FAN_MODES.get(raw_value))
         ]
+
+    @classmethod
+    def find_dpcode(
+        cls,
+        device: CustomerDevice,
+        dpcodes: str | tuple[str, ...] | None,
+        *,
+        prefer_function: bool = False,
+    ) -> "InfraredAcFanModeWrapper | None":
+        """Find an InfraredAcFanModeWrapper for the given DP codes."""
+        parsed = _parse_ir_integer_range(
+            device, dpcodes, prefer_function=prefer_function
+        )
+        if parsed is None:
+            return None
+        min_value, max_value, value_step, dpcode = parsed
+        return cls(
+            dpcode=dpcode,
+            min_value=min_value,
+            max_value=max_value,
+            value_step=value_step,
+        )
 
     def read_device_status(self, device: CustomerDevice) -> str | None:
         """Return the fan mode reported by the hub, if available."""
@@ -309,8 +458,55 @@ class InfraredAcFanModeWrapper(DPCodeIntegerEnumWrapper[str]):
         raise SetValueOutOfRangeError(msg)
 
 
-class InfraredAcTemperatureWrapper(DPCodeIntegerEnumWrapper[float]):
+class InfraredAcTemperatureWrapper(DPCodeWrapper[float]):
     """Set temperature wrapper for IR air conditioners (`T`)."""
+
+    min_value: float
+    max_value: float
+    value_step: float
+    values: list[int]
+
+    def __init__(
+        self,
+        dpcode: str,
+        *,
+        min_value: int = 16,
+        max_value: int = 30,
+        value_step: int = 1,
+        values: list[int] | None = None,
+    ) -> None:
+        """Init InfraredAcTemperatureWrapper."""
+        super().__init__(dpcode)
+        self.min_value = min_value
+        self.max_value = max_value
+        self.value_step = value_step or 1
+        if values is None:
+            values = list(
+                range(self.min_value, self.max_value + 1, self.value_step)
+            )
+        self.values = values
+
+    @classmethod
+    def find_dpcode(
+        cls,
+        device: CustomerDevice,
+        dpcodes: str | tuple[str, ...] | None,
+        *,
+        prefer_function: bool = False,
+    ) -> "InfraredAcTemperatureWrapper | None":
+        """Find an InfraredAcTemperatureWrapper for the given DP codes."""
+        parsed = _parse_ir_integer_range(
+            device, dpcodes, prefer_function=prefer_function
+        )
+        if parsed is None:
+            return None
+        min_value, max_value, value_step, dpcode = parsed
+        return cls(
+            dpcode=dpcode,
+            min_value=min_value,
+            max_value=max_value,
+            value_step=value_step,
+        )
 
     def read_device_status(self, device: CustomerDevice) -> float | None:
         """Return the temperature reported by the hub, if available."""
@@ -321,10 +517,23 @@ class InfraredAcTemperatureWrapper(DPCodeIntegerEnumWrapper[float]):
             value = float(raw_value)
         except (TypeError, ValueError):
             return None
-        if not (
-            self.type_information.min <= value <= self.type_information.max
-        ):
+        if not (self.min_value <= value <= self.max_value):
             return None
+        return value
+
+    def _convert_value_to_raw_value(
+        self, device: CustomerDevice, value: Any
+    ) -> Any:
+        """Convert the temperature to the raw `T` value."""
+        if isinstance(value, float):
+            steps = round((value - self.min_value) / (self.value_step or 1))
+            value = self.min_value + steps * (self.value_step or 1)
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            msg = f"Invalid numeric value `{value}` ({type(value).__name__})"
+            raise SetValueOutOfRangeError(msg)
+        if value not in self.values:
+            msg = f"Value `{value}` out of range: {self.values}"
+            raise SetValueOutOfRangeError(msg)
         return value
 
 
