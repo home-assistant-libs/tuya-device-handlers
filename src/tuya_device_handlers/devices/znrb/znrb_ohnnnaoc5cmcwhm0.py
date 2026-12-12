@@ -23,9 +23,13 @@ Assistant already defines:
 Writable datapoints keep their own codes, since commands are sent by
 DPCode and renaming one would guarantee the cloud rejects it.
 
-Of the datapoints added here, only the four renamed codes and `mode` are
-mapped by Home Assistant Core today. Descriptions for the rest are added
-in home-assistant/core#198036.
+Of the datapoints added here, only `temp_around` yields an entity today:
+it is the one renamed code Home Assistant Core maps for the znrb
+category. `inlet_temp`, `outlet_temp` and `flow_rate` are existing
+DPCode members but are not referenced by any znrb entity description, and
+`mode` needs a select platform the category does not have. Reusing those
+codes still avoids adding new DPCode members. Descriptions for all of
+them, and the znrb select, are added in home-assistant/core#198036.
 
 Tuya has no cloud definition for this product beyond `switch` (visible as
 original_function once this quirk is active), so commands for the other
