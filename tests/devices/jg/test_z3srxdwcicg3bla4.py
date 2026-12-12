@@ -1,5 +1,7 @@
 """Test device-level quirk initialisation."""
 
+from tuya_sharing import Manager
+
 from tests import create_device
 from tuya_device_handlers.definition.climate import (
     get_default_definition as get_climate_definition,
@@ -11,17 +13,32 @@ from tuya_device_handlers.registry import QuirksRegistry
 def test_quirk_overrides_category(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
-    """Quirk overrides the category and leaves the datapoints untouched."""
+    """Quirk overrides the category and adds the beer zone datapoints."""
     device = create_device("jg_z3srxdwcicg3bla4.json")
     assert device.category == "jg"
     function = dict(device.function)
     status_range = dict(device.status_range)
+    for dpcode in ("temp_set_beer", "temp_current_beer", "heating_door"):
+        assert dpcode not in device.status_range
 
     filled_quirks_registry.initialise_device_quirk(device)
 
     assert device.category == "kt"
-    assert device.function == function
-    assert device.status_range == status_range
+    # The cloud datapoints are left untouched
+    for dpcode, value in function.items():
+        assert device.function[dpcode] == value
+    for dpcode, value in status_range.items():
+        assert device.status_range[dpcode] == value
+    # The beer zone datapoints are added
+    assert set(device.function) - set(function) == {
+        "temp_set_beer",
+        "heating_door",
+    }
+    assert set(device.status_range) - set(status_range) == {
+        "temp_set_beer",
+        "temp_current_beer",
+        "heating_door",
+    }
 
 
 def test_climate_definition(
@@ -55,3 +72,27 @@ def test_climate_definition(
     # The cooler has no mode datapoint: it is either off or cooling.
     assert climate_definition.hvac_mode_wrapper is None
     assert climate_definition.preset_wrapper is None
+
+
+def test_mqtt(
+    filled_quirks_registry: QuirksRegistry, mock_manager: Manager
+) -> None:
+    """Reports keyed by dpid update the beer zone datapoints."""
+    device = create_device("jg_z3srxdwcicg3bla4.json")
+    mock_manager.device_map[device.id] = device
+    filled_quirks_registry.initialise_device_quirk(device)
+
+    for dpcode in ("temp_set_beer", "temp_current_beer", "heating_door"):
+        assert dpcode not in device.status
+
+    mock_manager._on_device_report(
+        device.id,
+        [
+            {"dpId": 101, "t": 1757721600000, "value": -4},
+            {"dpId": 102, "t": 1757721600000, "value": -2},
+            {"dpId": 103, "t": 1757721600000, "value": True},
+        ],
+    )
+    assert device.status["temp_set_beer"] == -4
+    assert device.status["temp_current_beer"] == -2
+    assert device.status["heating_door"] is True
