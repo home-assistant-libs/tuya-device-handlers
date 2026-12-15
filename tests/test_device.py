@@ -4,10 +4,10 @@ from tuya_sharing import CustomerDevice
 
 from tuya_device_handlers.builder import DeviceQuirk
 from tuya_device_handlers.const import DPMode
-from tuya_device_handlers.device import QuirkedDevice
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.registry import QuirksRegistry
 
-_PRODUCT_ID = "test_product_quirked_device"
+_PRODUCT_ID = "test_product_tuya_device"
 
 
 def _make_device() -> CustomerDevice:
@@ -36,7 +36,7 @@ def test_initialise_assigns_quirk() -> None:
     finally:
         reg._quirks.pop(_PRODUCT_ID, None)
 
-    assert isinstance(device, QuirkedDevice)
+    assert isinstance(device, TuyaDevice)
     assert device.sdk_device is sdk_device
     assert device.quirk is quirk
     assert "extra" in sdk_device.status_range
