@@ -73,10 +73,11 @@ def create_device(fixture_filename: str) -> CustomerDevice:
     with open(f"tests/fixtures/devices/{fixture_filename}") as fixture_file:
         details: dict[str, Any] = json.load(fixture_file)
 
-    # A real local device always exposes a local_strategy dict; a diagnostics
-    # fixture may capture it as null, so mirror the real-world invariant here.
+    # The SDK always exposes a local_strategy dict (empty unless the device
+    # supports local control); a diagnostics fixture may capture it as null
+    # or leave it out, so mirror the real-world invariant here.
     local_strategy = _get_local_strategy(details)
-    if local_strategy is None and details.get("support_local"):
+    if local_strategy is None:
         local_strategy = {}
 
     device = CustomerDevice(
