@@ -137,7 +137,7 @@ def apply_quirk(
     """Apply the registered quirk to the device, as Home Assistant does.
 
     Returns the device to pass to definitions and wrappers. They still take
-    the SDK device for now, and will take the QuirkedDevice returned by the
+    the SDK device for now, and will take the TuyaDevice returned by the
     registry instead.
     """
     registry.initialise_device_quirk(device)

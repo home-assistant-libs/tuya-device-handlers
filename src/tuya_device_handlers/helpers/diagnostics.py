@@ -6,7 +6,7 @@ from typing import Any
 from tuya_sharing import DeviceFunction, DeviceStatusRange
 
 from tuya_device_handlers.const import DEVICE_WARNINGS
-from tuya_device_handlers.device import QuirkedDevice
+from tuya_device_handlers.device import TuyaDevice
 
 
 def _format_functions(functions: dict[str, DeviceFunction]) -> dict[str, Any]:
@@ -35,11 +35,11 @@ def _format_status_ranges(
 
 
 def customer_device_as_dict(
-    quirked_device: QuirkedDevice,
+    tuya_device: TuyaDevice,
 ) -> dict[str, Any]:
     """Represent a Tuya device as a dictionary."""
-    device = quirked_device.sdk_device
-    quirk = quirked_device.quirk
+    device = tuya_device.sdk_device
+    quirk = tuya_device.quirk
 
     data = {
         "id": device.id,

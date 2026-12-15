@@ -1,4 +1,4 @@
-"""Device with the quirk assigned to it."""
+"""Tuya device with the quirk applied to it, if any."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class QuirkedDevice:
-    """A Tuya device and the quirk assigned to it.
+class TuyaDevice:
+    """A Tuya device and the quirk applied to it, if any.
 
     `QuirksRegistry.initialise_device_quirk` applies the quirk to the SDK
     device and returns it wrapped here, so the device keeps the quirk that
