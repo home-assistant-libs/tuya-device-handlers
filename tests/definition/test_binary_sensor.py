@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers.definition.binary_sensor import (
     BinarySensorValues,
     get_default_definition,
@@ -29,7 +29,7 @@ def test_get_default_definition(
     wrapper_type: type,
 ) -> None:
     """Test get_default_definition."""
-    device = create_device("cs_zibqa9dutqyaxym2.json")
+    device = without_quirk(create_device("cs_zibqa9dutqyaxym2.json"))
     assert (
         definition := get_default_definition(
             device, dpcode, bitmap_code, on_values
@@ -47,7 +47,7 @@ def test_get_default_definition(
 )
 def test_get_default_definition_fails(bitmap_code: str | None) -> None:
     """Test get_default_definition."""
-    device = create_device("cs_zibqa9dutqyaxym2.json")
+    device = without_quirk(create_device("cs_zibqa9dutqyaxym2.json"))
     assert not get_default_definition(device, "bad", bitmap_code, True)
 
 
@@ -64,7 +64,7 @@ def test_get_default_definition_off_value(
     expected_device_status: bool | None,
 ) -> None:
     """Test values outside on_value and off_value are read as None."""
-    device = create_device("cs_zibqa9dutqyaxym2.json")
+    device = without_quirk(create_device("cs_zibqa9dutqyaxym2.json"))
     device.status["countdown_set"] = "unknown"
     assert (
         definition := get_default_definition(

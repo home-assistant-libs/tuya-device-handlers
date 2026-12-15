@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -14,7 +14,7 @@ def test_pro_breeze_30l_quirk(filled_quirks_registry: QuirksRegistry) -> None:
     assert "anion" in device.status_range
     assert "switch" not in device.function
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     # AFTER: anion removed, writable datapoints in function and status_range.
     assert "anion" not in device.function

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 ENERGY = {"unit": "kWh", "min": 0, "max": 999999999, "scale": 2, "step": 1}
@@ -82,7 +82,7 @@ def test_energy_meter_datapoints_added(
     # BEFORE the quirk: the cloud only knows the three total datapoints.
     assert dpcode not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert json.loads(device.status_range[dpcode].values) == expected
 
@@ -118,7 +118,7 @@ def test_energy_meter_local_strategy(
     device = create_device("zndb_vfwxetkavqrvg02u.json")
     assert dpid not in device.local_strategy
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     strategy = device.local_strategy[dpid]
     assert strategy["status_code"] == dpcode

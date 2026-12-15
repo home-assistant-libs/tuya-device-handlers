@@ -3,7 +3,7 @@
 import pytest
 from syrupy.assertion import SnapshotAssertion
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
     FeederSchedule,
 )
@@ -111,7 +111,9 @@ def test_read_device_status(
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test read_device_status decodes meal plan correctly."""
-    device = create_device(fixture_filename)
+    device = apply_quirk(
+        filled_quirks_registry, create_device(fixture_filename)
+    )
     device.status["meal_plan"] = data
 
     assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
@@ -122,7 +124,9 @@ def test_read_device_status(
 
 def test_get_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Test get_update_commands encodes data correctly."""
-    device = create_device("cwwsq_wfkzyy0evslzsmoi.json")
+    device = apply_quirk(
+        filled_quirks_registry, create_device("cwwsq_wfkzyy0evslzsmoi.json")
+    )
 
     assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
     assert (wrapper := quirk.get_feeder_schedules_wrapper(device))
@@ -140,5 +144,5 @@ def test_feed_report_report_type(
 
     assert device.status_range["feed_report"].report_type is None
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     assert device.status_range["feed_report"].report_type == "sum"

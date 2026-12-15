@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBooleanWrapper,
@@ -17,7 +17,7 @@ from tuya_device_handlers.helpers.homeassistant import TuyaUnitOfTemperature
 )
 def test_get_default_definition(unit: TuyaUnitOfTemperature) -> None:
     """Test get_default_definition."""
-    device = create_device("kt_5wnlzekkstwcdsvm.json")
+    device = without_quirk(create_device("kt_5wnlzekkstwcdsvm.json"))
     assert (definition := get_default_definition(device, unit))
     assert not definition.current_humidity_wrapper
     assert isinstance(
@@ -39,7 +39,7 @@ def test_get_default_definition_with_convert(
     unit: TuyaUnitOfTemperature,
 ) -> None:
     """Test get_default_definition."""
-    device = create_device("wk_B0eP8qYAdpUo4yR9.json")
+    device = without_quirk(create_device("wk_B0eP8qYAdpUo4yR9.json"))
     assert (definition := get_default_definition(device, unit))
     assert not definition.current_humidity_wrapper
     assert isinstance(

@@ -2,7 +2,7 @@
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.binary_sensor import (
     get_binary_sensor_default_definitions,
 )
@@ -20,7 +20,7 @@ def test_quirk_overrides(
     assert "battery_state" not in device.status_range
     assert "pir" not in device.status
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "pir"
     assert "pir" in device.status_range
@@ -33,10 +33,11 @@ def test_default_definitions(
 ) -> None:
     """Quirk exposes the motion binary sensor and the battery sensor."""
     device = create_device("tdq_gk0d4i8g5akryd9d.json")
-    assert "pir" not in get_binary_sensor_default_definitions(device)
-    assert "battery_state" not in get_sensor_default_definitions(device)
+    unquirked = without_quirk(device)
+    assert "pir" not in get_binary_sensor_default_definitions(unquirked)
+    assert "battery_state" not in get_sensor_default_definitions(unquirked)
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "pir" in get_binary_sensor_default_definitions(device)
     assert "battery_state" in get_sensor_default_definitions(device)
@@ -48,7 +49,7 @@ def test_motion_status_updates(
     """Check motion detection updates via MQTT."""
     device = create_device("tdq_gk0d4i8g5akryd9d.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "pir" not in device.status
 
@@ -73,7 +74,7 @@ def test_battery_status_updates(
     """Check battery state updates via MQTT."""
     device = create_device("tdq_gk0d4i8g5akryd9d.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "pir" not in device.status
 

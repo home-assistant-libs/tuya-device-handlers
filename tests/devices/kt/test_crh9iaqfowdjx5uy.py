@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -29,7 +29,7 @@ def test_portable_ac_datapoints(
         "eco",
     ]
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     expected_temperature_range = {
         "unit": "℃",

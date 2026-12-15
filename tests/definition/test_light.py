@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.light import (
     FallbackColorDataMode,
@@ -28,7 +28,7 @@ from tuya_device_handlers.device_wrapper.light import (
 
 def test_get_default_definition() -> None:
     """Test get_default_definition."""
-    device = create_device("dj_mki13ie507rlry4r.json")
+    device = without_quirk(create_device("dj_mki13ie507rlry4r.json"))
     assert (
         definition := get_default_definition(
             device,
@@ -51,7 +51,7 @@ def test_get_default_definition() -> None:
 
 def test_get_default_definition_fails() -> None:
     """Test get_default_definition."""
-    device = create_device("cs_zibqa9dutqyaxym2.json")
+    device = without_quirk(create_device("cs_zibqa9dutqyaxym2.json"))
     assert not get_default_definition(
         device,
         switch_dpcode="bad",
@@ -67,7 +67,7 @@ def test_get_default_definition_fails() -> None:
 
 def test_missing_colour_data_hsv() -> None:
     """Test missing_colour_data_hsv."""
-    device = create_device("jsq_op2lzjcj7fdfhid8.json")
+    device = without_quirk(create_device("jsq_op2lzjcj7fdfhid8.json"))
     assert (
         definition := get_default_definition(
             device,
@@ -90,7 +90,7 @@ def test_missing_colour_data_hsv() -> None:
 
 def test_get_default_definition_hex_string_colour_data() -> None:
     """Test hex-encoded String colour_data yields a ColorDataStringWrapper."""
-    device = create_device("hcdd_expmpw4xxd0kkifb.json")
+    device = without_quirk(create_device("hcdd_expmpw4xxd0kkifb.json"))
     assert (
         definition := get_default_definition(
             device,
@@ -121,7 +121,7 @@ def test_get_default_definition_hex_string_colour_data() -> None:
 
 def test_get_default_definition_without_colour_data() -> None:
     """Test an unmatched colour_data dpcode has no color_data_wrapper."""
-    device = create_device("dj_mki13ie507rlry4r.json")
+    device = without_quirk(create_device("dj_mki13ie507rlry4r.json"))
     assert (
         definition := get_default_definition(
             device,
@@ -140,7 +140,7 @@ def test_get_default_definition_without_colour_data() -> None:
 
 def test_json_colour_data_without_ranges() -> None:
     """Test JSON colour_data without ranges falls back to the V1 ranges."""
-    device = create_device("bzyd_45idzfufidgee7ir.json")
+    device = without_quirk(create_device("bzyd_45idzfufidgee7ir.json"))
     # This device has a quirk overriding the colour_data ranges
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         definition = get_default_definition(
@@ -164,7 +164,7 @@ def test_json_colour_data_without_ranges() -> None:
 
 def test_json_colour_data_without_ranges_v2() -> None:
     """Test JSON colour_data without ranges honours a >255 brightness."""
-    device = create_device("gyd_lgekqfxdabipm3tn.json")
+    device = without_quirk(create_device("gyd_lgekqfxdabipm3tn.json"))
     assert (
         definition := get_default_definition(
             device,
@@ -187,7 +187,7 @@ def test_json_colour_data_without_ranges_v2() -> None:
 
 def test_json_colour_data_without_ranges_fallback_v2() -> None:
     """Test JSON colour_data without ranges honours the V2 fallback mode."""
-    device = create_device("bzyd_45idzfufidgee7ir.json")
+    device = without_quirk(create_device("bzyd_45idzfufidgee7ir.json"))
     # This device has a quirk overriding the colour_data ranges
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         definition = get_default_definition(

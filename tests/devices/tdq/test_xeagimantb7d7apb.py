@@ -1,6 +1,6 @@
 """Test device-level quirk initialisation."""
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -17,7 +17,7 @@ def test_quirk_overrides(
     assert "battery_state" not in device.status_range
     assert "temp_unit_convert" not in device.function
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "temp_unit_convert" in device.status_range
     assert "temp_current" in device.status_range
@@ -31,13 +31,14 @@ def test_default_definitions(
 ) -> None:
     """TDQ quirk registers explicit sensor device classes."""
     device = create_device("tdq_xeagimantb7d7apb.json")
+    unquirked = without_quirk(device)
 
-    definitions = get_sensor_default_definitions(device)
+    definitions = get_sensor_default_definitions(unquirked)
     assert "temp_current" not in definitions
     assert "humidity_value" not in definitions
     assert "battery_state" not in definitions
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_sensor_default_definitions(device)
     assert "temp_current" in definitions

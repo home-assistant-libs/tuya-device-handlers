@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -27,7 +27,7 @@ def test_quirk_overrides(
     for dpcode in _FEEDER_DPCODES.values():
         assert dpcode not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "sp"
     for dpid, dpcode in _FEEDER_DPCODES.items():
@@ -49,7 +49,7 @@ def test_mqtt(
     """Feeder reports reach the device status once the quirk is applied."""
     device = create_device("sp_8zrzjldq07tlxnlv.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "feed_report" not in device.status
 
@@ -81,7 +81,7 @@ def test_mqtt_without_quirk(mock_manager: Manager) -> None:
     mock_manager.device_map[device.id] = device
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        TUYA_QUIRKS_REGISTRY.initialise_device_quirk(device)
+        device = apply_quirk(TUYA_QUIRKS_REGISTRY, device)
 
     mock_manager._on_device_report(
         device.id,

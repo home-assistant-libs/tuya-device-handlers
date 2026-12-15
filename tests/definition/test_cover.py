@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
 from tuya_device_handlers.definition.cover import get_default_definition
@@ -24,7 +24,7 @@ from tuya_device_handlers.type_information import IntegerTypeInformation
 
 def test_get_default_definition() -> None:
     """Test get_default_definition."""
-    device = create_device("cl_zah67ekd.json")
+    device = without_quirk(create_device("cl_zah67ekd.json"))
     assert (
         definition := get_default_definition(
             device,
@@ -52,7 +52,7 @@ def test_get_default_definition() -> None:
 
 def test_get_default_definition_fails() -> None:
     """Test get_default_definition."""
-    device = create_device("cl_zah67ekd.json")
+    device = without_quirk(create_device("cl_zah67ekd.json"))
     assert not get_default_definition(
         device,
         current_position_dpcode="bad",
@@ -151,7 +151,7 @@ def test_clkg_position_without_quirk(
     expected_raw_write: int,
 ) -> None:
     """A clkg position follows control_back_mode, whichever wrapper is used."""
-    device = create_device("clkg_csgb8eqhczvjaetl.json")
+    device = without_quirk(create_device("clkg_csgb8eqhczvjaetl.json"))
     device.status["percent_control"] = 25
     device.status["control_back_mode"] = control_back_mode
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
@@ -208,7 +208,7 @@ def test_clkg_position_and_tilt_nonzero_range(
     wrapper_attributes: tuple[str, str],
 ) -> None:
     """Position and tilt follow control_back_mode, for any range."""
-    device = create_device("clkg_csgb8eqhczvjaetl.json")
+    device = without_quirk(create_device("clkg_csgb8eqhczvjaetl.json"))
     values = '{"unit":"%","min":10,"max":90,"scale":0,"step":1}'
     device.function[dpcode] = DeviceFunction(
         code=dpcode, type="Integer", values=values

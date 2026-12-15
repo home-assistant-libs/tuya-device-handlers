@@ -1,6 +1,6 @@
 """Test device-level quirk initialisation."""
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.helpers.homeassistant import TuyaUnitOfTemperature
 from tuya_device_handlers.registry import QuirksRegistry
@@ -11,8 +11,11 @@ def test_quirk(
 ) -> None:
     """Test quirk."""
     device = create_device("wk_cpmgn2cf.json")
+    unquirked = without_quirk(device)
 
-    definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
+    definition = get_default_definition(
+        unquirked, TuyaUnitOfTemperature.CELSIUS
+    )
     assert definition is not None
     assert definition.hvac_mode_wrapper is not None
     assert definition.hvac_mode_wrapper.options == []
@@ -24,7 +27,7 @@ def test_quirk(
         "eco",
     ]
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None

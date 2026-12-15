@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.cover import get_cover_default_definitions
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
@@ -26,16 +26,17 @@ def test_quirk_corrects_position(
 ) -> None:
     """With quirk, percent_state is reported as is (not inverted)."""
     device = create_device("cl_crfwyri5jzt5cxec.json")
+    unquirked = without_quirk(device)
     assert device.status["control_back_mode"] == "back"
     device.status["percent_state"] = percent_state
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_cover_default_definitions(device)
+        definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].current_position_wrapper
     assert wrapper is not None
-    assert wrapper.read_device_status(device) == default_position
+    assert wrapper.read_device_status(unquirked) == default_position
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].current_position_wrapper
@@ -52,16 +53,17 @@ def test_quirk_corrects_position_write(
     with the quirk the pre-inversion cancels out and raw 70 is sent.
     """
     device = create_device("cl_crfwyri5jzt5cxec.json")
+    unquirked = without_quirk(device)
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_cover_default_definitions(device)
+        definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].set_position_wrapper
     assert wrapper is not None
-    assert wrapper.get_update_commands(device, 70) == [
+    assert wrapper.get_update_commands(unquirked, 70) == [
         {"code": "percent_control", "value": 30}
     ]
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].set_position_wrapper
@@ -79,7 +81,7 @@ def test_quirk_follows_control_back_mode(
     device.status["control_back_mode"] = "forward"
     device.status["percent_state"] = 25
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_cover_default_definitions(device)
     read_wrapper = definitions["control"].current_position_wrapper

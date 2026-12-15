@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
@@ -19,19 +19,20 @@ def test_quirk_overrides_voltage_and_power_scaling(
 ) -> None:
     """Voltage and power are rescaled from deci-units to V and W."""
     device = create_device("cz_37mnhia3pojleqfh.json")
+    unquirked = without_quirk(device)
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_sensor_default_definitions(device)
+        definitions = get_sensor_default_definitions(unquirked)
 
     voltage_wrapper = definitions["cur_voltage"].sensor_wrapper
     assert voltage_wrapper.native_unit == "V"
-    assert voltage_wrapper.read_device_status(device) == 2255
+    assert voltage_wrapper.read_device_status(unquirked) == 2255
 
     power_wrapper = definitions["cur_power"].sensor_wrapper
     assert power_wrapper.native_unit == "W"
-    assert power_wrapper.read_device_status(device) == 40
+    assert power_wrapper.read_device_status(unquirked) == 40
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_sensor_default_definitions(device)
 
@@ -61,14 +62,15 @@ def test_quirk_leaves_current_untouched(
 ) -> None:
     """Current is already reported in mA with scale=0 and must not change."""
     device = create_device("cz_37mnhia3pojleqfh.json")
+    unquirked = without_quirk(device)
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_sensor_default_definitions(device)
+        definitions = get_sensor_default_definitions(unquirked)
     before = definitions["cur_current"].sensor_wrapper.read_device_status(
-        device
+        unquirked
     )
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_sensor_default_definitions(device)
     current_wrapper = definitions["cur_current"].sensor_wrapper
@@ -81,7 +83,7 @@ def test_quirk_keeps_high_mains_voltage_in_range(
 ) -> None:
     """The raised maximum keeps voltages above 250.0 V from being dropped."""
     device = create_device("cz_37mnhia3pojleqfh.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     # 2524 deci-volts = 252.4 V, above the cloud-declared 2500 maximum.
     device.status["cur_voltage"] = 2524

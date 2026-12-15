@@ -22,23 +22,23 @@ from tuya_device_handlers.utils import RemapHelper
 from . import inject_dpcode
 
 
-def _inject_default_light(mock_device: CustomerDevice) -> None:
+def _inject_default_light(quirked_device: CustomerDevice) -> None:
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "bright_value",
         1000,
         dptype="Integer",
         values='{"min": 10, "max":1000, "scale":0, "step":1}',
     )
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "temp_value",
         0,
         dptype="Integer",
         values='{"min": 0, "max":1000, "scale":0, "step":1}',
     )
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "colour_data",
         '{"h": 229, "s": 1000, "v": 1000}',
         dptype="Json",
@@ -123,42 +123,42 @@ def test_read_device_status(
     dpcode: str,
     status_updates: dict[str, Any],
     expected_device_status: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
     if sample == "default":
-        _inject_default_light(mock_device)
+        _inject_default_light(quirked_device)
     elif sample == "extended_brightness":
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "bright_value_1",
             1000,
             dptype="Integer",
             values='{"min": 10, "max":1000, "scale":0, "step":1}',
         )
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "brightness_max_1",
             1000,
             dptype="Integer",
             values='{"min": 10, "max":1000, "scale":0, "step":1}',
         )
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "brightness_min_1",
             10,
             dptype="Integer",
             values='{"min": 10, "max":1000, "scale":0, "step":1}',
         )
-    mock_device.status.update(status_updates)
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    quirked_device.status.update(status_updates)
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
     if sample == "extended_brightness":
         brightness_wrapper = wrapper
         assert isinstance(brightness_wrapper, BrightnessWrapper)
         brightness_wrapper.brightness_max = DPCodeIntegerWrapper.find_dpcode(
-            mock_device, "brightness_max_1"
+            quirked_device, "brightness_max_1"
         )
         assert isinstance(
             brightness_wrapper.brightness_max, DPCodeIntegerWrapper
@@ -169,7 +169,7 @@ def test_read_device_status(
             )
         )
         brightness_wrapper.brightness_min = DPCodeIntegerWrapper.find_dpcode(
-            mock_device, "brightness_min_1"
+            quirked_device, "brightness_min_1"
         )
         assert isinstance(
             brightness_wrapper.brightness_min, DPCodeIntegerWrapper
@@ -180,15 +180,15 @@ def test_read_device_status(
             )
         )
 
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
     # All wrappers return None if status is None
-    mock_device.status[dpcode] = None
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status[dpcode] = None
+    assert wrapper.read_device_status(quirked_device) is None
 
     # All wrappers return None if status is missing
-    mock_device.status.pop(dpcode)
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status.pop(dpcode)
+    assert wrapper.read_device_status(quirked_device) is None
 
 
 @pytest.mark.parametrize(
@@ -279,42 +279,42 @@ def test_light_action_command(
     dpcode: str,
     action: str,
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
     if sample == "default":
-        _inject_default_light(mock_device)
+        _inject_default_light(quirked_device)
     elif sample == "extended_brightness":
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "bright_value_1",
             1000,
             dptype="Integer",
             values='{"min": 10, "max":1000, "scale":0, "step":1}',
         )
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "brightness_max_1",
             1000,
             dptype="Integer",
             values='{"min": 10, "max":1000, "scale":0, "step":1}',
         )
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "brightness_min_1",
             10,
             dptype="Integer",
             values='{"min": 10, "max":1000, "scale":0, "step":1}',
         )
-    _inject_default_light(mock_device)
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    _inject_default_light(quirked_device)
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
     if sample == "extended_brightness":
         brightness_wrapper = wrapper
         assert isinstance(brightness_wrapper, BrightnessWrapper)
         brightness_wrapper.brightness_max = DPCodeIntegerWrapper.find_dpcode(
-            mock_device, "brightness_max_1"
+            quirked_device, "brightness_max_1"
         )
         assert isinstance(
             brightness_wrapper.brightness_max, DPCodeIntegerWrapper
@@ -325,7 +325,7 @@ def test_light_action_command(
             )
         )
         brightness_wrapper.brightness_min = DPCodeIntegerWrapper.find_dpcode(
-            mock_device, "brightness_min_1"
+            quirked_device, "brightness_min_1"
         )
         assert isinstance(
             brightness_wrapper.brightness_min, DPCodeIntegerWrapper
@@ -335,13 +335,13 @@ def test_light_action_command(
                 brightness_wrapper.brightness_min.type_information, 0, 255
             )
         )
-    assert wrapper.get_update_commands(mock_device, action) == expected
+    assert wrapper.get_update_commands(quirked_device, action) == expected
 
 
-def _inject_hex_string_light(mock_device: CustomerDevice) -> None:
+def _inject_hex_string_light(quirked_device: CustomerDevice) -> None:
     """Inject a light whose colour_data is a hex-encoded String DP."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "colour_data",
         "007803e803e8",
         dptype="String",
@@ -362,15 +362,15 @@ def _inject_hex_string_light(mock_device: CustomerDevice) -> None:
 def test_color_data_string_read_device_status(
     status: str,
     expected_device_status: tuple[float, float, float],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status for hex-encoded String colour_data."""
-    _inject_hex_string_light(mock_device)
-    mock_device.status["colour_data"] = status
-    wrapper = ColorDataStringWrapper.find_dpcode(mock_device, "colour_data")
+    _inject_hex_string_light(quirked_device)
+    quirked_device.status["colour_data"] = status
+    wrapper = ColorDataStringWrapper.find_dpcode(quirked_device, "colour_data")
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
 
 @pytest.mark.parametrize(
@@ -388,25 +388,27 @@ def test_color_data_string_read_device_status(
 )
 def test_color_data_string_invalid_status(
     status: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test unusable hex-encoded String colour_data values return None."""
-    _inject_hex_string_light(mock_device)
-    wrapper = ColorDataStringWrapper.find_dpcode(mock_device, "colour_data")
+    _inject_hex_string_light(quirked_device)
+    wrapper = ColorDataStringWrapper.find_dpcode(quirked_device, "colour_data")
 
     assert wrapper
-    mock_device.status["colour_data"] = status
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status["colour_data"] = status
+    assert wrapper.read_device_status(quirked_device) is None
 
 
-def test_color_data_string_missing_status(mock_device: CustomerDevice) -> None:
+def test_color_data_string_missing_status(
+    quirked_device: CustomerDevice,
+) -> None:
     """Test a missing hex-encoded String colour_data returns None."""
-    _inject_hex_string_light(mock_device)
-    wrapper = ColorDataStringWrapper.find_dpcode(mock_device, "colour_data")
+    _inject_hex_string_light(quirked_device)
+    wrapper = ColorDataStringWrapper.find_dpcode(quirked_device, "colour_data")
 
     assert wrapper
-    mock_device.status.pop("colour_data")
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status.pop("colour_data")
+    assert wrapper.read_device_status(quirked_device) is None
 
 
 @pytest.mark.parametrize(
@@ -425,22 +427,22 @@ def test_color_data_string_missing_status(mock_device: CustomerDevice) -> None:
 def test_color_data_string_action_command(
     action: tuple[float, float, float],
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands for hex-encoded String colour_data."""
-    _inject_hex_string_light(mock_device)
-    wrapper = ColorDataStringWrapper.find_dpcode(mock_device, "colour_data")
+    _inject_hex_string_light(quirked_device)
+    wrapper = ColorDataStringWrapper.find_dpcode(quirked_device, "colour_data")
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, action) == expected
+    assert wrapper.get_update_commands(quirked_device, action) == expected
 
 
 def test_color_temp_wrapper_default_kelvin_range(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test the default color temperature range of a light."""
-    _inject_default_light(mock_device)
-    wrapper = ColorTempWrapper.find_dpcode(mock_device, "temp_value")
+    _inject_default_light(quirked_device)
+    wrapper = ColorTempWrapper.find_dpcode(quirked_device, "temp_value")
 
     assert wrapper
     assert wrapper.min_kelvin == 2000
@@ -448,7 +450,7 @@ def test_color_temp_wrapper_default_kelvin_range(
 
 
 def test_color_temp_wrapper_custom_kelvin_range(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test a subclass overriding the color temperature range."""
 
@@ -458,15 +460,15 @@ def test_color_temp_wrapper_custom_kelvin_range(
         min_kelvin = 1600
         max_kelvin = 4000
 
-    _inject_default_light(mock_device)
-    mock_device.status["temp_value"] = 795
-    wrapper = CustomColorTempWrapper.find_dpcode(mock_device, "temp_value")
+    _inject_default_light(quirked_device)
+    quirked_device.status["temp_value"] = 795
+    wrapper = CustomColorTempWrapper.find_dpcode(quirked_device, "temp_value")
 
     assert wrapper
     assert wrapper.min_kelvin == 1600
     assert wrapper.max_kelvin == 4000
-    assert wrapper.read_device_status(mock_device) == 3059
-    assert wrapper.get_update_commands(mock_device, 4000) == [
+    assert wrapper.read_device_status(quirked_device) == 3059
+    assert wrapper.get_update_commands(quirked_device, 4000) == [
         {"code": "temp_value", "value": 1000}
     ]
 
@@ -480,7 +482,7 @@ def test_color_temp_wrapper_custom_kelvin_range(
     ],
 )
 def test_color_temp_wrapper_kelvin_scale_read(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
     raw_value: int,
     expected_kelvin: int,
 ) -> None:
@@ -493,12 +495,12 @@ def test_color_temp_wrapper_kelvin_scale_read(
         max_kelvin = 4000
         color_temp_scale = ColorTempScale.KELVIN
 
-    _inject_default_light(mock_device)
-    mock_device.status["temp_value"] = raw_value
-    wrapper = KelvinScaleWrapper.find_dpcode(mock_device, "temp_value")
+    _inject_default_light(quirked_device)
+    quirked_device.status["temp_value"] = raw_value
+    wrapper = KelvinScaleWrapper.find_dpcode(quirked_device, "temp_value")
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_kelvin
+    assert wrapper.read_device_status(quirked_device) == expected_kelvin
 
 
 @pytest.mark.parametrize(
@@ -510,7 +512,7 @@ def test_color_temp_wrapper_kelvin_scale_read(
     ],
 )
 def test_color_temp_wrapper_kelvin_scale_write(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
     kelvin: int,
     expected_raw: int,
 ) -> None:
@@ -523,26 +525,28 @@ def test_color_temp_wrapper_kelvin_scale_write(
         max_kelvin = 4000
         color_temp_scale = ColorTempScale.KELVIN
 
-    _inject_default_light(mock_device)
-    wrapper = KelvinScaleWrapper.find_dpcode(mock_device, "temp_value")
+    _inject_default_light(quirked_device)
+    wrapper = KelvinScaleWrapper.find_dpcode(quirked_device, "temp_value")
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, kelvin) == [
+    assert wrapper.get_update_commands(quirked_device, kelvin) == [
         {"code": "temp_value", "value": expected_raw}
     ]
 
 
-def test_color_temp_wrapper_default_scale(mock_device: CustomerDevice) -> None:
+def test_color_temp_wrapper_default_scale(
+    quirked_device: CustomerDevice,
+) -> None:
     """Test the default color temperature scale of a light."""
-    _inject_default_light(mock_device)
-    wrapper = ColorTempWrapper.find_dpcode(mock_device, "temp_value")
+    _inject_default_light(quirked_device)
+    wrapper = ColorTempWrapper.find_dpcode(quirked_device, "temp_value")
 
     assert wrapper
     assert wrapper.color_temp_scale is ColorTempScale.MIRED
 
 
 def test_color_temp_wrapper_type_information_override(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test a quirk supplying the range and scale via type information."""
 
@@ -553,10 +557,10 @@ def test_color_temp_wrapper_type_information_override(
         max_kelvin = 4000
         color_temp_scale = ColorTempScale.KELVIN
 
-    _inject_default_light(mock_device)
-    mock_device.status["temp_value"] = 795
+    _inject_default_light(quirked_device)
+    quirked_device.status["temp_value"] = 795
     type_information = CustomColorTempTypeInformation.find_dpcode(
-        mock_device, "temp_value"
+        quirked_device, "temp_value"
     )
     assert type_information is not None
     wrapper = ColorTempWrapper("temp_value", type_information)
@@ -564,4 +568,4 @@ def test_color_temp_wrapper_type_information_override(
     assert wrapper.min_kelvin == 1600
     assert wrapper.max_kelvin == 4000
     assert wrapper.color_temp_scale is ColorTempScale.KELVIN
-    assert wrapper.read_device_status(mock_device) == 3508
+    assert wrapper.read_device_status(quirked_device) == 3508

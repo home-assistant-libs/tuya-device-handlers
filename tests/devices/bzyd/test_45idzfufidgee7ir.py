@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from tuya_sharing import CustomerDevice
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.light import (
     FallbackColorDataMode,
@@ -42,17 +42,18 @@ def test_quirk_encodes_colour_data_on_1000_scale(
 ) -> None:
     """Without the quirk colour_data is capped at 255, with it on 0-1000."""
     device = create_device("bzyd_45idzfufidgee7ir.json")
+    unquirked = without_quirk(device)
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = _light_definition(device)
+        definition = _light_definition(unquirked)
     assert definition is not None
     wrapper = definition.color_data_wrapper
     assert isinstance(wrapper, ColorDataJsonWrapper)
-    assert wrapper.get_update_commands(device, (120.0, 100.0, 255.0)) == [
+    assert wrapper.get_update_commands(unquirked, (120.0, 100.0, 255.0)) == [
         {"code": "colour_data", "value": '{"h": 121, "s": 255, "v": 255}'}
     ]
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = _light_definition(device)
     assert definition is not None
@@ -72,7 +73,7 @@ def test_quirk_reads_cloud_status(
     """With the quirk, the cloud's colour_data status reads on HA scales."""
     device = create_device("bzyd_45idzfufidgee7ir.json")
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     definition = _light_definition(device)
     assert definition is not None
     wrapper = definition.color_data_wrapper

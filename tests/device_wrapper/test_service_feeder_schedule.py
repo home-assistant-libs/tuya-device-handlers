@@ -4,7 +4,7 @@ import pytest
 from syrupy.assertion import SnapshotAssertion
 from tuya_sharing import CustomerDevice
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
@@ -125,7 +125,7 @@ def test_read_device_status(
     fixture_filename: str, data: str | None, snapshot: SnapshotAssertion
 ) -> None:
     """Test read_device_status decodes meal plan correctly."""
-    device = create_device(fixture_filename)
+    device = without_quirk(create_device(fixture_filename))
     device.status["meal_plan"] = data
 
     wrapper = DefaultFeederScheduleWrapper.find_dpcode(
@@ -160,7 +160,7 @@ def test_get_update_commands(
     expected_value: str,
 ) -> None:
     """Test get_update_commands encodes data correctly."""
-    device = create_device(fixture_filename)
+    device = without_quirk(create_device(fixture_filename))
 
     wrapper = DefaultFeederScheduleWrapper.find_dpcode(
         device, "meal_plan", prefer_function=True
@@ -173,19 +173,21 @@ def test_get_update_commands(
 
 def test_get_feeder_schedule_wrapper_unknown() -> None:
     """Test get_feeder_schedule_wrapper returns no wrapper."""
-    device = create_device("cl_zah67ekd.json")
+    device = without_quirk(create_device("cl_zah67ekd.json"))
     wrapper = get_feeder_schedule_wrapper(device)
     assert wrapper is None
 
 
-def test_get_quirk_feeder_schedule_wrapper(mock_device: CustomerDevice) -> None:
+def test_get_quirk_feeder_schedule_wrapper(
+    quirked_device: CustomerDevice,
+) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
-    wrapper = get_feeder_schedule_wrapper(mock_device)
+    wrapper = get_feeder_schedule_wrapper(quirked_device)
     assert wrapper is None
 
     (
         DeviceQuirk()
-        .applies_to(product_id=mock_device.product_id)
+        .applies_to(product_id=quirked_device.product_id)
         .map_feeder_schedules_wrapper(
             wrapper_function=lambda device: (
                 DefaultFeederScheduleWrapper.find_dpcode(
@@ -195,21 +197,22 @@ def test_get_quirk_feeder_schedule_wrapper(mock_device: CustomerDevice) -> None:
         )
         .register(TUYA_QUIRKS_REGISTRY)
     )
+    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, quirked_device)
 
-    wrapper = get_feeder_schedule_wrapper(mock_device)
+    wrapper = get_feeder_schedule_wrapper(quirked_device)
     assert isinstance(wrapper, DefaultFeederScheduleWrapper)
 
 
 def test_get_quirk_feeder_schedule_wrapper_invalid(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
-    wrapper = get_feeder_schedule_wrapper(mock_device)
+    wrapper = get_feeder_schedule_wrapper(quirked_device)
     assert wrapper is None
 
     (
         DeviceQuirk()
-        .applies_to(product_id=mock_device.product_id)
+        .applies_to(product_id=quirked_device.product_id)
         .map_feeder_schedules_wrapper(
             wrapper_function=lambda device: (
                 DefaultFeederScheduleWrapper.find_dpcode(
@@ -219,25 +222,27 @@ def test_get_quirk_feeder_schedule_wrapper_invalid(
         )
         .register(TUYA_QUIRKS_REGISTRY)
     )
+    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, quirked_device)
 
-    wrapper = get_feeder_schedule_wrapper(mock_device)
+    wrapper = get_feeder_schedule_wrapper(quirked_device)
     assert wrapper is None
 
 
 def test_get_quirk_feeder_schedule_wrapper_not_set(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
-    wrapper = get_feeder_schedule_wrapper(mock_device)
+    wrapper = get_feeder_schedule_wrapper(quirked_device)
     assert wrapper is None
 
     (
         DeviceQuirk()
-        .applies_to(product_id=mock_device.product_id)
+        .applies_to(product_id=quirked_device.product_id)
         .register(TUYA_QUIRKS_REGISTRY)
     )
+    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, quirked_device)
 
-    wrapper = get_feeder_schedule_wrapper(mock_device)
+    wrapper = get_feeder_schedule_wrapper(quirked_device)
     assert wrapper is None
 
 
@@ -257,7 +262,7 @@ class _SundayFirstFeederScheduleWrapper(DefaultFeederScheduleWrapper):
 
 def test_days_of_week_override() -> None:
     """Test a subclass can change the order of the days bitmask."""
-    device = create_device("cwwsq_wfkzyy0evslzsmoi.json")
+    device = without_quirk(create_device("cwwsq_wfkzyy0evslzsmoi.json"))
     wrapper = _SundayFirstFeederScheduleWrapper.find_dpcode(
         device, "meal_plan", prefer_function=True
     )

@@ -4,7 +4,7 @@ import json
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -18,7 +18,7 @@ def test_mode_and_extra_datapoints(
     assert "mode_eco" not in device.function
     assert "sleep" not in device.function
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     expected = ["auto", "cold", "wet", "wind"]
     assert json.loads(device.function["mode"].values)["range"] == expected
@@ -34,7 +34,7 @@ def test_mqtt(
     """Check ECO and sleep reports are mapped from their DP ids."""
     device = create_device("kt_KkdQFqwukvqeoKMa.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     mock_manager._on_device_report(
         device.id,

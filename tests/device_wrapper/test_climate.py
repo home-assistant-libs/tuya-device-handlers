@@ -60,27 +60,29 @@ def test_read_swing_mode(
     sample: str,
     status_updates: dict[str, Any],
     expected_device_status: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test reading swing mode from device status."""
     if sample == "swing_only":
-        inject_dpcode(mock_device, "swing", None, dptype="Boolean")
+        inject_dpcode(quirked_device, "swing", None, dptype="Boolean")
     if sample in {"horizontal_only", "both"}:
-        inject_dpcode(mock_device, "switch_horizontal", None, dptype="Boolean")
+        inject_dpcode(
+            quirked_device, "switch_horizontal", None, dptype="Boolean"
+        )
     if sample in {"vertical_only", "both"}:
-        inject_dpcode(mock_device, "switch_vertical", None, dptype="Boolean")
-    mock_device.status.update(status_updates)
-    wrapper = SwingModeCompositeWrapper.find_dpcode(mock_device)
+        inject_dpcode(quirked_device, "switch_vertical", None, dptype="Boolean")
+    quirked_device.status.update(status_updates)
+    wrapper = SwingModeCompositeWrapper.find_dpcode(quirked_device)
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
 
 def test_swing_mode_unavailable(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test swing mode returns None when no dpcode is available."""
-    wrapper = SwingModeCompositeWrapper.find_dpcode(mock_device)
+    wrapper = SwingModeCompositeWrapper.find_dpcode(quirked_device)
 
     assert wrapper is None
 
@@ -132,19 +134,21 @@ def test_swing_mode_action_command(
     sample: str,
     action: TuyaClimateSwingMode,
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
     if sample == "swing_only":
-        inject_dpcode(mock_device, "swing", None, dptype="Boolean")
+        inject_dpcode(quirked_device, "swing", None, dptype="Boolean")
     if sample in {"horizontal_only", "both"}:
-        inject_dpcode(mock_device, "switch_horizontal", None, dptype="Boolean")
+        inject_dpcode(
+            quirked_device, "switch_horizontal", None, dptype="Boolean"
+        )
     if sample in {"vertical_only", "both"}:
-        inject_dpcode(mock_device, "switch_vertical", None, dptype="Boolean")
-    wrapper = SwingModeCompositeWrapper.find_dpcode(mock_device)
+        inject_dpcode(quirked_device, "switch_vertical", None, dptype="Boolean")
+    wrapper = SwingModeCompositeWrapper.find_dpcode(quirked_device)
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, action) == expected
+    assert wrapper.get_update_commands(quirked_device, action) == expected
 
 
 @pytest.mark.parametrize(
@@ -187,23 +191,25 @@ def test_read_hvac_preset(
     status_updates: dict[str, Any],
     expected_hvac_mode: Any,
     expected_preset: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test reading HVAC mode and preset from device status."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "mode",
         None,
         dptype="Enum",
         values=f'{{"range": {range}}}',
     )
-    mock_device.status.update(status_updates)
-    hvac_wrapper = DefaultHVACModeWrapper.find_dpcode(mock_device, "mode")
-    preset_wrapper = DefaultPresetModeWrapper.find_dpcode(mock_device, "mode")
+    quirked_device.status.update(status_updates)
+    hvac_wrapper = DefaultHVACModeWrapper.find_dpcode(quirked_device, "mode")
+    preset_wrapper = DefaultPresetModeWrapper.find_dpcode(
+        quirked_device, "mode"
+    )
 
     assert hvac_wrapper and preset_wrapper
-    assert hvac_wrapper.read_device_status(mock_device) == expected_hvac_mode
-    assert preset_wrapper.read_device_status(mock_device) == expected_preset
+    assert hvac_wrapper.read_device_status(quirked_device) == expected_hvac_mode
+    assert preset_wrapper.read_device_status(quirked_device) == expected_preset
 
 
 @pytest.mark.parametrize(
@@ -225,20 +231,20 @@ def test_hvac_action_command(
     range: str,
     action: TuyaClimateHVACMode,
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "mode",
         None,
         dptype="Enum",
         values=f'{{"range": {range}}}',
     )
-    wrapper = DefaultHVACModeWrapper.find_dpcode(mock_device, "mode")
+    wrapper = DefaultHVACModeWrapper.find_dpcode(quirked_device, "mode")
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, action) == expected
+    assert wrapper.get_update_commands(quirked_device, action) == expected
 
 
 @pytest.mark.parametrize(
@@ -259,11 +265,11 @@ def test_hvac_action_command(
 def test_read_climate_action(
     raw_value: str,
     expected: TuyaClimateAction | None,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test reading HVAC action from the work_state datapoint."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "work_state",
         None,
         dptype="Enum",
@@ -273,25 +279,29 @@ def test_read_climate_action(
             '"unknown_state"]}'
         ),
     )
-    mock_device.status["work_state"] = raw_value
+    quirked_device.status["work_state"] = raw_value
 
-    wrapper = DefaultClimateActionWrapper.find_dpcode(mock_device, "work_state")
+    wrapper = DefaultClimateActionWrapper.find_dpcode(
+        quirked_device, "work_state"
+    )
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected
+    assert wrapper.read_device_status(quirked_device) == expected
 
 
-def test_climate_action_options(mock_device: CustomerDevice) -> None:
+def test_climate_action_options(quirked_device: CustomerDevice) -> None:
     """Test options expose the mapped actions, not the raw values."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "work_state",
         None,
         dptype="Enum",
         values='{"range": ["heating", "idle", "closed", "unknown_state"]}',
     )
 
-    wrapper = DefaultClimateActionWrapper.find_dpcode(mock_device, "work_state")
+    wrapper = DefaultClimateActionWrapper.find_dpcode(
+        quirked_device, "work_state"
+    )
 
     assert wrapper
     assert wrapper.options == [
@@ -300,17 +310,19 @@ def test_climate_action_options(mock_device: CustomerDevice) -> None:
     ]
 
 
-def test_climate_action_rejects_writes(mock_device: CustomerDevice) -> None:
+def test_climate_action_rejects_writes(quirked_device: CustomerDevice) -> None:
     """Test the read-only work_state wrapper rejects update commands."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "work_state",
         None,
         dptype="Enum",
         values='{"range": ["heating", "idle"]}',
     )
-    wrapper = DefaultClimateActionWrapper.find_dpcode(mock_device, "work_state")
+    wrapper = DefaultClimateActionWrapper.find_dpcode(
+        quirked_device, "work_state"
+    )
 
     assert wrapper
     with pytest.raises(NotImplementedError):
-        wrapper.get_update_commands(mock_device, TuyaClimateAction.HEATING)
+        wrapper.get_update_commands(quirked_device, TuyaClimateAction.HEATING)

@@ -5,7 +5,7 @@ import json
 import pytest
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -20,7 +20,7 @@ def test_quirk_overrides(filled_quirks_registry: QuirksRegistry) -> None:
     assert 111 not in device.local_strategy
     assert "humidity" not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.status == original_status
     assert device.function == original_function
@@ -46,13 +46,14 @@ def test_mqtt_moisture_report(
 ) -> None:
     """Solar Soil Sensor accepts previously discarded moisture reports."""
     device = create_device("zwjcy_16qjjjnzx7hyveiq.json")
+    unquirked = without_quirk(device)
     mock_manager.device_map[device.id] = device
     report = [{"dpId": 111, "value": raw_value, "t": 1789540701486}]
-    assert "humidity" not in get_sensor_default_definitions(device)
+    assert "humidity" not in get_sensor_default_definitions(unquirked)
     mock_manager._on_device_report(device.id, report)
     assert "humidity" not in device.status
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     wrapper = get_sensor_default_definitions(device)["humidity"].sensor_wrapper
     assert wrapper.native_unit == "%"
     assert wrapper.read_device_status(device) is None

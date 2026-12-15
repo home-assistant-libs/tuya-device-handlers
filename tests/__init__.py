@@ -6,6 +6,8 @@ from typing import Any
 
 from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
 
+from tuya_device_handlers.registry import QuirksRegistry
+
 
 def _date_as_timestamp(date_string: str | None) -> int:
     # Expected format: "2023-06-21T04:29:09+00:00"
@@ -127,3 +129,25 @@ def send_device_update(
                 raise ValueError(msg)
             device.status[key] = value
             property_list.append(key)
+
+
+def apply_quirk(
+    registry: QuirksRegistry, device: CustomerDevice
+) -> CustomerDevice:
+    """Apply the registered quirk to the device, as Home Assistant does.
+
+    Returns the device to pass to definitions and wrappers. They still take
+    the SDK device for now, and will take the QuirkedDevice returned by the
+    registry instead.
+    """
+    registry.initialise_device_quirk(device)
+    return device
+
+
+def without_quirk(device: CustomerDevice) -> CustomerDevice:
+    """Return the device to pass to definitions and wrappers, without quirk.
+
+    Definitions and wrappers still look the quirk up in the registry for
+    now, so tests also clear the registry to read a device without quirk.
+    """
+    return device

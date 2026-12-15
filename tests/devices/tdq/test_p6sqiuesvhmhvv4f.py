@@ -2,7 +2,7 @@
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.binary_sensor import (
     get_binary_sensor_default_definitions,
 )
@@ -19,7 +19,7 @@ def test_quirk_overrides(
     assert "doorcontact_state" not in device.status_range
     assert "battery_state" not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "mcs"
     assert "doorcontact_state" in device.status_range
@@ -31,12 +31,13 @@ def test_default_definitions(
 ) -> None:
     """Quirk exposes the contact binary sensor and the battery sensor."""
     device = create_device("tdq_p6sqiuesvhmhvv4f.json")
+    unquirked = without_quirk(device)
     assert "doorcontact_state" not in get_binary_sensor_default_definitions(
-        device
+        unquirked
     )
-    assert "battery_state" not in get_sensor_default_definitions(device)
+    assert "battery_state" not in get_sensor_default_definitions(unquirked)
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "doorcontact_state" in get_binary_sensor_default_definitions(device)
     assert "battery_state" in get_sensor_default_definitions(device)
@@ -48,7 +49,7 @@ def test_mqtt(
     """Check local strategy handling."""
     device = create_device("tdq_p6sqiuesvhmhvv4f.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "mcs"
     assert "doorcontact_state" not in device.status

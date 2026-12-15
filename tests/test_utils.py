@@ -19,7 +19,7 @@ def test_remap_helper() -> None:
 
 
 def test_remap_helper_from_type_information(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test RemapHelper from TypeInformation.
 
@@ -28,7 +28,7 @@ def test_remap_helper_from_type_information(
     returned by `TypeInformation.read_device_value`.
     """
     type_information = IntegerTypeInformation.find_dpcode(
-        mock_device, "demo_integer"
+        quirked_device, "demo_integer"
     )
     assert type_information
     remap_helper = RemapHelper.from_type_information(type_information, 0, 255)

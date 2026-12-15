@@ -7,7 +7,7 @@ both names so these devices get a working on/off control on their
 climate entity.
 """
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.helpers.homeassistant import TuyaUnitOfTemperature
 
@@ -20,7 +20,7 @@ def test_power_switch_climate_definition() -> None:
     fix, the climate switch_wrapper would be None, meaning no on/off
     control. After the fix, it should find power_switch.
     """
-    device = create_device("ktkzq_urzivdhumrwfakie.json")
+    device = without_quirk(create_device("ktkzq_urzivdhumrwfakie.json"))
 
     # Device should have power_switch but NOT switch
     assert "power_switch" in device.function

@@ -1,6 +1,6 @@
 """Test device-level quirk initialisation."""
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.device_wrapper.common import DPCodeIntegerWrapper
 from tuya_device_handlers.helpers.homeassistant import TuyaUnitOfTemperature
@@ -16,18 +16,21 @@ def test_quirk(
     injects the value a later status push for dpid 102 would provide.
     """
     device = create_device("rs_CGJ08iaKlWqKmVuX.json")
+    unquirked = without_quirk(device)
 
     # Before the quirk: temp_set has an empty unit, so climate.py falls
     # back to the live (wrong) temp_unit_convert value ("f") and treats
     # the already-Celsius value as Fahrenheit.
-    definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
+    definition = get_default_definition(
+        unquirked, TuyaUnitOfTemperature.CELSIUS
+    )
     assert definition is not None
     set_wrapper = definition.set_temperature_wrapper
     assert isinstance(set_wrapper, DPCodeIntegerWrapper)
     assert set_wrapper.type_information.unit == "f"
-    assert set_wrapper.read_device_status(device) == 31
+    assert set_wrapper.read_device_status(unquirked) == 31
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     # After the quirk: temp_set's real unit ("c") is declared on the
     # datapoint itself, so the temp_unit_convert fallback is never
@@ -60,7 +63,7 @@ def test_fahrenheit_variant(
     device = create_device("rs_CGJ08iaKlWqKmVuX.json")
     device.status["temp_set"] = 88
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None

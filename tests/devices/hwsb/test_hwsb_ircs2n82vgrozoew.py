@@ -4,7 +4,7 @@ import json
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -24,7 +24,7 @@ def test_inverflow_pool_pump_quirk(
     assert "add_ele" not in device.status_range
     assert 105 not in device.local_strategy
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     # Function (control DPs)
     assert "switch" in device.function
@@ -92,7 +92,7 @@ def test_inverflow_pool_pump_local_strategy(
     """Check local strategy report handling for pool pump datapoints."""
     device = create_device("hwsb_ircs2n82vgrozoew.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     # Initial status from captured cloud diagnostics
     assert device.status["cur_power"] == 507

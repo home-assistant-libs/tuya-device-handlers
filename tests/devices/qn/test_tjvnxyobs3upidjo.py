@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers.definition.climate import (
     get_default_definition as get_climate_definition,
 )
@@ -23,7 +23,7 @@ def test_heater_expands_mode_range(
     assert json.loads(device.status_range["mode"].values) == {"range": ["eco"]}
     assert json.loads(device.function["mode"].values) == {"range": ["eco"]}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     expected = {"range": ["eco", "off"]}
     assert json.loads(device.status_range["mode"].values) == expected
@@ -39,14 +39,17 @@ def test_heater_exposes_off_hvac_mode(
 ) -> None:
     """Test the expanded mode range exposes an off HVAC mode."""
     device = create_device("qn_tjvnxyobs3upidjo.json")
+    unquirked = without_quirk(device)
 
-    definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)
+    definition = get_climate_definition(
+        unquirked, TuyaUnitOfTemperature.CELSIUS
+    )
     assert definition.hvac_mode_wrapper is not None
     assert definition.hvac_mode_wrapper.options == []
     assert definition.preset_wrapper is not None
     assert definition.preset_wrapper.options == ["eco"]
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition.hvac_mode_wrapper is not None
@@ -57,7 +60,7 @@ def test_heater_exposes_off_hvac_mode(
 
 def test_heater_reports_heating_action() -> None:
     """Test the action wrapper reports the declared work_state."""
-    device = create_device("qn_tjvnxyobs3upidjo.json")
+    device = without_quirk(create_device("qn_tjvnxyobs3upidjo.json"))
     device.status["work_state"] = "heating"
 
     definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)

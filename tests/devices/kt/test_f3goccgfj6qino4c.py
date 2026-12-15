@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.helpers.homeassistant import (
@@ -20,16 +20,19 @@ FIXTURE = "kt_f3goccgfj6qino4c.json"
 def test_initial_status(filled_quirks_registry: QuirksRegistry) -> None:
     """Raw `hot` and `level_4` read as heat and mid_high."""
     device = create_device(FIXTURE)
+    unquirked = without_quirk(device)
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         definition = get_default_definition(
-            device, TuyaUnitOfTemperature.CELSIUS
+            unquirked, TuyaUnitOfTemperature.CELSIUS
         )
         assert definition.hvac_mode_wrapper is not None
         assert definition.fan_mode_wrapper is not None
-        assert definition.hvac_mode_wrapper.read_device_status(device) is None
-        assert definition.fan_mode_wrapper.read_device_status(device) is None
+        assert (
+            definition.hvac_mode_wrapper.read_device_status(unquirked) is None
+        )
+        assert definition.fan_mode_wrapper.read_device_status(unquirked) is None
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     assert device.status["mode"] == "heat"
     assert device.status["fan_speed_enum"] == "mid_high"
 
@@ -67,7 +70,7 @@ def test_mqtt_status(
 ) -> None:
     """Raw codes pushed by the device are mapped to the standard values."""
     device = create_device(FIXTURE)
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     mock_manager.device_map[device.id] = device
 
     mock_manager._on_device_report(
@@ -80,7 +83,7 @@ def test_mqtt_status(
 def test_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Commands keep using the standard values the cloud declares."""
     device = create_device(FIXTURE)
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition.hvac_mode_wrapper is not None
     assert definition.fan_mode_wrapper is not None
