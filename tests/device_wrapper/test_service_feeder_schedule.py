@@ -7,6 +7,7 @@ from tuya_sharing import CustomerDevice
 from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
     DefaultFeederScheduleWrapper,
     FeederSchedule,
@@ -180,7 +181,7 @@ def test_get_feeder_schedule_wrapper_unknown() -> None:
 
 def test_get_quirk_feeder_schedule_wrapper(
     mock_device: CustomerDevice,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
     wrapper = get_feeder_schedule_wrapper(unquirked_device)
@@ -206,7 +207,7 @@ def test_get_quirk_feeder_schedule_wrapper(
 
 def test_get_quirk_feeder_schedule_wrapper_invalid(
     mock_device: CustomerDevice,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
     wrapper = get_feeder_schedule_wrapper(unquirked_device)
@@ -232,7 +233,7 @@ def test_get_quirk_feeder_schedule_wrapper_invalid(
 
 def test_get_quirk_feeder_schedule_wrapper_not_set(
     mock_device: CustomerDevice,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
     wrapper = get_feeder_schedule_wrapper(unquirked_device)

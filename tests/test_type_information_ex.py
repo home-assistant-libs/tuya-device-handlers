@@ -1,8 +1,9 @@
 """Test extended TypeInformation classes."""
 
 import pytest
-from tuya_sharing import CustomerDevice, DeviceStatusRange
+from tuya_sharing import DeviceStatusRange
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.extended import (
     DPCodeInvertedPercentageWrapper,
 )
@@ -17,7 +18,7 @@ from tuya_device_handlers.type_information_ex import (
 )
 
 
-def _find(device: CustomerDevice) -> InvertedIntegerTypeInformationEx:
+def _find(device: TuyaDevice) -> InvertedIntegerTypeInformationEx:
     """Return the inverted type information for ``demo_integer``."""
     # demo_integer: min=0, max=1000, scale=1, step=1 => scaled range 0-100.
     type_information = InvertedIntegerTypeInformationEx.find_dpcode(
@@ -27,7 +28,7 @@ def _find(device: CustomerDevice) -> InvertedIntegerTypeInformationEx:
     return type_information
 
 
-def test_read_inverts_within_range(unquirked_device: CustomerDevice) -> None:
+def test_read_inverts_within_range(unquirked_device: TuyaDevice) -> None:
     """Read returns ``scale_value(max) - value``."""
     unquirked_device.status["demo_integer"] = 123
     type_information = _find(unquirked_device)
@@ -36,28 +37,28 @@ def test_read_inverts_within_range(unquirked_device: CustomerDevice) -> None:
     assert value == pytest.approx(87.7)
 
 
-def test_read_handles_missing_value(unquirked_device: CustomerDevice) -> None:
+def test_read_handles_missing_value(unquirked_device: TuyaDevice) -> None:
     """Read returns ``None`` (not inverted) when no value is reported."""
     del unquirked_device.status["demo_integer"]
     type_information = _find(unquirked_device)
     assert type_information.read_device_value(unquirked_device) is None
 
 
-def test_write_inverts_within_range(unquirked_device: CustomerDevice) -> None:
+def test_write_inverts_within_range(unquirked_device: TuyaDevice) -> None:
     """Write sends the inverted raw value to the device."""
     type_information = _find(unquirked_device)
     # scale_value(1000) - 70 = 30 => scale_value_back(30) = 300
     assert type_information.prepare_set_value(unquirked_device, 70) == 300
 
 
-def test_write_delegates_non_numeric(unquirked_device: CustomerDevice) -> None:
+def test_write_delegates_non_numeric(unquirked_device: TuyaDevice) -> None:
     """Write delegates non-numeric values to the parent for validation."""
     type_information = _find(unquirked_device)
     with pytest.raises(PrepareSetValueError):
         type_information.prepare_set_value(unquirked_device, "stop")
 
 
-def test_inversion_round_trips(unquirked_device: CustomerDevice) -> None:
+def test_inversion_round_trips(unquirked_device: TuyaDevice) -> None:
     """A value read back after writing returns to its original."""
     type_information = _find(unquirked_device)
     raw = type_information.prepare_set_value(unquirked_device, 70)
@@ -83,7 +84,7 @@ def test_inversion_round_trips(unquirked_device: CustomerDevice) -> None:
     ],
 )
 def test_mode_inverted(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     type_information_cls: type[InvertedIntegerTypeInformationEx],
     control_back_mode: str | None,
     inverted_cls: type[InvertedIntegerTypeInformationEx],
@@ -113,7 +114,7 @@ def test_mode_inverted(
     ],
 )
 def test_mode_inverted_edge_values(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     type_information_cls: type[InvertedIntegerTypeInformationEx],
 ) -> None:
     """Missing values and invalid writes are handled in both modes."""
@@ -139,7 +140,7 @@ def test_mode_inverted_edge_values(
     ],
 )
 def test_combinations_through_cover_wrapper(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     type_information_cls: type[IntegerTypeInformation],
     back_position: int,
     forward_position: int,
@@ -158,7 +159,7 @@ def test_combinations_through_cover_wrapper(
     assert wrapper.read_device_status(unquirked_device) == forward_position
 
 
-def test_inverts_within_nonzero_range(unquirked_device: CustomerDevice) -> None:
+def test_inverts_within_nonzero_range(unquirked_device: TuyaDevice) -> None:
     """The value is reflected around both bounds of the range."""
     unquirked_device.status_range["demo_integer"] = DeviceStatusRange(
         code="demo_integer",

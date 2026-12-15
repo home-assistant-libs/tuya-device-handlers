@@ -2,8 +2,7 @@
 
 from typing import Any, Self
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.helpers.homeassistant import (
     TuyaVacuumAction,
     TuyaVacuumActivity,
@@ -60,7 +59,7 @@ class VacuumActivityWrapper(DeviceWrapper[TuyaVacuumActivity]):
         self._status_wrapper = status_wrapper
 
     @classmethod
-    def find_dpcode(cls, device: CustomerDevice) -> Self | None:
+    def find_dpcode(cls, device: TuyaDevice) -> Self | None:
         """Find and return a _VacuumActivityWrapper for the given DP codes."""
         pause_wrapper = DPCodeBooleanWrapper.find_dpcode(device, "pause")
         status_wrapper = DPCodeEnumWrapper.find_dpcode(device, "status")
@@ -71,7 +70,7 @@ class VacuumActivityWrapper(DeviceWrapper[TuyaVacuumActivity]):
         return None
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> TuyaVacuumActivity | None:
         """Read the device status."""
         if (
@@ -122,7 +121,7 @@ class VacuumActionWrapper(DeviceWrapper[TuyaVacuumAction]):
             self.options.append(TuyaVacuumAction.STOP)
 
     @classmethod
-    def find_dpcode(cls, device: CustomerDevice) -> Self:
+    def find_dpcode(cls, device: TuyaDevice) -> Self:
         """Find and return a _VacuumActionWrapper for the given DP codes."""
         return cls(
             charge_wrapper=DPCodeBooleanWrapper.find_dpcode(
@@ -141,7 +140,7 @@ class VacuumActionWrapper(DeviceWrapper[TuyaVacuumAction]):
         )
 
     def get_update_commands(  # noqa: PLR0911  # pylint: disable=too-many-return-statements
-        self, device: CustomerDevice, value: TuyaVacuumAction
+        self, device: TuyaDevice, value: TuyaVacuumAction
     ) -> list[dict[str, Any]]:
         """Get the commands for the action wrapper."""
         if value == TuyaVacuumAction.LOCATE and self._locate_wrapper:

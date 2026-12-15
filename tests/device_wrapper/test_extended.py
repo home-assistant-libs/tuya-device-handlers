@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import SetValueOutOfRangeError
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
@@ -38,7 +38,7 @@ def test_read_device_status(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     status: Any,
     expected_device_status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     unquirked_device.status[dpcode] = status
@@ -86,7 +86,7 @@ def test_get_update_commands(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     value: Any,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
@@ -159,7 +159,7 @@ def test_get_update_commands_rounded_integer(
     values: str,
     value: int,
     expected: int,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test DPCodeRoundedIntegerWrapper normalizes writes to the step."""
     unquirked_device.function["demo_integer"].values = values
@@ -177,7 +177,7 @@ def test_get_update_commands_rounded_integer(
 @pytest.mark.parametrize("value", [29, 81])
 def test_get_update_commands_rounded_integer_out_of_range(
     value: int,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test rounded writes reject values outside the datapoint range."""
     values = '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}'
@@ -195,7 +195,7 @@ def test_get_update_commands_rounded_integer_out_of_range(
 @pytest.mark.parametrize("value", [None, "33"])
 def test_get_update_commands_rounded_integer_invalid(
     value: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test rounded writes reject non-numeric values."""
     values = '{"unit": "%", "min": 30, "max": 80, "scale": 0, "step": 5}'
@@ -211,7 +211,7 @@ def test_get_update_commands_rounded_integer_invalid(
 
 
 def test_get_update_commands_rounded_integer_inverted(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test rounded writes preserve type-information conversions."""
     values = '{"unit": "%", "min": 0, "max": 100, "scale": 0, "step": 1}'

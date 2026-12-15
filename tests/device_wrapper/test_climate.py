@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.climate import (
     DefaultClimateActionWrapper,
     DefaultHVACModeWrapper,
@@ -60,7 +60,7 @@ def test_read_swing_mode(
     sample: str,
     status_updates: dict[str, Any],
     expected_device_status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test reading swing mode from device status."""
     if sample == "swing_only":
@@ -83,7 +83,7 @@ def test_read_swing_mode(
 
 
 def test_swing_mode_unavailable(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test swing mode returns None when no dpcode is available."""
     wrapper = SwingModeCompositeWrapper.find_dpcode(unquirked_device)
@@ -138,7 +138,7 @@ def test_swing_mode_action_command(
     sample: str,
     action: TuyaClimateSwingMode,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     if sample == "swing_only":
@@ -197,7 +197,7 @@ def test_read_hvac_preset(
     status_updates: dict[str, Any],
     expected_hvac_mode: Any,
     expected_preset: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test reading HVAC mode and preset from device status."""
     inject_dpcode(
@@ -241,7 +241,7 @@ def test_hvac_action_command(
     range: str,
     action: TuyaClimateHVACMode,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     inject_dpcode(
@@ -275,7 +275,7 @@ def test_hvac_action_command(
 def test_read_climate_action(
     raw_value: str,
     expected: TuyaClimateAction | None,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test reading HVAC action from the work_state datapoint."""
     inject_dpcode(
@@ -299,7 +299,7 @@ def test_read_climate_action(
     assert wrapper.read_device_status(unquirked_device) == expected
 
 
-def test_climate_action_options(unquirked_device: CustomerDevice) -> None:
+def test_climate_action_options(unquirked_device: TuyaDevice) -> None:
     """Test options expose the mapped actions, not the raw values."""
     inject_dpcode(
         unquirked_device,
@@ -320,9 +320,7 @@ def test_climate_action_options(unquirked_device: CustomerDevice) -> None:
     ]
 
 
-def test_climate_action_rejects_writes(
-    unquirked_device: CustomerDevice,
-) -> None:
+def test_climate_action_rejects_writes(unquirked_device: TuyaDevice) -> None:
     """Test the read-only work_state wrapper rejects update commands."""
     inject_dpcode(
         unquirked_device,

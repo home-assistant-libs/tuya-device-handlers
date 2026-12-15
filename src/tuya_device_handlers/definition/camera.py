@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 
@@ -24,12 +23,12 @@ class CameraQuirk(BaseEntityQuirk):
     """Quirk for a camera entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         CameraDefinition | None,
     ]
 
 
-def get_default_definition(device: CustomerDevice) -> CameraDefinition:
+def get_default_definition(device: TuyaDevice) -> CameraDefinition:
     """Get the default camera definition for a device."""
     return CameraDefinition(
         motion_detection_switch=DPCodeBooleanWrapper.find_dpcode(

@@ -2,14 +2,15 @@
 
 from typing import Any
 
-from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
+from tuya_sharing import DeviceFunction, DeviceStatusRange
 
 from tests import send_device_update
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.base import DeviceWrapper
 
 
 def send_wrapper_update(
-    device: CustomerDevice,
+    device: TuyaDevice,
     wrapper: DeviceWrapper[Any],
     updated_status_properties: dict[str, Any] | None = None,
     dp_timestamps: dict[str, int] | None = None,
@@ -23,14 +24,14 @@ def send_wrapper_update(
 
 
 def inject_dpcode_status(
-    unquirked_device: CustomerDevice, dpcode: str, state: Any
+    unquirked_device: TuyaDevice, dpcode: str, state: Any
 ) -> None:
     """Inject a status value for a dpcode into a mock device."""
     unquirked_device.status[dpcode] = state
 
 
 def inject_dpcode_function(
-    unquirked_device: CustomerDevice, dpcode: str, dptype: str, values: str
+    unquirked_device: TuyaDevice, dpcode: str, dptype: str, values: str
 ) -> None:
     """Inject a function definition for a dpcode into a mock device."""
     unquirked_device.function[dpcode] = DeviceFunction(
@@ -39,7 +40,7 @@ def inject_dpcode_function(
 
 
 def inject_dpcode_status_range(
-    unquirked_device: CustomerDevice, dpcode: str, dptype: str, values: str
+    unquirked_device: TuyaDevice, dpcode: str, dptype: str, values: str
 ) -> None:
     """Inject a status range definition for a dpcode into a mock device."""
     unquirked_device.status_range[dpcode] = DeviceStatusRange(
@@ -48,7 +49,7 @@ def inject_dpcode_status_range(
 
 
 def inject_dpcode(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     dpcode: str,
     state: Any,
     *,

@@ -1,7 +1,6 @@
 """Test utils."""
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.type_information import IntegerTypeInformation
 from tuya_device_handlers.utils import RemapHelper
 
@@ -19,7 +18,7 @@ def test_remap_helper() -> None:
 
 
 def test_remap_helper_from_type_information(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test RemapHelper from TypeInformation.
 

@@ -3,9 +3,9 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
 from tuya_device_handlers.const import ColorTempScale
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeIntegerWrapper,
     DPCodeTypeInformationWrapper,
@@ -22,7 +22,7 @@ from tuya_device_handlers.utils import RemapHelper
 from . import inject_dpcode
 
 
-def _inject_default_light(unquirked_device: CustomerDevice) -> None:
+def _inject_default_light(unquirked_device: TuyaDevice) -> None:
     inject_dpcode(
         unquirked_device,
         "bright_value",
@@ -123,7 +123,7 @@ def test_read_device_status(
     dpcode: str,
     status_updates: dict[str, Any],
     expected_device_status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     if sample == "default":
@@ -281,7 +281,7 @@ def test_light_action_command(
     dpcode: str,
     action: str,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     if sample == "default":
@@ -340,7 +340,7 @@ def test_light_action_command(
     assert wrapper.get_update_commands(unquirked_device, action) == expected
 
 
-def _inject_hex_string_light(unquirked_device: CustomerDevice) -> None:
+def _inject_hex_string_light(unquirked_device: TuyaDevice) -> None:
     """Inject a light whose colour_data is a hex-encoded String DP."""
     inject_dpcode(
         unquirked_device,
@@ -364,7 +364,7 @@ def _inject_hex_string_light(unquirked_device: CustomerDevice) -> None:
 def test_color_data_string_read_device_status(
     status: str,
     expected_device_status: tuple[float, float, float],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status for hex-encoded String colour_data."""
     _inject_hex_string_light(unquirked_device)
@@ -394,7 +394,7 @@ def test_color_data_string_read_device_status(
 )
 def test_color_data_string_invalid_status(
     status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test unusable hex-encoded String colour_data values return None."""
     _inject_hex_string_light(unquirked_device)
@@ -408,7 +408,7 @@ def test_color_data_string_invalid_status(
 
 
 def test_color_data_string_missing_status(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test a missing hex-encoded String colour_data returns None."""
     _inject_hex_string_light(unquirked_device)
@@ -437,7 +437,7 @@ def test_color_data_string_missing_status(
 def test_color_data_string_action_command(
     action: tuple[float, float, float],
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands for hex-encoded String colour_data."""
     _inject_hex_string_light(unquirked_device)
@@ -450,7 +450,7 @@ def test_color_data_string_action_command(
 
 
 def test_color_temp_wrapper_default_kelvin_range(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test the default color temperature range of a light."""
     _inject_default_light(unquirked_device)
@@ -462,7 +462,7 @@ def test_color_temp_wrapper_default_kelvin_range(
 
 
 def test_color_temp_wrapper_custom_kelvin_range(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test a subclass overriding the color temperature range."""
 
@@ -494,7 +494,7 @@ def test_color_temp_wrapper_custom_kelvin_range(
     ],
 )
 def test_color_temp_wrapper_kelvin_scale_read(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     raw_value: int,
     expected_kelvin: int,
 ) -> None:
@@ -524,7 +524,7 @@ def test_color_temp_wrapper_kelvin_scale_read(
     ],
 )
 def test_color_temp_wrapper_kelvin_scale_write(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     kelvin: int,
     expected_raw: int,
 ) -> None:
@@ -547,7 +547,7 @@ def test_color_temp_wrapper_kelvin_scale_write(
 
 
 def test_color_temp_wrapper_default_scale(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test the default color temperature scale of a light."""
     _inject_default_light(unquirked_device)
@@ -558,7 +558,7 @@ def test_color_temp_wrapper_default_scale(
 
 
 def test_color_temp_wrapper_type_information_override(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test a quirk supplying the range and scale via type information."""
 

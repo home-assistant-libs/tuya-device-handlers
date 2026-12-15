@@ -8,12 +8,11 @@ https://github.com/home-assistant/core/blob/dev/homeassistant/components/tuya/nu
 
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.definition.number import (
     NumberDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 
 
 @dataclass(frozen=True)
@@ -136,7 +135,7 @@ _NUMBERS: dict[str, tuple[NumberEntityDescription, ...]] = {
 
 
 def get_number_default_definitions(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> dict[str, NumberDefinition]:
     """Get the default number definitions Home Assistant builds for a device."""
     return {

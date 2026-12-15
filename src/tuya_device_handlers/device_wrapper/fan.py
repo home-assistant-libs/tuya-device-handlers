@@ -2,8 +2,7 @@
 
 from typing import Any
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.helpers.homeassistant import TuyaFanDirection
 from tuya_device_handlers.type_information import (
     EnumTypeInformation,
@@ -33,9 +32,7 @@ class FanDirectionEnumWrapper(DPCodeEnumWrapper[TuyaFanDirection]):
             if tuya_mode in type_information.range
         ]
 
-    def read_device_status(
-        self, device: CustomerDevice
-    ) -> TuyaFanDirection | None:
+    def read_device_status(self, device: TuyaDevice) -> TuyaFanDirection | None:
         """Read the device status and return the direction string."""
         if (raw_value := self._read_dpcode_value(device)) and (
             value := self._MAPPINGS.get(raw_value)
@@ -60,7 +57,7 @@ class FanSpeedIntegerWrapper(DPCodeRemappedIntegerWrapper):
 class FanSpeedEnumWrapper(DPCodeEnumWrapper[int]):
     """Wrapper for fan speed DP code (from an enum)."""
 
-    def read_device_status(self, device: CustomerDevice) -> int | None:
+    def read_device_status(self, device: TuyaDevice) -> int | None:
         """Get the current speed as a percentage."""
         if (value := self._read_dpcode_value(device)) is None:
             return None
@@ -70,7 +67,7 @@ class FanSpeedEnumWrapper(DPCodeEnumWrapper[int]):
         return (list_position * 100) // list_len
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> Any:
         """Convert a Home Assistant value back to a raw device value."""
         list_len = len(self.options)

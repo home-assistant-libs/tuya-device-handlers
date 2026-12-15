@@ -2,8 +2,7 @@
 
 from typing import Self
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.type_information import BitmapTypeInformation
 
 from .common import DPCodeBitmapWrapper, DPCodeWrapper
@@ -22,7 +21,7 @@ class DPCodeBitmapBitWrapper(DPCodeBitmapWrapper[bool]):
         super().__init__(dpcode, type_information)
         self._mask = mask
 
-    def read_device_status(self, device: CustomerDevice) -> bool | None:
+    def read_device_status(self, device: TuyaDevice) -> bool | None:
         """Read the device value for the dpcode."""
         if (raw_value := self._read_dpcode_value(device)) is None:
             return None
@@ -31,7 +30,7 @@ class DPCodeBitmapBitWrapper(DPCodeBitmapWrapper[bool]):
     @classmethod
     def find_dpcode(  # ty: ignore[incompatible-method-override]  # pylint: disable=arguments-differ
         cls,
-        device: CustomerDevice,
+        device: TuyaDevice,
         dpcodes: str | tuple[str, ...] | None,
         *,
         bitmap_key: str,
@@ -71,7 +70,7 @@ class DPCodeInSetWrapper(DPCodeWrapper[bool]):
         self._valid_values = valid_values
         self._off_values = off_values
 
-    def read_device_status(self, device: CustomerDevice) -> bool | None:
+    def read_device_status(self, device: TuyaDevice) -> bool | None:
         """Read the device value for the dpcode."""
         if (raw_value := self._read_dpcode_value(device)) is None:
             return None

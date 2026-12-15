@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
@@ -71,7 +71,7 @@ def test_read_device_status(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     status_updates: dict[str, Any],
     expected_device_status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     inject_dpcode(
@@ -164,7 +164,7 @@ def test_cover_action_command(
     dpcode: str,
     action: TuyaCoverAction,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     inject_dpcode(

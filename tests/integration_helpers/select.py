@@ -8,12 +8,11 @@ https://github.com/home-assistant/core/blob/dev/homeassistant/components/tuya/se
 
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.definition.select import (
     SelectDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 
 
 @dataclass(frozen=True)
@@ -123,7 +122,7 @@ _SELECTS: dict[str, tuple[SelectEntityDescription, ...]] = {
 
 
 def get_select_default_definitions(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> dict[str, SelectDefinition]:
     """Get the default select definitions Home Assistant builds for a device."""
     return {

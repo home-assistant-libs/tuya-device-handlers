@@ -10,8 +10,6 @@ See https://github.com/home-assistant/core/issues/188634.
 
 from unittest.mock import patch
 
-from tuya_sharing import CustomerDevice
-
 from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.light import (
@@ -19,11 +17,12 @@ from tuya_device_handlers.definition.light import (
     LightDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.light import ColorDataJsonWrapper
 from tuya_device_handlers.registry import QuirksRegistry
 
 
-def _light_definition(device: CustomerDevice) -> LightDefinition | None:
+def _light_definition(device: TuyaDevice) -> LightDefinition | None:
     return get_default_definition(
         device,
         switch_dpcode="switch_led",

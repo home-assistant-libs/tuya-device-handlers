@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBooleanWrapper,
@@ -36,7 +35,7 @@ class FanQuirk(BaseEntityQuirk):
     """Quirk for a fan entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         FanDefinition | None,
     ]
 
@@ -48,7 +47,7 @@ _SPEED_DPCODES = ("fan_speed_percent", "fan_speed", "speed", "fan_speed_enum")
 _SWITCH_DPCODES = ("switch_fan", "fan_switch", "switch")
 
 
-def get_default_definition(device: CustomerDevice) -> FanDefinition | None:
+def get_default_definition(device: TuyaDevice) -> FanDefinition | None:
     """Get the default fan definition for a device."""
     properties_to_check: set[str] = {
         # Main control switch

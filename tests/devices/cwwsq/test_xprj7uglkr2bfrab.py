@@ -33,7 +33,7 @@ def test_read_device_status(filled_quirks_registry: QuirksRegistry) -> None:
     device = apply_quirk(filled_quirks_registry, create_device(_FIXTURE))
     device.status["meal_plan"] = _RAW
 
-    assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
+    assert (quirk := device.quirk)
     assert (wrapper := quirk.get_feeder_schedules_wrapper(device))
     assert wrapper.read_device_status(device) == _MEAL_PLAN
 
@@ -42,7 +42,7 @@ def test_get_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Days are encoded with Sunday as bit 0."""
     device = apply_quirk(filled_quirks_registry, create_device(_FIXTURE))
 
-    assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
+    assert (quirk := device.quirk)
     assert (wrapper := quirk.get_feeder_schedules_wrapper(device))
     assert wrapper.get_update_commands(device, _MEAL_PLAN) == [
         {"code": "meal_plan", "value": _RAW}

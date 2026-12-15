@@ -116,7 +116,7 @@ def test_read_device_status(
     )
     device.status["meal_plan"] = data
 
-    assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
+    assert (quirk := device.quirk)
     assert (wrapper := quirk.get_feeder_schedules_wrapper(device))
 
     assert wrapper.read_device_status(device) == snapshot
@@ -128,7 +128,7 @@ def test_get_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
         filled_quirks_registry, create_device("cwwsq_wfkzyy0evslzsmoi.json")
     )
 
-    assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
+    assert (quirk := device.quirk)
     assert (wrapper := quirk.get_feeder_schedules_wrapper(device))
 
     assert wrapper.get_update_commands(device, _SAMPLE_MEAL_PLAN) == [

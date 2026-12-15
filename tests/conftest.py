@@ -12,6 +12,7 @@ from tuya_sharing import (
 )
 
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.devices import register_tuya_quirks
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -177,9 +178,6 @@ def device_fixture() -> CustomerDevice:
 
 
 @pytest.fixture(name="unquirked_device")
-def unquirked_device_fixture(mock_device: CustomerDevice) -> CustomerDevice:
-    """Fixture for the device definitions and wrappers read, without quirk.
-
-    Definitions and wrappers still take the SDK device for now.
-    """
-    return mock_device
+def unquirked_device_fixture(mock_device: CustomerDevice) -> TuyaDevice:
+    """Fixture for the device definitions and wrappers read, without quirk."""
+    return TuyaDevice(mock_device, None)

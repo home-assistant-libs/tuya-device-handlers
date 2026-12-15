@@ -4,8 +4,7 @@ import collections
 from dataclasses import dataclass
 from typing import Any, Self
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.helpers.homeassistant import (
     TuyaClimateAction,
     TuyaClimateHVACMode,
@@ -44,7 +43,7 @@ class SwingModeCompositeWrapper(DeviceWrapper[TuyaClimateSwingMode]):
     options: list[str]
 
     @classmethod
-    def find_dpcode(cls, device: CustomerDevice) -> Self | None:
+    def find_dpcode(cls, device: TuyaDevice) -> Self | None:
         """Find and return a _SwingModeWrapper for the given DP codes."""
         on_off = DPCodeBooleanWrapper.find_dpcode(
             device, ("swing", "shake"), prefer_function=True
@@ -72,7 +71,7 @@ class SwingModeCompositeWrapper(DeviceWrapper[TuyaClimateSwingMode]):
         return None
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> TuyaClimateSwingMode | None:
         """Read the device swing mode."""
         if self.on_off and self.on_off.read_device_status(device):
@@ -96,7 +95,7 @@ class SwingModeCompositeWrapper(DeviceWrapper[TuyaClimateSwingMode]):
         return TuyaClimateSwingMode.OFF
 
     def get_update_commands(
-        self, device: CustomerDevice, value: TuyaClimateSwingMode
+        self, device: TuyaDevice, value: TuyaClimateSwingMode
     ) -> list[dict[str, Any]]:
         """Set new target swing operation."""
         commands = []
@@ -171,7 +170,7 @@ class DefaultHVACModeWrapper(DPCodeEnumWrapper[TuyaClimateHVACMode]):
         ]
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> TuyaClimateHVACMode | None:
         """Read the device status."""
         if (
@@ -182,7 +181,7 @@ class DefaultHVACModeWrapper(DPCodeEnumWrapper[TuyaClimateHVACMode]):
 
     def _convert_value_to_raw_value(
         self,
-        device: CustomerDevice,
+        device: TuyaDevice,
         value: TuyaClimateHVACMode,
     ) -> Any:
         """Convert value to raw value."""
@@ -227,7 +226,7 @@ class DefaultClimateActionWrapper(DPCodeEnumWrapper[TuyaClimateAction]):
         )
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> TuyaClimateAction | None:
         """Read the device status."""
         return _DEFAULT_DEVICE_WORK_STATE_TO_ACTION.get(
@@ -235,7 +234,7 @@ class DefaultClimateActionWrapper(DPCodeEnumWrapper[TuyaClimateAction]):
         )
 
     def get_update_commands(
-        self, device: CustomerDevice, value: TuyaClimateAction
+        self, device: TuyaDevice, value: TuyaClimateAction
     ) -> list[dict[str, Any]]:
         """Reject writes: the work state is read-only."""
         msg = (
@@ -263,7 +262,7 @@ class DefaultPresetModeWrapper(DPCodeEnumWrapper):
             if ha_mode is None
         ]
 
-    def read_device_status(self, device: CustomerDevice) -> str | None:
+    def read_device_status(self, device: TuyaDevice) -> str | None:
         """Read the device status."""
         if (raw := self._read_dpcode_value(device)) in self.options:
             return raw

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from tuya_sharing import CustomerDevice
+from tuya_device_handlers.device import TuyaDevice
 
 
 class DeviceWrapper[T]:
@@ -16,7 +16,7 @@ class DeviceWrapper[T]:
 
     options: list[str]
 
-    def initialize(self, device: CustomerDevice) -> None:
+    def initialize(self, device: TuyaDevice) -> None:
         """Initialize the wrapper with device data.
 
         Called when the entity is added to Home Assistant.
@@ -25,7 +25,7 @@ class DeviceWrapper[T]:
 
     def skip_update(
         self,
-        device: CustomerDevice,
+        device: TuyaDevice,
         updated_status_properties: list[str],
         dp_timestamps: dict[str, int] | None = None,
     ) -> bool:
@@ -35,12 +35,12 @@ class DeviceWrapper[T]:
         """
         return True
 
-    def read_device_status(self, device: CustomerDevice) -> T | None:
+    def read_device_status(self, device: TuyaDevice) -> T | None:
         """Read device status and convert to a Home Assistant value."""
         raise NotImplementedError
 
     def get_update_commands(
-        self, device: CustomerDevice, value: T
+        self, device: TuyaDevice, value: T
     ) -> list[dict[str, Any]]:
         """Generate update commands for a Home Assistant action."""
         raise NotImplementedError

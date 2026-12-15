@@ -1,6 +1,6 @@
 """Test the HQ-JS2326 humidifier quirk."""
 
-from tuya_sharing import CustomerDevice, Manager
+from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.select import get_select_default_definitions
@@ -10,6 +10,7 @@ from tuya_device_handlers.definition.humidifier import (
     HumidifierDefinition,
     get_default_definition as get_humidifier_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 from tuya_device_handlers.device_wrapper.extended import (
     DPCodeRoundedIntegerWrapper,
@@ -20,7 +21,7 @@ FIXTURE = "jsq_tfziezfrkj6s8frq.json"
 
 
 def _get_humidifier_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> HumidifierDefinition | None:
     """Mirror the JSQ humidifier description in Home Assistant core."""
     return get_humidifier_default_definition(

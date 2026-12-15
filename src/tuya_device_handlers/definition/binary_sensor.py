@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.binary_sensor import (
     DPCodeBitmapBitWrapper,
@@ -31,7 +30,7 @@ class BinarySensorQuirk(BaseEntityQuirk):
     """Quirk for a binary sensor entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         BinarySensorDefinition | None,
     ]
 
@@ -42,7 +41,7 @@ def _as_set(values: BinarySensorValues) -> set[DPCodeInSetValue]:
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     dpcode: str,
     bitmap_key: str | None = None,
     on_value: BinarySensorValues = True,

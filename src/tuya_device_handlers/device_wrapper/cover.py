@@ -1,7 +1,6 @@
 """Tuya device wrapper."""
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.helpers.homeassistant import TuyaCoverAction
 from tuya_device_handlers.type_information import EnumTypeInformation
 
@@ -27,7 +26,7 @@ class CoverInstructionBooleanWrapper(DPCodeBooleanWrapper[TuyaCoverAction]):
     }
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: TuyaCoverAction
+        self, device: TuyaDevice, value: TuyaCoverAction
     ) -> bool:
         return self._ACTION_MAPPINGS[value]
 
@@ -53,7 +52,7 @@ class CoverInstructionEnumWrapper(DPCodeEnumWrapper[TuyaCoverAction]):
         ]
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: TuyaCoverAction
+        self, device: TuyaDevice, value: TuyaCoverAction
     ) -> str:
         return self._ACTION_MAPPINGS[value]
 
@@ -78,7 +77,7 @@ class CoverClosedEnumWrapper(DPCodeEnumWrapper[bool]):
         "fully_open": False,
     }
 
-    def read_device_status(self, device: CustomerDevice) -> bool | None:
+    def read_device_status(self, device: TuyaDevice) -> bool | None:
         """Read the device value for this datapoint."""
         if (value := self._read_dpcode_value(device)) is None:
             return None

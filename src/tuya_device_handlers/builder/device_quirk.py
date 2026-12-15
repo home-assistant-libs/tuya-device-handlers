@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Self
 from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
 
 from tuya_device_handlers.const import DPMode, DPType
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.base import DeviceWrapper
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
     FeederSchedule,
@@ -211,7 +212,7 @@ class DeviceQuirk(DeviceQuirkProtocol):
     ]
     _get_wrapper_functions: dict[
         str,
-        Callable[[CustomerDevice], DeviceWrapper | None],
+        Callable[[TuyaDevice], DeviceWrapper | None],
     ]
 
     def __init__(self) -> None:
@@ -502,7 +503,7 @@ class DeviceQuirk(DeviceQuirkProtocol):
         self,
         *,
         wrapper_function: Callable[
-            [CustomerDevice], DeviceWrapper[list[FeederSchedule]] | None
+            [TuyaDevice], DeviceWrapper[list[FeederSchedule]] | None
         ],
     ) -> Self:
         """Map feeder schedule service."""
@@ -510,7 +511,7 @@ class DeviceQuirk(DeviceQuirkProtocol):
         return self
 
     def get_feeder_schedules_wrapper(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> DeviceWrapper[list[FeederSchedule]] | None:
         """Get the feeder schedules wrapper for a device."""
         if get_wrapper_function := self._get_wrapper_functions.get(

@@ -3,8 +3,7 @@
 import base64
 from typing import Any, ClassVar, TypedDict
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.raw_data_model import (
     FeederScheduleData as _RawFeederScheduleData,
     FeederScheduleDataEntry as _RawFeederScheduleDataEntry,
@@ -44,7 +43,7 @@ class DefaultFeederScheduleWrapper(DPCodeRawWrapper[list[FeederSchedule]]):
     )
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> list[FeederSchedule] | None:
         """Decode the meal plan data."""
         if (data := self._read_dpcode_value(device)) is None:
@@ -70,7 +69,7 @@ class DefaultFeederScheduleWrapper(DPCodeRawWrapper[list[FeederSchedule]]):
         )
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: list[FeederSchedule]
+        self, device: TuyaDevice, value: list[FeederSchedule]
     ) -> Any:
         """Convert display value back to a raw device value."""
         payload = _RawFeederScheduleData.to_bytes(
@@ -97,13 +96,10 @@ class DefaultFeederScheduleWrapper(DPCodeRawWrapper[list[FeederSchedule]]):
 
 
 def get_feeder_schedule_wrapper(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> DeviceWrapper[list[FeederSchedule]] | None:
     """Get the feeder schedules wrapper for a device."""
-    # pylint: disable-next=import-outside-toplevel
-    from tuya_device_handlers import TUYA_QUIRKS_REGISTRY  # noqa: PLC0415
-
-    if (quirk := TUYA_QUIRKS_REGISTRY.get_quirk_for_device(device)) is not None:
+    if (quirk := device.quirk) is not None:
         return quirk.get_feeder_schedules_wrapper(device)
 
     return None

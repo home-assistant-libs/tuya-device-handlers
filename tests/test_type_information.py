@@ -12,6 +12,7 @@ from tests import apply_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
 from tuya_device_handlers.const import DEVICE_WARNINGS, DPMode
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.type_information import (
     BitmapTypeInformation,
     BooleanTypeInformation,
@@ -45,7 +46,7 @@ def test_valid_type_information(
     dpcode: str | tuple[str] | None,
     type_information_type: type[TypeInformation[Any]],
     snapshot: SnapshotAssertion,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test find_dpcode."""
     type_information = type_information_type.find_dpcode(
@@ -78,7 +79,7 @@ def test_valid_type_information(
 def test_invalid_type_information(
     dpcode: str | tuple[str] | None,
     type_information_type: type[TypeInformation[Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test find_dpcode."""
     type_information = type_information_type.find_dpcode(
@@ -88,7 +89,7 @@ def test_invalid_type_information(
     assert type_information is None
 
 
-def test_integer_scaling(unquirked_device: CustomerDevice) -> None:
+def test_integer_scaling(unquirked_device: TuyaDevice) -> None:
     """Test scale_value/scale_value_back."""
     type_information = IntegerTypeInformation.find_dpcode(
         unquirked_device, "demo_integer"
@@ -109,7 +110,7 @@ def test_integer_scaling(unquirked_device: CustomerDevice) -> None:
     ],
 )
 def test_integer_unit(
-    unquirked_device: CustomerDevice, values: str, expected_unit: str | None
+    unquirked_device: TuyaDevice, values: str, expected_unit: str | None
 ) -> None:
     """Test an empty integer unit is normalised to None."""
     unquirked_device.status_range["demo_unit"] = DeviceStatusRange(
@@ -187,7 +188,7 @@ def test_integer_unit(
 def test_log_invalid_value(
     dpcode: str,
     type_information_type: type[TypeInformation[Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     value: Any,
     warning_key: str,
     warning_diplayed: str,
@@ -226,13 +227,13 @@ def test_find_dpcode_quirk_inverted_percentage_integer(
     class InvertedPercentageIntegerTypeInformation(IntegerTypeInformation):
         """Inverts a 0-100 percentage on read and write."""
 
-        def read_device_value(self, device: CustomerDevice) -> float | None:
+        def read_device_value(self, device: TuyaDevice) -> float | None:
             value = super().read_device_value(device)
             if value is None:
                 return None
             return self.max - value
 
-        def prepare_set_value(self, device: CustomerDevice, value: Any) -> int:
+        def prepare_set_value(self, device: TuyaDevice, value: Any) -> int:
             if not isinstance(value, (int, float)):
                 return super().prepare_set_value(device, value)
             return super().prepare_set_value(device, self.max - value)
@@ -272,7 +273,7 @@ def test_find_dpcode_quirk_inverted_percentage_integer(
 
 
 def test_find_dpcode_no_quirk_override_uses_default_class(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """find_dpcode uses the calling class when no quirk override is set."""
     # No quirk registered for this device — default behaviour unchanged.
@@ -302,7 +303,7 @@ def test_prepare_set_value(
     dpcode: str,
     value: Any,
     expected: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test prepare_set_value converts a value to its raw form."""
     type_information = type_information_type.find_dpcode(
@@ -363,7 +364,7 @@ def test_prepare_set_value_out_of_range(
     dpcode: str,
     value: Any,
     match: str,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test prepare_set_value rejects invalid values."""
     type_information = type_information_type.find_dpcode(
@@ -385,7 +386,7 @@ def test_prepare_set_value_out_of_range(
     ],
 )
 def test_find_dpcode_category_default(
-    mock_device: CustomerDevice, unquirked_device: CustomerDevice, dpcode: str
+    mock_device: CustomerDevice, unquirked_device: TuyaDevice, dpcode: str
 ) -> None:
     """On clkg, the position follows control_back_mode by default."""
     mock_device.category = "clkg"
@@ -406,7 +407,7 @@ def test_find_dpcode_category_default(
 )
 def test_find_dpcode_category_default_not_applicable(
     mock_device: CustomerDevice,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     category: str,
     dpcode: str,
 ) -> None:
@@ -423,7 +424,7 @@ def test_find_dpcode_category_default_not_applicable(
 
 def test_find_dpcode_category_default_requires_plain_class(
     mock_device: CustomerDevice,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """A caller asking for a specific class gets that class."""
     mock_device.category = "clkg"

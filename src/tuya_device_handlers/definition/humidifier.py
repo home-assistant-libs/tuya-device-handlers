@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBooleanWrapper,
@@ -32,13 +31,13 @@ class HumidifierQuirk(BaseEntityQuirk):
     """Quirk for a humidifier entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         HumidifierDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     *,
     switch_dpcode: str | tuple[str, ...],
     current_humidity_dpcode: str | None = None,

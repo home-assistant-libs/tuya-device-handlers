@@ -8,12 +8,11 @@ https://github.com/home-assistant/core/blob/dev/homeassistant/components/tuya/se
 
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.definition.sensor import (
     SensorDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
@@ -475,7 +474,7 @@ _SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
 
 
 def get_sensor_default_definitions(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> dict[str, SensorDefinition]:
     """Get the default sensor definitions Home Assistant builds for a device."""
     return {

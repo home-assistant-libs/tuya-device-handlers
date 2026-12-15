@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import DPCodeIntegerWrapper
 
@@ -23,13 +22,13 @@ class NumberQuirk(BaseEntityQuirk):
     """Quirk for a number entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         NumberDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice, dpcode: str
+    device: TuyaDevice, dpcode: str
 ) -> NumberDefinition | None:
     """Get the default number definition for a device."""
     if wrapper := DPCodeIntegerWrapper.find_dpcode(
