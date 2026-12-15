@@ -34,8 +34,8 @@ def test_panel_heater_exposes_comfort_preset(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test the comfort preset is exposed."""
-    device = create_device("qn_apnfmkj7hm0e3hfo.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("qn_apnfmkj7hm0e3hfo.json")
+    unquirked = without_quirk(sdk_device)
 
     definition = get_climate_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
@@ -44,7 +44,7 @@ def test_panel_heater_exposes_comfort_preset(
     assert definition.preset_wrapper.options == ["eco"]
     assert definition.preset_wrapper.read_device_status(unquirked) is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition.switch_wrapper is not None

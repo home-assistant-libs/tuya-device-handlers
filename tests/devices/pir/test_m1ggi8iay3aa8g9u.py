@@ -9,11 +9,11 @@ def test_quirk_adds_humidity_and_illuminance(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Verify humidity and illuminance datapoints with and without quirk."""
-    device = create_device("pir_m1ggi8iay3aa8g9u.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("pir_m1ggi8iay3aa8g9u.json")
+    unquirked = without_quirk(sdk_device)
 
-    assert "humidity_value" not in device.status_range
-    assert "illuminance_value" not in device.status_range
+    assert "humidity_value" not in sdk_device.status_range
+    assert "illuminance_value" not in sdk_device.status_range
     assert (
         IntegerTypeInformation.find_dpcode(unquirked, "humidity_value") is None
     )
@@ -22,7 +22,7 @@ def test_quirk_adds_humidity_and_illuminance(
         is None
     )
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "humidity_value" in device.status_range
     assert "illuminance_value" in device.status_range

@@ -37,8 +37,8 @@ def test_default_definitions(filled_quirks_registry: QuirksRegistry) -> None:
     ``percent_control``. See
     https://github.com/home-assistant/core/issues/168493.
     """
-    device = create_device("cl_b9oa3zocv4qq47iy.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cl_b9oa3zocv4qq47iy.json")
+    unquirked = without_quirk(sdk_device)
 
     # Default without quirk would be DPCodeInvertedPercentageWrapper
     # with dpcode "percent_state"
@@ -50,7 +50,7 @@ def test_default_definitions(filled_quirks_registry: QuirksRegistry) -> None:
     )
     assert definition.current_position_wrapper.dpcode == "percent_state"
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     # With quirk applied it is still DPCodeInvertedPercentageWrapper
     # but with dpcode "percent_control"

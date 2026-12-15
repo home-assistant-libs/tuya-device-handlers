@@ -12,13 +12,13 @@ def test_mode_and_extra_datapoints(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk removes heat mode and adds the ECO and sleep datapoints."""
-    device = create_device("kt_KkdQFqwukvqeoKMa.json")
+    sdk_device = create_device("kt_KkdQFqwukvqeoKMa.json")
     original = ["auto", "cold", "hot", "wet", "wind"]
-    assert json.loads(device.function["mode"].values)["range"] == original
-    assert "mode_eco" not in device.function
-    assert "sleep" not in device.function
+    assert json.loads(sdk_device.function["mode"].values)["range"] == original
+    assert "mode_eco" not in sdk_device.function
+    assert "sleep" not in sdk_device.function
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     expected = ["auto", "cold", "wet", "wind"]
     assert json.loads(device.function["mode"].values)["range"] == expected
@@ -32,9 +32,9 @@ def test_mqtt(
     filled_quirks_registry: QuirksRegistry, mock_manager: Manager
 ) -> None:
     """Check ECO and sleep reports are mapped from their DP ids."""
-    device = create_device("kt_KkdQFqwukvqeoKMa.json")
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("kt_KkdQFqwukvqeoKMa.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     mock_manager._on_device_report(
         device.id,

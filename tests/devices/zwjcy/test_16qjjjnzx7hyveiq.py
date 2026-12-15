@@ -45,15 +45,15 @@ def test_mqtt_moisture_report(
     raw_value: int,
 ) -> None:
     """Solar Soil Sensor accepts previously discarded moisture reports."""
-    device = create_device("zwjcy_16qjjjnzx7hyveiq.json")
-    unquirked = without_quirk(device)
-    mock_manager.device_map[device.id] = device
+    sdk_device = create_device("zwjcy_16qjjjnzx7hyveiq.json")
+    unquirked = without_quirk(sdk_device)
+    mock_manager.device_map[sdk_device.id] = sdk_device
     report = [{"dpId": 111, "value": raw_value, "t": 1789540701486}]
     assert "humidity" not in get_sensor_default_definitions(unquirked)
-    mock_manager._on_device_report(device.id, report)
-    assert "humidity" not in device.status
+    mock_manager._on_device_report(sdk_device.id, report)
+    assert "humidity" not in sdk_device.status
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     wrapper = get_sensor_default_definitions(device)["humidity"].sensor_wrapper
     assert wrapper.native_unit == "%"
     assert wrapper.read_device_status(device) is None

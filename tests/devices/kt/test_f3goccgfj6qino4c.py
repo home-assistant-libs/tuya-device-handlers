@@ -16,8 +16,8 @@ FIXTURE = "kt_f3goccgfj6qino4c.json"
 
 def test_initial_status(filled_quirks_registry: QuirksRegistry) -> None:
     """Raw `hot` and `level_4` read as heat and mid_high."""
-    device = create_device(FIXTURE)
-    unquirked = without_quirk(device)
+    sdk_device = create_device(FIXTURE)
+    unquirked = without_quirk(sdk_device)
     definition = get_default_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
     )
@@ -26,7 +26,7 @@ def test_initial_status(filled_quirks_registry: QuirksRegistry) -> None:
     assert definition.hvac_mode_wrapper.read_device_status(unquirked) is None
     assert definition.fan_mode_wrapper.read_device_status(unquirked) is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     assert device.status["mode"] == "heat"
     assert device.status["fan_speed_enum"] == "mid_high"
 
@@ -76,8 +76,8 @@ def test_mqtt_status(
 
 def test_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Commands keep using the standard values the cloud declares."""
-    device = create_device(FIXTURE)
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device(FIXTURE)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition.hvac_mode_wrapper is not None
     assert definition.fan_mode_wrapper is not None

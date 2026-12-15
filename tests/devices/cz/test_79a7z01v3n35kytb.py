@@ -24,13 +24,13 @@ def test_quirk_supplies_the_datapoints(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Tuya advertises nothing, so the quirk supplies the datapoints."""
-    device = create_device("cz_79a7z01v3n35kytb.json")
+    sdk_device = create_device("cz_79a7z01v3n35kytb.json")
 
-    assert device.status_range == {}
-    assert device.function == {}
-    assert device.local_strategy == {}
+    assert sdk_device.status_range == {}
+    assert sdk_device.function == {}
+    assert sdk_device.local_strategy == {}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert set(device.status_range) == {
         "all_energy",
@@ -72,8 +72,8 @@ def test_electricity_scaling(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Both channels report deci-volt, milli-amp and deci-watt."""
-    device = create_device("cz_79a7z01v3n35kytb.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_79a7z01v3n35kytb.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for channel in (1, 2):
         voltage = json.loads(
@@ -97,8 +97,8 @@ def test_energy_counter_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The daily and lifetime counters use milli-kWh and no sum report type."""
-    device = create_device("cz_79a7z01v3n35kytb.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_79a7z01v3n35kytb.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for dpcode in (
         "total_energy1",
@@ -118,8 +118,8 @@ def test_device_state_enum_ranges_differ_per_channel(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Channel 1 reports `close` where channel 2 reports `idle`."""
-    device = create_device("cz_79a7z01v3n35kytb.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_79a7z01v3n35kytb.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert json.loads(device.status_range["device_state1"].values)["range"] == [
         "close",
@@ -139,8 +139,8 @@ def test_warning_threshold_limits(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Both channels expose read and write metadata for warning thresholds."""
-    device = create_device("cz_79a7z01v3n35kytb.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_79a7z01v3n35kytb.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for code in ("warn_power1", "warn_power2"):
         assert (

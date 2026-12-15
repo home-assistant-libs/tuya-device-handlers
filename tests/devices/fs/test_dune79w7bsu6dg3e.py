@@ -34,13 +34,13 @@ def test_cached_status(
     expected: bool,
 ) -> None:
     """Convert cached lowercase boolean strings."""
-    device = create_device("fs_dune79w7bsu6dg3e.json")
-    unquirked = without_quirk(device)
-    device.status[dpcode] = raw_value
+    sdk_device = create_device("fs_dune79w7bsu6dg3e.json")
+    unquirked = without_quirk(sdk_device)
+    sdk_device.status[dpcode] = raw_value
 
     assert _get_wrapper(unquirked, dpcode).read_device_status(unquirked) is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     assert _get_wrapper(device, dpcode).read_device_status(device) is expected
 
 
@@ -103,8 +103,8 @@ def test_update_commands(
     filled_quirks_registry: QuirksRegistry, dpcode: str, value: bool
 ) -> None:
     """Send native boolean commands for both oscillation axes."""
-    device = create_device("fs_dune79w7bsu6dg3e.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("fs_dune79w7bsu6dg3e.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert _get_wrapper(device, dpcode).get_update_commands(device, value) == [
         {"code": dpcode, "value": value}

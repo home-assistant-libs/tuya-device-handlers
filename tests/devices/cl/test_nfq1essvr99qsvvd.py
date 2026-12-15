@@ -17,15 +17,15 @@ def test_quirk_corrects_position(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With quirk, percent_state=95 reads as 95 (not inverted to 5)."""
-    device = create_device("cl_nfq1essvr99qsvvd.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cl_nfq1essvr99qsvvd.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].current_position_wrapper
     assert wrapper is not None
     assert wrapper.read_device_status(unquirked) == 5
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].current_position_wrapper
@@ -41,8 +41,8 @@ def test_quirk_corrects_position_write(
     Without the quirk the default wrapper inverts position 70 into raw 30;
     with the quirk the pre-inversion cancels out and raw 70 is sent.
     """
-    device = create_device("cl_nfq1essvr99qsvvd.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cl_nfq1essvr99qsvvd.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].set_position_wrapper
@@ -51,7 +51,7 @@ def test_quirk_corrects_position_write(
         {"code": "percent_control", "value": 30}
     ]
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].set_position_wrapper

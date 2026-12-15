@@ -9,12 +9,12 @@ def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The 5 in 1 tester registers the ph_current DP."""
-    device = create_device("dgnbj_qajfz5x1lqej5xxw.json")
+    sdk_device = create_device("dgnbj_qajfz5x1lqej5xxw.json")
 
-    assert "temp_current" in device.status_range
-    assert "ph_current" not in device.status_range
+    assert "temp_current" in sdk_device.status_range
+    assert "ph_current" not in sdk_device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "temp_current" in device.status_range
     assert "ph_current" in device.status_range
@@ -24,14 +24,14 @@ def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The 5 in 1 tester exposes the pH sensor after the quirk."""
-    device = create_device("dgnbj_qajfz5x1lqej5xxw.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("dgnbj_qajfz5x1lqej5xxw.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_sensor_default_definitions(unquirked)
     assert "temp_current" in definitions
     assert "ph_current" not in definitions
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
     assert "temp_current" in definitions

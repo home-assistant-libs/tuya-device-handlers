@@ -14,14 +14,14 @@ def test_quirk_overrides_category(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk overrides the category and adds the beer zone datapoints."""
-    device = create_device("jg_z3srxdwcicg3bla4.json")
-    assert device.category == "jg"
-    function = dict(device.function)
-    status_range = dict(device.status_range)
+    sdk_device = create_device("jg_z3srxdwcicg3bla4.json")
+    assert sdk_device.category == "jg"
+    function = dict(sdk_device.function)
+    status_range = dict(sdk_device.status_range)
     for dpcode in ("temp_set_beer", "temp_current_beer", "heating_door"):
-        assert dpcode not in device.status_range
+        assert dpcode not in sdk_device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert device.category == "kt"
     # The cloud datapoints are left untouched
@@ -45,8 +45,8 @@ def test_climate_definition(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The cooler datapoints fit the default climate definition."""
-    device = create_device("jg_z3srxdwcicg3bla4.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("jg_z3srxdwcicg3bla4.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     climate_definition = get_climate_definition(
         device, TuyaUnitOfTemperature.CELSIUS

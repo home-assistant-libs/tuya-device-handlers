@@ -9,9 +9,9 @@ def test_quirk_corrects_position(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With the quirk, a position of 25 reads as 25 and is written as is."""
-    device = create_device("cl_dqy15zxy.json")
-    unquirked = without_quirk(device)
-    device.status["percent_state"] = 25
+    sdk_device = create_device("cl_dqy15zxy.json")
+    unquirked = without_quirk(sdk_device)
+    sdk_device.status["percent_state"] = 25
 
     definitions = get_cover_default_definitions(unquirked)
     read_wrapper = definitions["control"].current_position_wrapper
@@ -23,7 +23,7 @@ def test_quirk_corrects_position(
         {"code": "percent_control", "value": 30}
     ]
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     read_wrapper = definitions["control"].current_position_wrapper

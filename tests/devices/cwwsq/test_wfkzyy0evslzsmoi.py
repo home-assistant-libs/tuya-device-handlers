@@ -140,9 +140,9 @@ def test_feed_report_report_type(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """feed_report has no report_type without quirk; quirk sets it to sum."""
-    device = create_device("cwwsq_wfkzyy0evslzsmoi.json")
+    sdk_device = create_device("cwwsq_wfkzyy0evslzsmoi.json")
 
-    assert device.status_range["feed_report"].report_type is None
+    assert sdk_device.status_range["feed_report"].report_type is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     assert device.status_range["feed_report"].report_type == "sum"

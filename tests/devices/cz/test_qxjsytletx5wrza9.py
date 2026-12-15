@@ -11,8 +11,8 @@ def test_quirk_overrides_power_and_voltage_scaling(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Mini Smart Plug reports power and voltage in deci-units."""
-    device = create_device("cz_qxjsytletx5wrza9.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cz_qxjsytletx5wrza9.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_sensor_default_definitions(unquirked)
     assert (
@@ -24,7 +24,7 @@ def test_quirk_overrides_power_and_voltage_scaling(
         == 2341
     )
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     definitions = get_sensor_default_definitions(device)
 
     power_wrapper = definitions["cur_power"].sensor_wrapper

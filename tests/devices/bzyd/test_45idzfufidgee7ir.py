@@ -37,8 +37,8 @@ def test_quirk_encodes_colour_data_on_1000_scale(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Without the quirk colour_data is capped at 255, with it on 0-1000."""
-    device = create_device("bzyd_45idzfufidgee7ir.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("bzyd_45idzfufidgee7ir.json")
+    unquirked = without_quirk(sdk_device)
 
     definition = _light_definition(unquirked)
     assert definition is not None
@@ -48,7 +48,7 @@ def test_quirk_encodes_colour_data_on_1000_scale(
         {"code": "colour_data", "value": '{"h": 121, "s": 255, "v": 255}'}
     ]
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = _light_definition(device)
     assert definition is not None
@@ -66,9 +66,9 @@ def test_quirk_reads_cloud_status(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With the quirk, the cloud's colour_data status reads on HA scales."""
-    device = create_device("bzyd_45idzfufidgee7ir.json")
+    sdk_device = create_device("bzyd_45idzfufidgee7ir.json")
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     definition = _light_definition(device)
     assert definition is not None
     wrapper = definition.color_data_wrapper

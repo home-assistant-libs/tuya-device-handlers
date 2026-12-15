@@ -12,12 +12,12 @@ def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk adds the portal-sourced datapoints absent from the cloud."""
-    device = create_device("tdq_jc1afi7ow32okd0h.json")
+    sdk_device = create_device("tdq_jc1afi7ow32okd0h.json")
 
-    assert device.status_range == {}
-    assert device.function == {}
+    assert sdk_device.status_range == {}
+    assert sdk_device.function == {}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert device.category == "wsdcg"
     assert set(device.status_range) == {
@@ -33,12 +33,12 @@ def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The added read datapoints surface as sensor definitions."""
-    device = create_device("tdq_jc1afi7ow32okd0h.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("tdq_jc1afi7ow32okd0h.json")
+    unquirked = without_quirk(sdk_device)
 
     assert get_sensor_default_definitions(unquirked) == {}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
     assert set(definitions) == {
@@ -60,9 +60,9 @@ def test_external_probe_mqtt(
     expected_temperature: float,
 ) -> None:
     """Reports of the external probe are read across its whole range."""
-    device = create_device("tdq_jc1afi7ow32okd0h.json")
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("tdq_jc1afi7ow32okd0h.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     mock_manager._on_device_report(
         device.id,

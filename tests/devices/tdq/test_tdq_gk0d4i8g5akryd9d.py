@@ -14,13 +14,13 @@ def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk overrides the category and registers the motion datapoints."""
-    device = create_device("tdq_gk0d4i8g5akryd9d.json")
-    assert device.category == "tdq"
-    assert "pir" not in device.status_range
-    assert "battery_state" not in device.status_range
-    assert "pir" not in device.status
+    sdk_device = create_device("tdq_gk0d4i8g5akryd9d.json")
+    assert sdk_device.category == "tdq"
+    assert "pir" not in sdk_device.status_range
+    assert "battery_state" not in sdk_device.status_range
+    assert "pir" not in sdk_device.status
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert device.category == "pir"
     assert "pir" in device.status_range
@@ -32,12 +32,12 @@ def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk exposes the motion binary sensor and the battery sensor."""
-    device = create_device("tdq_gk0d4i8g5akryd9d.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("tdq_gk0d4i8g5akryd9d.json")
+    unquirked = without_quirk(sdk_device)
     assert "pir" not in get_binary_sensor_default_definitions(unquirked)
     assert "battery_state" not in get_sensor_default_definitions(unquirked)
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "pir" in get_binary_sensor_default_definitions(device)
     assert "battery_state" in get_sensor_default_definitions(device)
@@ -47,9 +47,9 @@ def test_motion_status_updates(
     filled_quirks_registry: QuirksRegistry, mock_manager: Manager
 ) -> None:
     """Check motion detection updates via MQTT."""
-    device = create_device("tdq_gk0d4i8g5akryd9d.json")
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("tdq_gk0d4i8g5akryd9d.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "pir" not in device.status
 
@@ -72,9 +72,9 @@ def test_battery_status_updates(
     filled_quirks_registry: QuirksRegistry, mock_manager: Manager
 ) -> None:
     """Check battery state updates via MQTT."""
-    device = create_device("tdq_gk0d4i8g5akryd9d.json")
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("tdq_gk0d4i8g5akryd9d.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "pir" not in device.status
 

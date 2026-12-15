@@ -10,9 +10,9 @@ def test_quirk(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test quirk rescales temp_current (reported in tenths of a degree)."""
-    device = create_device("wk_r2ilemqbtocmulgb.json")
-    unquirked = without_quirk(device)
-    assert device.status["temp_current"] == 125
+    sdk_device = create_device("wk_r2ilemqbtocmulgb.json")
+    unquirked = without_quirk(sdk_device)
+    assert sdk_device.status["temp_current"] == 125
 
     definition = get_default_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
@@ -25,7 +25,7 @@ def test_quirk(
         is None
     )
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None

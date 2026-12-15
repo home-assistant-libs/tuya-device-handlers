@@ -60,12 +60,12 @@ def test_quirk_adds_measurements(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Without the quirk the charger exposes no measurements."""
-    device = create_device(_FIXTURE)
+    sdk_device = create_device(_FIXTURE)
 
     for dpcode in ("cur_voltage", "cur_current", "power_total", "charge_time"):
-        assert dpcode not in device.status_range
+        assert dpcode not in sdk_device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     for dpcode in _MAPPED_DPIDS.values():
         assert dpcode in device.status_range
 
@@ -104,10 +104,10 @@ def test_work_state_uses_dp_101(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """DP 101 replaces DP 3 with the standard values that can occur."""
-    device = create_device(_FIXTURE)
-    assert device.local_strategy[3]["status_code"] == "work_state"
+    sdk_device = create_device(_FIXTURE)
+    assert sdk_device.local_strategy[3]["status_code"] == "work_state"
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     type_information = EnumTypeInformation.find_dpcode(device, "work_state")
     assert type_information is not None
@@ -180,11 +180,11 @@ def test_session_energy_comes_from_vendor_dp(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """charge_energy_once is redefined with DP 112's range and scale."""
-    device = create_device(_FIXTURE)
-    values = json.loads(device.status_range["charge_energy_once"].values)
+    sdk_device = create_device(_FIXTURE)
+    values = json.loads(sdk_device.status_range["charge_energy_once"].values)
     assert values["scale"] == 2
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     values = json.loads(device.status_range["charge_energy_once"].values)
     assert values["scale"] == 1

@@ -13,8 +13,8 @@ def test_quirk(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test quirk."""
-    device = create_device("wk_n31dxviebtriuqjn.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("wk_n31dxviebtriuqjn.json")
+    unquirked = without_quirk(sdk_device)
 
     definition = get_default_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
@@ -27,7 +27,7 @@ def test_quirk(
     assert definition.preset_wrapper is not None
     assert definition.preset_wrapper.options == []
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None

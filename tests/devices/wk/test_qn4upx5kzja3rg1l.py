@@ -13,9 +13,9 @@ def test_quirk(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test quirk adds the missing `heat` mode value."""
-    device = create_device("wk_qn4upx5kzja3rg1l.json")
-    unquirked = without_quirk(device)
-    assert device.status["mode"] == "heat"
+    sdk_device = create_device("wk_qn4upx5kzja3rg1l.json")
+    unquirked = without_quirk(sdk_device)
+    assert sdk_device.status["mode"] == "heat"
 
     definition = get_default_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
@@ -27,7 +27,7 @@ def test_quirk(
     ]
     assert definition.hvac_mode_wrapper.read_device_status(unquirked) is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None

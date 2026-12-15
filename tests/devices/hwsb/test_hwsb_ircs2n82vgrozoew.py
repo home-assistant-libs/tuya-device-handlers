@@ -90,9 +90,9 @@ def test_inverflow_pool_pump_local_strategy(
     filled_quirks_registry: QuirksRegistry, mock_manager: Manager
 ) -> None:
     """Check local strategy report handling for pool pump datapoints."""
-    device = create_device("hwsb_ircs2n82vgrozoew.json")
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("hwsb_ircs2n82vgrozoew.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     # Initial status from captured cloud diagnostics
     assert device.status["cur_power"] == 507

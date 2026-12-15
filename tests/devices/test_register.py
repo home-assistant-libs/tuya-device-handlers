@@ -77,14 +77,14 @@ def test_custom_quirks_are_reloaded(
     register_tuya_quirks(str(tmp_path))
 
     assert "custom_product_one" not in filled_quirks_registry._quirks
-    device = Mock(spec=CustomerDevice)
-    device.product_id = "custom_product_two"
-    device.category = "wk"
-    device.function = {}
-    device.status_range = {}
-    device.local_strategy = {}
-    device.support_local = True
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = Mock(spec=CustomerDevice)
+    sdk_device.product_id = "custom_product_two"
+    sdk_device.category = "wk"
+    sdk_device.function = {}
+    sdk_device.status_range = {}
+    sdk_device.local_strategy = {}
+    sdk_device.support_local = True
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     assert "changed_code" in device.status_range
     # Built-in quirks are untouched by the purge.
     assert "m7kacaxrxbxeegfs" in filled_quirks_registry._quirks

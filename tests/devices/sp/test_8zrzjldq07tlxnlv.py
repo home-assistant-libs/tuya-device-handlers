@@ -47,9 +47,9 @@ def test_mqtt(
     filled_quirks_registry: QuirksRegistry, mock_manager: Manager
 ) -> None:
     """Feeder reports reach the device status once the quirk is applied."""
-    device = create_device("sp_8zrzjldq07tlxnlv.json")
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("sp_8zrzjldq07tlxnlv.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "feed_report" not in device.status
 
@@ -77,11 +77,11 @@ def test_mqtt(
 
 def test_mqtt_without_quirk(mock_manager: Manager) -> None:
     """Without the quirk, feeder reports are dropped."""
-    device = create_device("sp_8zrzjldq07tlxnlv.json")
-    mock_manager.device_map[device.id] = device
+    sdk_device = create_device("sp_8zrzjldq07tlxnlv.json")
+    mock_manager.device_map[sdk_device.id] = sdk_device
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        device = apply_quirk(TUYA_QUIRKS_REGISTRY, device)
+        device = apply_quirk(TUYA_QUIRKS_REGISTRY, sdk_device)
 
     mock_manager._on_device_report(
         device.id,

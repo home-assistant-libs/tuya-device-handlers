@@ -8,13 +8,13 @@ from tuya_device_handlers.registry import QuirksRegistry
 
 def test_pro_breeze_30l_quirk(filled_quirks_registry: QuirksRegistry) -> None:
     """The quirk removes the phantom anion and adds the real datapoints."""
-    device = create_device("cs_ipmyy4nigpqcnd8q.json")
+    sdk_device = create_device("cs_ipmyy4nigpqcnd8q.json")
 
     # BEFORE: the cloud only knows anion / fault / countdown_left.
-    assert "anion" in device.status_range
-    assert "switch" not in device.function
+    assert "anion" in sdk_device.status_range
+    assert "switch" not in sdk_device.function
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     # AFTER: anion removed, writable datapoints in function and status_range.
     assert "anion" not in device.function

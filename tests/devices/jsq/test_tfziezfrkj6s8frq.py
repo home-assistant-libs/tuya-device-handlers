@@ -36,11 +36,11 @@ def test_quirk_adds_datapoints(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk registers the datapoints from the device's thing model."""
-    device = create_device(FIXTURE)
-    assert device.function == {}
-    assert device.status_range == {}
+    sdk_device = create_device(FIXTURE)
+    assert sdk_device.function == {}
+    assert sdk_device.status_range == {}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert set(device.function) == {
         "switch_spray",
@@ -61,14 +61,14 @@ def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Quirk gives Home Assistant a humidifier and its extra entities."""
-    device = create_device(FIXTURE)
-    unquirked = without_quirk(device)
+    sdk_device = create_device(FIXTURE)
+    unquirked = without_quirk(sdk_device)
     assert _get_humidifier_definition(unquirked) is None
     assert get_select_default_definitions(unquirked) == {}
     assert get_sensor_default_definitions(unquirked) == {}
     assert get_switch_default_definitions(unquirked) == {}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = _get_humidifier_definition(device)
     assert definition
@@ -90,8 +90,8 @@ def test_default_definitions(
 
 def test_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Commands use the cloud DPCodes from the thing model."""
-    device = create_device(FIXTURE)
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device(FIXTURE)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     definition = _get_humidifier_definition(device)
     assert definition
     assert definition.switch_wrapper
@@ -109,9 +109,9 @@ def test_mqtt(
     filled_quirks_registry: QuirksRegistry, mock_manager: Manager
 ) -> None:
     """Check local strategy handling of MQTT reports."""
-    device = create_device(FIXTURE)
-    mock_manager.device_map[device.id] = device
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device(FIXTURE)
+    mock_manager.device_map[sdk_device.id] = sdk_device
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     mock_manager._on_device_report(
         device.id,

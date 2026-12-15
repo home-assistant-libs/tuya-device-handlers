@@ -12,12 +12,12 @@ def test_button_1_event_definition(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Expose a default event definition for button 1 with the quirk."""
-    device = create_device("wxkg_abci1hiu.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("wxkg_abci1hiu.json")
+    unquirked = without_quirk(sdk_device)
 
     assert get_default_definition(unquirked, "switch_mode1") is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for button in (1, 2, 3, 4):
         assert (

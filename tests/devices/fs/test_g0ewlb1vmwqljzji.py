@@ -34,13 +34,13 @@ def test_cached_status(
     expected: int,
 ) -> None:
     """Convert the cached integer speed to the declared string range."""
-    device = create_device("fs_g0ewlb1vmwqljzji.json")
-    unquirked = without_quirk(device)
-    device.status["fan_speed"] = raw_value
+    sdk_device = create_device("fs_g0ewlb1vmwqljzji.json")
+    unquirked = without_quirk(sdk_device)
+    sdk_device.status["fan_speed"] = raw_value
 
     assert _speed_wrapper(unquirked).read_device_status(unquirked) is None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     assert _speed_wrapper(device).read_device_status(device) == expected
 
 
@@ -98,8 +98,8 @@ def test_update_commands(
     filled_quirks_registry: QuirksRegistry, percentage: int, expected: str
 ) -> None:
     """Keep sending the speed as the declared string value."""
-    device = create_device("fs_g0ewlb1vmwqljzji.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("fs_g0ewlb1vmwqljzji.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert _speed_wrapper(device).get_update_commands(device, percentage) == [
         {"code": "fan_speed", "value": expected}

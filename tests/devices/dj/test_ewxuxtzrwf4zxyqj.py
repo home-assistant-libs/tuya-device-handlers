@@ -30,9 +30,9 @@ def test_quirk_overrides_color_temp_kelvin_range(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Smart bulb CCT is 1600-4000 K, not the Tuya default 2000-6500 K."""
-    device = create_device("dj_ewxuxtzrwf4zxyqj.json")
+    sdk_device = create_device("dj_ewxuxtzrwf4zxyqj.json")
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     definition = _light_definition(device)
     assert definition is not None
     wrapper = definition.color_temp_wrapper

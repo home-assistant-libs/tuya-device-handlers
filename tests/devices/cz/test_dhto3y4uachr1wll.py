@@ -24,13 +24,13 @@ def test_quirk_supplies_the_datapoints(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Tuya advertises nothing, so the quirk supplies the datapoints."""
-    device = create_device("cz_dhto3y4uachr1wll.json")
+    sdk_device = create_device("cz_dhto3y4uachr1wll.json")
 
-    assert device.status_range == {}
-    assert device.function == {}
-    assert device.local_strategy == {}
+    assert sdk_device.status_range == {}
+    assert sdk_device.function == {}
+    assert sdk_device.local_strategy == {}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for channel in (1, 2):
         for dpcode in _CHANNEL_DPCODES:
@@ -65,8 +65,8 @@ def test_electricity_scaling(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Both channels report deci-volt, milli-amp and deci-watt."""
-    device = create_device("cz_dhto3y4uachr1wll.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_dhto3y4uachr1wll.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for channel in (1, 2):
         voltage = json.loads(
@@ -94,8 +94,8 @@ def test_energy_totals_are_cumulative(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The energy counters are running totals, not per-report increments."""
-    device = create_device("cz_dhto3y4uachr1wll.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_dhto3y4uachr1wll.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     for dpcode in ("total_energy1", "total_energy2", "all_energy"):
         assert device.status_range[dpcode].report_type is None
@@ -105,8 +105,8 @@ def test_device_state_enum_ranges_differ_per_channel(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Channel 1 reports `close` where channel 2 reports `idle`."""
-    device = create_device("cz_dhto3y4uachr1wll.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_dhto3y4uachr1wll.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert json.loads(device.status_range["device_state1"].values)["range"] == [
         "close",
