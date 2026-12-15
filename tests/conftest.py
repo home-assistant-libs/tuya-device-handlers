@@ -176,8 +176,8 @@ def device_fixture() -> CustomerDevice:
     return mock_device
 
 
-@pytest.fixture(name="quirked_device")
-def quirked_device_fixture(mock_device: CustomerDevice) -> CustomerDevice:
+@pytest.fixture(name="unquirked_device")
+def unquirked_device_fixture(mock_device: CustomerDevice) -> CustomerDevice:
     """Fixture for the device definitions and wrappers read, without quirk.
 
     Definitions and wrappers still take the SDK device for now.

@@ -180,10 +180,10 @@ def test_get_feeder_schedule_wrapper_unknown() -> None:
 
 def test_get_quirk_feeder_schedule_wrapper(
     mock_device: CustomerDevice,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
-    wrapper = get_feeder_schedule_wrapper(quirked_device)
+    wrapper = get_feeder_schedule_wrapper(unquirked_device)
     assert wrapper is None
 
     (
@@ -198,18 +198,18 @@ def test_get_quirk_feeder_schedule_wrapper(
         )
         .register(TUYA_QUIRKS_REGISTRY)
     )
-    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
+    device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
 
-    wrapper = get_feeder_schedule_wrapper(quirked_device)
+    wrapper = get_feeder_schedule_wrapper(device)
     assert isinstance(wrapper, DefaultFeederScheduleWrapper)
 
 
 def test_get_quirk_feeder_schedule_wrapper_invalid(
     mock_device: CustomerDevice,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
-    wrapper = get_feeder_schedule_wrapper(quirked_device)
+    wrapper = get_feeder_schedule_wrapper(unquirked_device)
     assert wrapper is None
 
     (
@@ -224,18 +224,18 @@ def test_get_quirk_feeder_schedule_wrapper_invalid(
         )
         .register(TUYA_QUIRKS_REGISTRY)
     )
-    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
+    device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
 
-    wrapper = get_feeder_schedule_wrapper(quirked_device)
+    wrapper = get_feeder_schedule_wrapper(device)
     assert wrapper is None
 
 
 def test_get_quirk_feeder_schedule_wrapper_not_set(
     mock_device: CustomerDevice,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test get_feeder_schedule_wrapper returns the quirk wrapper."""
-    wrapper = get_feeder_schedule_wrapper(quirked_device)
+    wrapper = get_feeder_schedule_wrapper(unquirked_device)
     assert wrapper is None
 
     (
@@ -243,9 +243,9 @@ def test_get_quirk_feeder_schedule_wrapper_not_set(
         .applies_to(product_id=mock_device.product_id)
         .register(TUYA_QUIRKS_REGISTRY)
     )
-    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
+    device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
 
-    wrapper = get_feeder_schedule_wrapper(quirked_device)
+    wrapper = get_feeder_schedule_wrapper(device)
     assert wrapper is None
 
 

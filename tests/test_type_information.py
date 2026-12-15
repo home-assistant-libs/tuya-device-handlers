@@ -45,10 +45,12 @@ def test_valid_type_information(
     dpcode: str | tuple[str] | None,
     type_information_type: type[TypeInformation[Any]],
     snapshot: SnapshotAssertion,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test find_dpcode."""
-    type_information = type_information_type.find_dpcode(quirked_device, dpcode)
+    type_information = type_information_type.find_dpcode(
+        unquirked_device, dpcode
+    )
 
     assert type_information
     assert dataclasses.asdict(type_information) == snapshot
@@ -76,18 +78,20 @@ def test_valid_type_information(
 def test_invalid_type_information(
     dpcode: str | tuple[str] | None,
     type_information_type: type[TypeInformation[Any]],
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test find_dpcode."""
-    type_information = type_information_type.find_dpcode(quirked_device, dpcode)
+    type_information = type_information_type.find_dpcode(
+        unquirked_device, dpcode
+    )
 
     assert type_information is None
 
 
-def test_integer_scaling(quirked_device: CustomerDevice) -> None:
+def test_integer_scaling(unquirked_device: CustomerDevice) -> None:
     """Test scale_value/scale_value_back."""
     type_information = IntegerTypeInformation.find_dpcode(
-        quirked_device, "demo_integer"
+        unquirked_device, "demo_integer"
     )
 
     assert type_information
@@ -105,15 +109,15 @@ def test_integer_scaling(quirked_device: CustomerDevice) -> None:
     ],
 )
 def test_integer_unit(
-    quirked_device: CustomerDevice, values: str, expected_unit: str | None
+    unquirked_device: CustomerDevice, values: str, expected_unit: str | None
 ) -> None:
     """Test an empty integer unit is normalised to None."""
-    quirked_device.status_range["demo_unit"] = DeviceStatusRange(
+    unquirked_device.status_range["demo_unit"] = DeviceStatusRange(
         code="demo_unit", type="Integer", values=values
     )
 
     type_information = IntegerTypeInformation.find_dpcode(
-        quirked_device, "demo_unit"
+        unquirked_device, "demo_unit"
     )
 
     assert type_information
@@ -183,25 +187,27 @@ def test_integer_unit(
 def test_log_invalid_value(
     dpcode: str,
     type_information_type: type[TypeInformation[Any]],
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
     value: Any,
     warning_key: str,
     warning_diplayed: str,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test find_dpcode."""
-    quirked_device.status[dpcode] = value
-    type_information = type_information_type.find_dpcode(quirked_device, dpcode)
+    unquirked_device.status[dpcode] = value
+    type_information = type_information_type.find_dpcode(
+        unquirked_device, dpcode
+    )
 
     assert type_information
-    assert type_information.read_device_value(quirked_device) is None
+    assert type_information.read_device_value(unquirked_device) is None
     if warning_key is not None:
-        assert warning_key in DEVICE_WARNINGS[quirked_device.id]
+        assert warning_key in DEVICE_WARNINGS[unquirked_device.id]
     assert warning_diplayed in caplog.text
 
     # Second read should not fail (but also not log again)
     caplog.clear()
-    assert type_information.read_device_value(quirked_device) is None
+    assert type_information.read_device_value(unquirked_device) is None
     assert warning_diplayed not in caplog.text
 
 
@@ -251,26 +257,28 @@ def test_find_dpcode_quirk_inverted_percentage_integer(
         )
         .register(TUYA_QUIRKS_REGISTRY)
     )
-    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
+    device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
 
-    result = IntegerTypeInformation.find_dpcode(quirked_device, "demo_integer")
+    result = IntegerTypeInformation.find_dpcode(device, "demo_integer")
     assert isinstance(result, InvertedPercentageIntegerTypeInformation)
 
     # Read: raw status 30 → HA value 70
-    assert result.read_device_value(quirked_device) == 70
+    assert result.read_device_value(device) == 70
     # Write: HA value 70 → raw 30
-    assert result.prepare_set_value(quirked_device, 70) == 30
+    assert result.prepare_set_value(device, 70) == 30
     # Endpoints invert cleanly
-    assert result.prepare_set_value(quirked_device, 0) == 100
-    assert result.prepare_set_value(quirked_device, 100) == 0
+    assert result.prepare_set_value(device, 0) == 100
+    assert result.prepare_set_value(device, 100) == 0
 
 
 def test_find_dpcode_no_quirk_override_uses_default_class(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """find_dpcode uses the calling class when no quirk override is set."""
     # No quirk registered for this device — default behaviour unchanged.
-    result = IntegerTypeInformation.find_dpcode(quirked_device, "demo_integer")
+    result = IntegerTypeInformation.find_dpcode(
+        unquirked_device, "demo_integer"
+    )
     assert isinstance(result, IntegerTypeInformation)
     assert result.dpcode == "demo_integer"
 
@@ -294,13 +302,17 @@ def test_prepare_set_value(
     dpcode: str,
     value: Any,
     expected: Any,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test prepare_set_value converts a value to its raw form."""
-    type_information = type_information_type.find_dpcode(quirked_device, dpcode)
+    type_information = type_information_type.find_dpcode(
+        unquirked_device, dpcode
+    )
 
     assert type_information
-    assert type_information.prepare_set_value(quirked_device, value) == expected
+    assert (
+        type_information.prepare_set_value(unquirked_device, value) == expected
+    )
 
 
 @pytest.mark.parametrize(
@@ -351,14 +363,16 @@ def test_prepare_set_value_out_of_range(
     dpcode: str,
     value: Any,
     match: str,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test prepare_set_value rejects invalid values."""
-    type_information = type_information_type.find_dpcode(quirked_device, dpcode)
+    type_information = type_information_type.find_dpcode(
+        unquirked_device, dpcode
+    )
 
     assert type_information
     with pytest.raises(PrepareSetValueError, match=match):
-        type_information.prepare_set_value(quirked_device, value)
+        type_information.prepare_set_value(unquirked_device, value)
 
 
 @pytest.mark.parametrize(
@@ -371,14 +385,14 @@ def test_prepare_set_value_out_of_range(
     ],
 )
 def test_find_dpcode_category_default(
-    mock_device: CustomerDevice, quirked_device: CustomerDevice, dpcode: str
+    mock_device: CustomerDevice, unquirked_device: CustomerDevice, dpcode: str
 ) -> None:
     """On clkg, the position follows control_back_mode by default."""
     mock_device.category = "clkg"
     mock_device.status_range[dpcode] = mock_device.status_range["demo_integer"]
 
     type_information = IntegerTypeInformation.find_dpcode(
-        quirked_device, dpcode
+        unquirked_device, dpcode
     )
 
     assert isinstance(
@@ -392,7 +406,7 @@ def test_find_dpcode_category_default(
 )
 def test_find_dpcode_category_default_not_applicable(
     mock_device: CustomerDevice,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
     category: str,
     dpcode: str,
 ) -> None:
@@ -401,7 +415,7 @@ def test_find_dpcode_category_default_not_applicable(
     mock_device.status_range[dpcode] = mock_device.status_range["demo_integer"]
 
     type_information = IntegerTypeInformation.find_dpcode(
-        quirked_device, dpcode
+        unquirked_device, dpcode
     )
 
     assert type(type_information) is IntegerTypeInformation
@@ -409,7 +423,7 @@ def test_find_dpcode_category_default_not_applicable(
 
 def test_find_dpcode_category_default_requires_plain_class(
     mock_device: CustomerDevice,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """A caller asking for a specific class gets that class."""
     mock_device.category = "clkg"
@@ -418,7 +432,7 @@ def test_find_dpcode_category_default_requires_plain_class(
     ]
 
     type_information = InvertedIntegerTypeInformationEx.find_dpcode(
-        quirked_device, "percent_control"
+        unquirked_device, "percent_control"
     )
 
     assert type(type_information) is InvertedIntegerTypeInformationEx
@@ -426,7 +440,6 @@ def test_find_dpcode_category_default_requires_plain_class(
 
 def test_find_dpcode_quirk_overrides_category_default(
     mock_device: CustomerDevice,
-    quirked_device: CustomerDevice,
 ) -> None:
     """A quirk's class wins over the category default."""
     mock_device.category = "clkg"
@@ -444,9 +457,9 @@ def test_find_dpcode_quirk_overrides_category_default(
             )
             .register(TUYA_QUIRKS_REGISTRY)
         )
-        quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
+        device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
         type_information = IntegerTypeInformation.find_dpcode(
-            quirked_device, "percent_control"
+            device, "percent_control"
         )
 
     assert type(type_information) is IntegerTypeInformation

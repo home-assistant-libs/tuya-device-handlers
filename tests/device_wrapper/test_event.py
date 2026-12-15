@@ -65,71 +65,73 @@ def test_read_device_status(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     status: Any,
     expected_device_status: Any,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    quirked_device.status[dpcode] = status
-    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
+    unquirked_device.status[dpcode] = status
+    wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.read_device_status(quirked_device) == expected_device_status
+    assert (
+        wrapper.read_device_status(unquirked_device) == expected_device_status
+    )
 
     # All wrappers return None if status is None
-    quirked_device.status[dpcode] = None
-    assert wrapper.read_device_status(quirked_device) is None
+    unquirked_device.status[dpcode] = None
+    assert wrapper.read_device_status(unquirked_device) is None
 
     # All wrappers return None if status is missing
-    quirked_device.status.pop(dpcode)
-    assert wrapper.read_device_status(quirked_device) is None
+    unquirked_device.status.pop(dpcode)
+    assert wrapper.read_device_status(unquirked_device) is None
 
 
 def test_boolean_trigger_event(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test boolean trigger wrapper ignores false and exposes its options."""
     wrapper = BooleanTriggerEventWrapper.find_dpcode(
-        quirked_device, "demo_boolean"
+        unquirked_device, "demo_boolean"
     )
 
     assert wrapper
     assert wrapper.options == ["triggered"]
 
     # A false report is not an event
-    quirked_device.status["demo_boolean"] = False
-    assert wrapper.read_device_status(quirked_device) is None
+    unquirked_device.status["demo_boolean"] = False
+    assert wrapper.read_device_status(unquirked_device) is None
 
 
 def test_integer_user_id_event_options(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test integer user id wrapper exposes its options."""
     wrapper = IntegerUserIdEventWrapper.find_dpcode(
-        quirked_device, "demo_integer"
+        unquirked_device, "demo_integer"
     )
 
     assert wrapper
     assert wrapper.options == ["triggered"]
 
 
-def test_integer_user_id_event_range(quirked_device: CustomerDevice) -> None:
+def test_integer_user_id_event_range(unquirked_device: CustomerDevice) -> None:
     """Test integer user id wrapper with a lock unlock datapoint."""
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "unlock_fingerprint",
         3,
         dptype="Integer",
         values='{"min": 0, "max": 999, "scale": 0, "step": 1}',
     )
     wrapper = IntegerUserIdEventWrapper.find_dpcode(
-        quirked_device, "unlock_fingerprint"
+        unquirked_device, "unlock_fingerprint"
     )
 
     assert wrapper
-    assert wrapper.read_device_status(quirked_device) == (
+    assert wrapper.read_device_status(unquirked_device) == (
         "triggered",
         {"user_id": 3},
     )
 
     # A value outside the datapoint range is not an event
-    quirked_device.status["unlock_fingerprint"] = 1000
-    assert wrapper.read_device_status(quirked_device) is None
+    unquirked_device.status["unlock_fingerprint"] = 1000
+    assert wrapper.read_device_status(unquirked_device) is None

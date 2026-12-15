@@ -71,37 +71,39 @@ def test_read_device_status(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     status_updates: dict[str, Any],
     expected_device_status: Any,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "control_back_mode",
         "forward",
         dptype="Enum",
         values='{"range": ["forward", "back"]}',
     )
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "cover_situation",
         "fully_open",
         dptype="Enum",
         values='{"range": ["fully_open", "fully_close"]}',
         skip_function=True,
     )
-    quirked_device.status.update(status_updates)
-    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
+    unquirked_device.status.update(status_updates)
+    wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.read_device_status(quirked_device) == expected_device_status
+    assert (
+        wrapper.read_device_status(unquirked_device) == expected_device_status
+    )
 
     # All wrappers return None if status is None
-    quirked_device.status[dpcode] = None
-    assert wrapper.read_device_status(quirked_device) is None
+    unquirked_device.status[dpcode] = None
+    assert wrapper.read_device_status(unquirked_device) is None
 
     # All wrappers return None if status is missing
-    quirked_device.status.pop(dpcode)
-    assert wrapper.read_device_status(quirked_device) is None
+    unquirked_device.status.pop(dpcode)
+    assert wrapper.read_device_status(unquirked_device) is None
 
 
 @pytest.mark.parametrize(
@@ -162,24 +164,24 @@ def test_cover_action_command(
     dpcode: str,
     action: TuyaCoverAction,
     expected: list[dict[str, Any]],
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "control",
         "stop",
         dptype="Enum",
         values='{"range": ["open", "stop", "close"]}',
     )
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "legacy_control",
         "stop",
         dptype="Enum",
         values='{"range": ["FZ", "ZZ", "STOP"]}',
     )
-    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
+    wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.get_update_commands(quirked_device, action) == expected
+    assert wrapper.get_update_commands(unquirked_device, action) == expected

@@ -27,44 +27,44 @@ def _find(device: CustomerDevice) -> InvertedIntegerTypeInformationEx:
     return type_information
 
 
-def test_read_inverts_within_range(quirked_device: CustomerDevice) -> None:
+def test_read_inverts_within_range(unquirked_device: CustomerDevice) -> None:
     """Read returns ``scale_value(max) - value``."""
-    quirked_device.status["demo_integer"] = 123
-    type_information = _find(quirked_device)
+    unquirked_device.status["demo_integer"] = 123
+    type_information = _find(unquirked_device)
     # scale_value(1000) - scale_value(123) = 100 - 12.3 = 87.7
-    value = type_information.read_device_value(quirked_device)
+    value = type_information.read_device_value(unquirked_device)
     assert value == pytest.approx(87.7)
 
 
-def test_read_handles_missing_value(quirked_device: CustomerDevice) -> None:
+def test_read_handles_missing_value(unquirked_device: CustomerDevice) -> None:
     """Read returns ``None`` (not inverted) when no value is reported."""
-    del quirked_device.status["demo_integer"]
-    type_information = _find(quirked_device)
-    assert type_information.read_device_value(quirked_device) is None
+    del unquirked_device.status["demo_integer"]
+    type_information = _find(unquirked_device)
+    assert type_information.read_device_value(unquirked_device) is None
 
 
-def test_write_inverts_within_range(quirked_device: CustomerDevice) -> None:
+def test_write_inverts_within_range(unquirked_device: CustomerDevice) -> None:
     """Write sends the inverted raw value to the device."""
-    type_information = _find(quirked_device)
+    type_information = _find(unquirked_device)
     # scale_value(1000) - 70 = 30 => scale_value_back(30) = 300
-    assert type_information.prepare_set_value(quirked_device, 70) == 300
+    assert type_information.prepare_set_value(unquirked_device, 70) == 300
 
 
-def test_write_delegates_non_numeric(quirked_device: CustomerDevice) -> None:
+def test_write_delegates_non_numeric(unquirked_device: CustomerDevice) -> None:
     """Write delegates non-numeric values to the parent for validation."""
-    type_information = _find(quirked_device)
+    type_information = _find(unquirked_device)
     with pytest.raises(PrepareSetValueError):
-        type_information.prepare_set_value(quirked_device, "stop")
+        type_information.prepare_set_value(unquirked_device, "stop")
 
 
-def test_inversion_round_trips(quirked_device: CustomerDevice) -> None:
+def test_inversion_round_trips(unquirked_device: CustomerDevice) -> None:
     """A value read back after writing returns to its original."""
-    type_information = _find(quirked_device)
-    raw = type_information.prepare_set_value(quirked_device, 70)
-    quirked_device.status["demo_integer"] = raw
-    assert type_information.read_device_value(quirked_device) == pytest.approx(
-        70
-    )
+    type_information = _find(unquirked_device)
+    raw = type_information.prepare_set_value(unquirked_device, 70)
+    unquirked_device.status["demo_integer"] = raw
+    assert type_information.read_device_value(
+        unquirked_device
+    ) == pytest.approx(70)
 
 
 @pytest.mark.parametrize(
@@ -83,24 +83,24 @@ def test_inversion_round_trips(quirked_device: CustomerDevice) -> None:
     ],
 )
 def test_mode_inverted(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
     type_information_cls: type[InvertedIntegerTypeInformationEx],
     control_back_mode: str | None,
     inverted_cls: type[InvertedIntegerTypeInformationEx],
 ) -> None:
     """The value is only inverted in the mode of the class."""
-    quirked_device.status["demo_integer"] = 123
-    quirked_device.status["control_back_mode"] = control_back_mode
+    unquirked_device.status["demo_integer"] = 123
+    unquirked_device.status["control_back_mode"] = control_back_mode
     type_information = type_information_cls.find_dpcode(
-        quirked_device, "demo_integer"
+        unquirked_device, "demo_integer"
     )
     assert type_information is not None
 
     is_inverted = type_information_cls is inverted_cls
-    assert type_information.read_device_value(quirked_device) == pytest.approx(
-        87.7 if is_inverted else 12.3
-    )
-    assert type_information.prepare_set_value(quirked_device, 70) == (
+    assert type_information.read_device_value(
+        unquirked_device
+    ) == pytest.approx(87.7 if is_inverted else 12.3)
+    assert type_information.prepare_set_value(unquirked_device, 70) == (
         300 if is_inverted else 700
     )
 
@@ -113,20 +113,20 @@ def test_mode_inverted(
     ],
 )
 def test_mode_inverted_edge_values(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
     type_information_cls: type[InvertedIntegerTypeInformationEx],
 ) -> None:
     """Missing values and invalid writes are handled in both modes."""
     for control_back_mode in ("back", "forward"):
-        quirked_device.status["control_back_mode"] = control_back_mode
-        quirked_device.status.pop("demo_integer", None)
+        unquirked_device.status["control_back_mode"] = control_back_mode
+        unquirked_device.status.pop("demo_integer", None)
         type_information = type_information_cls.find_dpcode(
-            quirked_device, "demo_integer"
+            unquirked_device, "demo_integer"
         )
         assert type_information is not None
-        assert type_information.read_device_value(quirked_device) is None
+        assert type_information.read_device_value(unquirked_device) is None
         with pytest.raises(PrepareSetValueError):
-            type_information.prepare_set_value(quirked_device, "invalid")
+            type_information.prepare_set_value(unquirked_device, "invalid")
 
 
 @pytest.mark.parametrize(
@@ -139,34 +139,34 @@ def test_mode_inverted_edge_values(
     ],
 )
 def test_combinations_through_cover_wrapper(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
     type_information_cls: type[IntegerTypeInformation],
     back_position: int,
     forward_position: int,
 ) -> None:
     """All four combinations are reachable through the cover wrapper."""
-    quirked_device.status["demo_integer"] = 200
+    unquirked_device.status["demo_integer"] = 200
     type_information = type_information_cls.find_dpcode(
-        quirked_device, "demo_integer"
+        unquirked_device, "demo_integer"
     )
     assert type_information is not None
     wrapper = DPCodeInvertedPercentageWrapper("demo_integer", type_information)
 
-    quirked_device.status["control_back_mode"] = "back"
-    assert wrapper.read_device_status(quirked_device) == back_position
-    quirked_device.status["control_back_mode"] = "forward"
-    assert wrapper.read_device_status(quirked_device) == forward_position
+    unquirked_device.status["control_back_mode"] = "back"
+    assert wrapper.read_device_status(unquirked_device) == back_position
+    unquirked_device.status["control_back_mode"] = "forward"
+    assert wrapper.read_device_status(unquirked_device) == forward_position
 
 
-def test_inverts_within_nonzero_range(quirked_device: CustomerDevice) -> None:
+def test_inverts_within_nonzero_range(unquirked_device: CustomerDevice) -> None:
     """The value is reflected around both bounds of the range."""
-    quirked_device.status_range["demo_integer"] = DeviceStatusRange(
+    unquirked_device.status_range["demo_integer"] = DeviceStatusRange(
         code="demo_integer",
         type="Integer",
         values='{"min":10,"max":90,"scale":0,"step":1}',
     )
-    quirked_device.status["demo_integer"] = 10
-    type_information = _find(quirked_device)
+    unquirked_device.status["demo_integer"] = 10
+    type_information = _find(unquirked_device)
 
-    assert type_information.read_device_value(quirked_device) == 90
-    assert type_information.prepare_set_value(quirked_device, 25) == 75
+    assert type_information.read_device_value(unquirked_device) == 90
+    assert type_information.prepare_set_value(unquirked_device, 25) == 75
