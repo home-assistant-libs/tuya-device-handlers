@@ -1,0 +1,372 @@
+{
+  "endpoint": "https://apigw.tuyaus.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Tela solar escritório",
+  "category": "cl",
+  "product_id": "dqy15zxy",
+  "product_name": "Motor tubular Zigbee",
+  "online": true,
+  "sub": true,
+  "time_zone": "-03:00",
+  "active_time": "2026-11-29T21:10:23+00:00",
+  "create_time": "2026-11-29T21:10:23+00:00",
+  "update_time": "2026-11-29T21:10:23+00:00",
+  "function": {
+    "control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"open\",\"stop\",\"close\",\"continue\"]}"
+    },
+    "percent_control": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}"
+    },
+    "control_back_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"forward\",\"back\"]}"
+    },
+    "border": {
+      "type": "Enum",
+      "value": "{\"range\":[\"up\",\"down\",\"up_delete\",\"down_delete\",\"remove_top_bottom\"]}"
+    },
+    "position_best": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "control",
+      "config_item": {
+        "statusFormat": "{\"control\":\"$\"}",
+        "valueDesc": "{\"range\":[\"open\",\"stop\",\"close\",\"continue\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "percent_control",
+      "config_item": {
+        "statusFormat": "{\"percent_control\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "percent_state",
+      "config_item": {
+        "statusFormat": "{\"percent_state\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "5": {
+      "value_convert": "default",
+      "status_code": "control_back_mode",
+      "config_item": {
+        "statusFormat": "{\"control_back_mode\":\"$\"}",
+        "valueDesc": "{\"range\":[\"forward\",\"back\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "time_total",
+      "config_item": {
+        "statusFormat": "{\"time_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"ms\",\"min\":0,\"max\":600000,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "11": {
+      "value_convert": "default",
+      "status_code": "situation_set",
+      "config_item": {
+        "statusFormat": "{\"situation_set\":\"$\"}",
+        "valueDesc": "{\"range\":[\"fully_open\",\"fully_close\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "12": {
+      "value_convert": "default",
+      "status_code": "fault",
+      "config_item": {
+        "statusFormat": "{\"fault\":\"$\"}",
+        "valueDesc": "{\"label\":[\"motor_fault\"]}",
+        "valueType": "Bitmap",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "16": {
+      "value_convert": "default",
+      "status_code": "border",
+      "config_item": {
+        "statusFormat": "{\"border\":\"$\"}",
+        "valueDesc": "{\"range\":[\"up\",\"down\",\"up_delete\",\"down_delete\",\"remove_top_bottom\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "19": {
+      "value_convert": "default",
+      "status_code": "position_best",
+      "config_item": {
+        "statusFormat": "{\"position_best\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    }
+  },
+  "status_range": {
+    "control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"open\",\"stop\",\"close\",\"continue\"]}",
+      "report_type": null
+    },
+    "percent_control": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "percent_state": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "control_back_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"forward\",\"back\"]}",
+      "report_type": null
+    },
+    "time_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"ms\",\"min\":0,\"max\":600000,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "situation_set": {
+      "type": "Enum",
+      "value": "{\"range\":[\"fully_open\",\"fully_close\"]}",
+      "report_type": null
+    },
+    "fault": {
+      "type": "Bitmap",
+      "value": "{\"label\":[\"motor_fault\"]}",
+      "report_type": null
+    },
+    "border": {
+      "type": "Enum",
+      "value": "{\"range\":[\"up\",\"down\",\"up_delete\",\"down_delete\",\"remove_top_bottom\"]}",
+      "report_type": null
+    },
+    "position_best": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "control": "stop",
+    "percent_control": 100,
+    "percent_state": 100,
+    "control_back_mode": "forward",
+    "time_total": 16490,
+    "situation_set": "fully_open",
+    "fault": 0,
+    "border": "down",
+    "position_best": 0
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": "/config/tuya_quirks/cl_dqy15zxy.py:32",
+  "warnings": null,
+  "original_category": "cl",
+  "original_function": {
+    "control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"open\",\"stop\",\"close\",\"continue\"]}"
+    },
+    "percent_control": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}"
+    },
+    "control_back_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"forward\",\"back\"]}"
+    },
+    "border": {
+      "type": "Enum",
+      "value": "{\"range\":[\"up\",\"down\",\"up_delete\",\"down_delete\",\"remove_top_bottom\"]}"
+    },
+    "position_best": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}"
+    }
+  },
+  "original_local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "control",
+      "config_item": {
+        "statusFormat": "{\"control\":\"$\"}",
+        "valueDesc": "{\"range\":[\"open\",\"stop\",\"close\",\"continue\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "percent_control",
+      "config_item": {
+        "statusFormat": "{\"percent_control\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "percent_state",
+      "config_item": {
+        "statusFormat": "{\"percent_state\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "5": {
+      "value_convert": "default",
+      "status_code": "control_back_mode",
+      "config_item": {
+        "statusFormat": "{\"control_back_mode\":\"$\"}",
+        "valueDesc": "{\"range\":[\"forward\",\"back\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "time_total",
+      "config_item": {
+        "statusFormat": "{\"time_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"ms\",\"min\":0,\"max\":600000,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "11": {
+      "value_convert": "default",
+      "status_code": "situation_set",
+      "config_item": {
+        "statusFormat": "{\"situation_set\":\"$\"}",
+        "valueDesc": "{\"range\":[\"fully_open\",\"fully_close\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "12": {
+      "value_convert": "default",
+      "status_code": "fault",
+      "config_item": {
+        "statusFormat": "{\"fault\":\"$\"}",
+        "valueDesc": "{\"label\":[\"motor_fault\"]}",
+        "valueType": "Bitmap",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "16": {
+      "value_convert": "default",
+      "status_code": "border",
+      "config_item": {
+        "statusFormat": "{\"border\":\"$\"}",
+        "valueDesc": "{\"range\":[\"up\",\"down\",\"up_delete\",\"down_delete\",\"remove_top_bottom\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    },
+    "19": {
+      "value_convert": "default",
+      "status_code": "position_best",
+      "config_item": {
+        "statusFormat": "{\"position_best\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dqy15zxy"
+      }
+    }
+  },
+  "original_status_range": {
+    "control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"open\",\"stop\",\"close\",\"continue\"]}",
+      "report_type": null
+    },
+    "percent_control": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "percent_state": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "control_back_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"forward\",\"back\"]}",
+      "report_type": null
+    },
+    "time_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"ms\",\"min\":0,\"max\":600000,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "situation_set": {
+      "type": "Enum",
+      "value": "{\"range\":[\"fully_open\",\"fully_close\"]}",
+      "report_type": null
+    },
+    "fault": {
+      "type": "Bitmap",
+      "value": "{\"label\":[\"motor_fault\"]}",
+      "report_type": null
+    },
+    "border": {
+      "type": "Enum",
+      "value": "{\"range\":[\"up\",\"down\",\"up_delete\",\"down_delete\",\"remove_top_bottom\"]}",
+      "report_type": null
+    },
+    "position_best": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    }
+  }
+}
