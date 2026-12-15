@@ -1,9 +1,6 @@
 """Test device-level quirk initialisation."""
 
-from unittest.mock import patch
-
 from tests import apply_quirk, create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.helpers.homeassistant import TuyaUnitOfTemperature
 from tuya_device_handlers.registry import QuirksRegistry
@@ -18,10 +15,9 @@ def test_quirk(
     assert device.status["temp_set"] == 46
     assert device.status["upper_temp"] == 45
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = get_default_definition(
-            unquirked, TuyaUnitOfTemperature.CELSIUS
-        )
+    definition = get_default_definition(
+        unquirked, TuyaUnitOfTemperature.CELSIUS
+    )
     current = definition.current_temperature_wrapper
     target = definition.set_temperature_wrapper
     assert current is not None

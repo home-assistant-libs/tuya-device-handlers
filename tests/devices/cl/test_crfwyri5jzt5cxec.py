@@ -1,12 +1,9 @@
 """Tests for the crfwyri5jzt5cxec cover position quirk."""
 
-from unittest.mock import patch
-
 import pytest
 
 from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.cover import get_cover_default_definitions
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -30,8 +27,7 @@ def test_quirk_corrects_position(
     assert device.status["control_back_mode"] == "back"
     device.status["percent_state"] = percent_state
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_cover_default_definitions(unquirked)
+    definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].current_position_wrapper
     assert wrapper is not None
     assert wrapper.read_device_status(unquirked) == default_position
@@ -55,8 +51,7 @@ def test_quirk_corrects_position_write(
     device = create_device("cl_crfwyri5jzt5cxec.json")
     unquirked = without_quirk(device)
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_cover_default_definitions(unquirked)
+    definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].set_position_wrapper
     assert wrapper is not None
     assert wrapper.get_update_commands(unquirked, 70) == [

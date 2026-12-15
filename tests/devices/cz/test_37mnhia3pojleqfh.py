@@ -4,13 +4,10 @@ Without the quirk the voltage sensor reads 2255 V and the power sensor
 reads 40 W. See the quirk module for the scale evidence.
 """
 
-from unittest.mock import patch
-
 import pytest
 
 from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -21,8 +18,7 @@ def test_quirk_overrides_voltage_and_power_scaling(
     device = create_device("cz_37mnhia3pojleqfh.json")
     unquirked = without_quirk(device)
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_sensor_default_definitions(unquirked)
+    definitions = get_sensor_default_definitions(unquirked)
 
     voltage_wrapper = definitions["cur_voltage"].sensor_wrapper
     assert voltage_wrapper.native_unit == "V"
@@ -64,8 +60,7 @@ def test_quirk_leaves_current_untouched(
     device = create_device("cz_37mnhia3pojleqfh.json")
     unquirked = without_quirk(device)
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_sensor_default_definitions(unquirked)
+    definitions = get_sensor_default_definitions(unquirked)
     before = definitions["cur_current"].sensor_wrapper.read_device_status(
         unquirked
     )

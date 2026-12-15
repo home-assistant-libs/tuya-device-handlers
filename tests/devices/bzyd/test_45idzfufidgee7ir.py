@@ -8,10 +8,7 @@ preset comes out washed out and dim.
 See https://github.com/home-assistant/core/issues/188634.
 """
 
-from unittest.mock import patch
-
 from tests import apply_quirk, create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.light import (
     FallbackColorDataMode,
     LightDefinition,
@@ -43,8 +40,7 @@ def test_quirk_encodes_colour_data_on_1000_scale(
     device = create_device("bzyd_45idzfufidgee7ir.json")
     unquirked = without_quirk(device)
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = _light_definition(unquirked)
+    definition = _light_definition(unquirked)
     assert definition is not None
     wrapper = definition.color_data_wrapper
     assert isinstance(wrapper, ColorDataJsonWrapper)
