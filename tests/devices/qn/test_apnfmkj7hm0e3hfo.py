@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers.definition.climate import (
     get_default_definition as get_climate_definition,
 )
@@ -35,13 +35,16 @@ def test_panel_heater_exposes_comfort_preset(
 ) -> None:
     """Test the comfort preset is exposed."""
     device = create_device("qn_apnfmkj7hm0e3hfo.json")
+    unquirked = without_quirk(device)
 
-    definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)
+    definition = get_climate_definition(
+        unquirked, TuyaUnitOfTemperature.CELSIUS
+    )
     assert definition.preset_wrapper is not None
     assert definition.preset_wrapper.options == ["eco"]
-    assert definition.preset_wrapper.read_device_status(device) is None
+    assert definition.preset_wrapper.read_device_status(unquirked) is None
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition.switch_wrapper is not None

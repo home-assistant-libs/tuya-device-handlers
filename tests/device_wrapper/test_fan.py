@@ -46,29 +46,29 @@ def test_read_device_status(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     status: Any,
     expected_device_status: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
     inject_dpcode(
-        mock_device,
+        quirked_device,
         "direction",
         "chargego",
         dptype="Enum",
         values='{"range": ["forward","reverse"]}',
     )
-    mock_device.status[dpcode] = status
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    quirked_device.status[dpcode] = status
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
     # All wrappers return None if status is None
-    mock_device.status[dpcode] = None
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status[dpcode] = None
+    assert wrapper.read_device_status(quirked_device) is None
 
     # All wrappers return None if status is missing
-    mock_device.status.pop(dpcode)
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status.pop(dpcode)
+    assert wrapper.read_device_status(quirked_device) is None
 
 
 @pytest.mark.parametrize(
@@ -105,10 +105,10 @@ def test_get_update_commands(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     value: Any,
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, value) == expected
+    assert wrapper.get_update_commands(quirked_device, value) == expected

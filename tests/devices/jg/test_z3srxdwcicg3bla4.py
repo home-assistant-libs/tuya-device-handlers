@@ -2,7 +2,7 @@
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.definition.climate import (
     get_default_definition as get_climate_definition,
 )
@@ -21,7 +21,7 @@ def test_quirk_overrides_category(
     for dpcode in ("temp_set_beer", "temp_current_beer", "heating_door"):
         assert dpcode not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "kt"
     # The cloud datapoints are left untouched
@@ -46,7 +46,7 @@ def test_climate_definition(
 ) -> None:
     """The cooler datapoints fit the default climate definition."""
     device = create_device("jg_z3srxdwcicg3bla4.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     climate_definition = get_climate_definition(
         device, TuyaUnitOfTemperature.CELSIUS

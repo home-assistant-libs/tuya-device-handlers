@@ -1,6 +1,6 @@
 """Test device-level quirk initialisation for WSDCG devices."""
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -14,7 +14,7 @@ def test_quirk_overrides(
     assert "va_temperature" in device.status_range
     assert "ext_temp" not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "va_temperature" in device.status_range
     assert "ext_temp" in device.status_range
@@ -25,12 +25,13 @@ def test_default_definitions(
 ) -> None:
     """Tem&Hum Sensor with Probe exposes both temperature sensors."""
     device = create_device("wsdcg_m7kacaxrxbxeegfs.json")
+    unquirked = without_quirk(device)
 
-    definitions = get_sensor_default_definitions(device)
+    definitions = get_sensor_default_definitions(unquirked)
     assert "va_temperature" in definitions
     assert "ext_temp" not in definitions
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_sensor_default_definitions(device)
     assert "va_temperature" in definitions

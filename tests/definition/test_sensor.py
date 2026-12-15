@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers.definition.sensor import get_default_definition
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeEnumWrapper,
@@ -67,7 +67,7 @@ def test_get_default_definition(
     wrapper_type: type,
 ) -> None:
     """Test get_default_definition."""
-    device = create_device(fixture_filename)
+    device = without_quirk(create_device(fixture_filename))
     assert (definition := get_default_definition(device, dpcode, lookup_type))  # ty: ignore[invalid-argument-type]
     assert isinstance(definition.sensor_wrapper, wrapper_type)
 
@@ -83,7 +83,7 @@ def test_get_default_definition_fails(
     lookup_type: tuple[type, ...] | None,
 ) -> None:
     """Test get_default_definition."""
-    device = create_device("cs_zibqa9dutqyaxym2.json")
+    device = without_quirk(create_device("cs_zibqa9dutqyaxym2.json"))
     assert not get_default_definition(device, "bad", lookup_type)  # ty: ignore[invalid-argument-type]
 
 
@@ -143,7 +143,7 @@ def test_get_optional_electricity_definition_supported(
     wrapper_type: type[DPCodeTypeInformationWrapper],
 ) -> None:
     """Test optional electricity definitions with real device payloads."""
-    device = create_device(fixture_filename)
+    device = without_quirk(create_device(fixture_filename))
 
     assert get_default_definition(device, dpcode, (wrapper_type,))
 
@@ -160,7 +160,7 @@ def test_get_optional_electricity_definition_unsupported(
     wrapper_type: type[DPCodeTypeInformationWrapper],
 ) -> None:
     """Test optional definitions are omitted for a real legacy RAW frame."""
-    device = create_device("zndb_ze8faryrxr0glqnn.json")
+    device = without_quirk(create_device("zndb_ze8faryrxr0glqnn.json"))
 
     assert not get_default_definition(device, "phase_a", (wrapper_type,))
 
@@ -191,7 +191,7 @@ def test_get_optional_electricity_definition_with_unknown_status(
     wrapper_type: type[DPCodeTypeInformationWrapper],
 ) -> None:
     """Test missing startup status does not hide optional definitions."""
-    device = create_device(fixture_filename)
+    device = without_quirk(create_device(fixture_filename))
     device.status.pop(dpcode)
 
     assert get_default_definition(device, dpcode, (wrapper_type,))

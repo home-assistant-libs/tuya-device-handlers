@@ -8,7 +8,7 @@ import pytest
 from syrupy.assertion import SnapshotAssertion
 from tuya_sharing import CustomerDevice
 
-from tests import create_device
+from tests import create_device, without_quirk
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
@@ -44,13 +44,13 @@ from . import inject_dpcode, send_wrapper_update
 
 def _snapshot_sensor(
     wrapper: DeviceWrapper[Any],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Snapshot device wrapper."""
     expected = {
         "native_unit": wrapper.native_unit,
-        "state": wrapper.read_device_status(mock_device),
+        "state": wrapper.read_device_status(quirked_device),
     }
     for key in ("options",):
         if hasattr(wrapper, key):
@@ -214,16 +214,16 @@ def test_sensor_wrapper(
     dpcode: str,
     status_range: str,
     status: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test sensor wrappers."""
-    mock_device.status[dpcode] = status
-    mock_device.status_range[dpcode].values = status_range
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    quirked_device.status[dpcode] = status
+    quirked_device.status_range[dpcode].values = status_range
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    _snapshot_sensor(wrapper, mock_device, snapshot)
+    _snapshot_sensor(wrapper, quirked_device, snapshot)
 
 
 @pytest.mark.parametrize(
@@ -291,41 +291,41 @@ def test_sensor_invalid_value(
     dpcode: str,
     status_range: str,
     status: str,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test sensor wrappers with invalid or None value."""
-    mock_device.status[dpcode] = status
-    mock_device.status_range[dpcode].values = status_range
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    quirked_device.status[dpcode] = status
+    quirked_device.status_range[dpcode].values = status_range
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) is None
+    assert wrapper.read_device_status(quirked_device) is None
 
     # All wrappers return None if status is None
-    mock_device.status[dpcode] = None
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status[dpcode] = None
+    assert wrapper.read_device_status(quirked_device) is None
 
 
-def test_cat_litter_box_raw_wrappers(mock_device: CustomerDevice) -> None:
+def test_cat_litter_box_raw_wrappers(quirked_device: CustomerDevice) -> None:
     """Test extracting values from a litter box visit payload."""
     dpcode = "demo_raw"
-    mock_device.status[dpcode] = "AAAF2ABW"
-    mock_device.status_range[dpcode].values = "{}"
+    quirked_device.status[dpcode] = "AAAF2ABW"
+    quirked_device.status_range[dpcode].values = "{}"
 
     assert (
         weight := CatLitterBoxVisitWeightRawWrapper.find_dpcode(
-            mock_device, dpcode
+            quirked_device, dpcode
         )
     )
-    assert weight.read_device_status(mock_device) == 1496
+    assert weight.read_device_status(quirked_device) == 1496
     assert weight.native_unit == "g"
 
     assert (
         duration := CatLitterBoxVisitDurationRawWrapper.find_dpcode(
-            mock_device, dpcode
+            quirked_device, dpcode
         )
     )
-    assert duration.read_device_status(mock_device) == 86
+    assert duration.read_device_status(quirked_device) == 86
     assert duration.native_unit == "s"
 
 
@@ -342,21 +342,21 @@ def test_cat_litter_box_raw_wrappers(mock_device: CustomerDevice) -> None:
 )
 def test_raw_sensor_not_found(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test raw wrappers are not found if the payload is truncated."""
     dpcode = "demo_raw"
-    mock_device.status_range[dpcode].values = "{}"
+    quirked_device.status_range[dpcode].values = "{}"
 
     # The wrapper is not found if the dpcode is not available
-    assert wrapper_type.find_dpcode(mock_device, "bad") is None
+    assert wrapper_type.find_dpcode(quirked_device, "bad") is None
 
-    mock_device.status[dpcode] = "AAA="
-    assert wrapper_type.find_dpcode(mock_device, dpcode) is None
+    quirked_device.status[dpcode] = "AAA="
+    assert wrapper_type.find_dpcode(quirked_device, dpcode) is None
 
     # The wrapper is found if the device has not reported a status yet
-    mock_device.status[dpcode] = ""
-    assert wrapper_type.find_dpcode(mock_device, dpcode)
+    quirked_device.status[dpcode] = ""
+    assert wrapper_type.find_dpcode(quirked_device, dpcode)
 
 
 @pytest.mark.parametrize(
@@ -372,21 +372,21 @@ def test_raw_sensor_not_found(
 )
 def test_hex_string_sensor_not_found(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test hex string wrappers are not found if the payload is invalid."""
     dpcode = "demo_string"
-    mock_device.status_range[dpcode].values = "{}"
+    quirked_device.status_range[dpcode].values = "{}"
 
     # The wrapper is not found if the dpcode is not available
-    assert wrapper_type.find_dpcode(mock_device, "bad") is None
+    assert wrapper_type.find_dpcode(quirked_device, "bad") is None
 
-    mock_device.status[dpcode] = "not-hex"
-    assert wrapper_type.find_dpcode(mock_device, dpcode) is None
+    quirked_device.status[dpcode] = "not-hex"
+    assert wrapper_type.find_dpcode(quirked_device, dpcode) is None
 
     # The wrapper is found if the device has not reported a status yet
-    mock_device.status[dpcode] = ""
-    assert wrapper_type.find_dpcode(mock_device, dpcode)
+    quirked_device.status[dpcode] = ""
+    assert wrapper_type.find_dpcode(quirked_device, dpcode)
 
 
 @pytest.mark.parametrize(
@@ -402,112 +402,112 @@ def test_hex_string_sensor_not_found(
 )
 def test_json_attribute_sensor_not_found(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test JSON attribute wrappers are not found if the value is missing."""
     dpcode = "demo_json"
-    mock_device.status_range[dpcode].values = "{}"
+    quirked_device.status_range[dpcode].values = "{}"
 
     # The wrapper is not found if the dpcode is not available
-    assert wrapper_type.find_dpcode(mock_device, "bad") is None
+    assert wrapper_type.find_dpcode(quirked_device, "bad") is None
 
     # The wrapper is not found if the device does not report the attribute
-    mock_device.status[dpcode] = "{}"
-    assert wrapper_type.find_dpcode(mock_device, dpcode) is None
+    quirked_device.status[dpcode] = "{}"
+    assert wrapper_type.find_dpcode(quirked_device, dpcode) is None
 
     # The wrapper is found if the device has not reported a status yet
-    mock_device.status[dpcode] = None
-    assert (wrapper := wrapper_type.find_dpcode(mock_device, dpcode))
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status[dpcode] = None
+    assert (wrapper := wrapper_type.find_dpcode(quirked_device, dpcode))
+    assert wrapper.read_device_status(quirked_device) is None
 
 
 def test_delta_sensor(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test DeltaIntegerWrapper wrapper."""
     dpcode = "demo_integer_sum"
     timestamp = 123456789
-    wrapper = DeltaIntegerWrapper.find_dpcode(mock_device, dpcode)
+    wrapper = DeltaIntegerWrapper.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    wrapper.initialize(mock_device)
-    assert wrapper.read_device_status(mock_device) == 0
+    wrapper.initialize(quirked_device)
+    assert wrapper.read_device_status(quirked_device) == 0
 
     # Send delta update
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": 200},
         {"demo_integer_sum": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 20
+    assert wrapper.read_device_status(quirked_device) == 20
 
     # Send delta update
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": 200},
         {"demo_integer_sum": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 20
+    assert wrapper.read_device_status(quirked_device) == 20
 
     # Send delta update (multiple dpcode)
     timestamp += 100
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": 100, "demo_integer": 100},
         {"demo_integer_sum": timestamp, "demo_integer": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 30
+    assert wrapper.read_device_status(quirked_device) == 30
 
     # Send delta update (timestamp not incremented)
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": 100, "demo_integer": 100},
         {"demo_integer_sum": timestamp, "demo_integer": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 30  # unchanged
+    assert wrapper.read_device_status(quirked_device) == 30  # unchanged
 
     # Send delta update (unrelated dpcode)
     timestamp += 100
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer": 100},
         {"demo_integer": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 30  # unchanged
+    assert wrapper.read_device_status(quirked_device) == 30  # unchanged
 
     # Send delta update
     timestamp += 100
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": 50, "demo_integer": 100},
         {"demo_integer_sum": timestamp, "demo_integer": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 35
+    assert wrapper.read_device_status(quirked_device) == 35
 
     # Send delta update (None value)
     timestamp += 100
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": None},
         {"demo_integer_sum": timestamp},
     )
-    assert wrapper.read_device_status(mock_device) == 35  # unchanged
+    assert wrapper.read_device_status(quirked_device) == 35  # unchanged
 
     # Send delta update (no timestamp - skipped)
     send_wrapper_update(
-        mock_device,
+        quirked_device,
         wrapper,
         {"demo_integer_sum": 200},
         None,
     )
-    assert wrapper.read_device_status(mock_device) == 35  # unchanged
+    assert wrapper.read_device_status(quirked_device) == 35  # unchanged
 
 
 def test_electricity_raw_wrappers_real_device(
@@ -519,7 +519,7 @@ def test_electricity_raw_wrappers_real_device(
     v02 frame, so it is the only real-world check that the six-parameter
     layout is decoded the way the device reports it.
     """
-    device = create_device("dlq_cnpkf4xdmd9v49iq.json")
+    device = without_quirk(create_device("dlq_cnpkf4xdmd9v49iq.json"))
     dpcode = "phase_a"
 
     states = {}
@@ -547,7 +547,7 @@ def test_electricity_json_wrappers_real_device(
     the real-world check that the six JSON keys (including reactive/apparent
     power and power factor) are read the way the meter reports them.
     """
-    device = create_device("zndb_iow5ux77dxy3yrpj.json")
+    device = without_quirk(create_device("zndb_iow5ux77dxy3yrpj.json"))
     dpcode = "phase_a"
 
     states = {}
@@ -576,7 +576,7 @@ def test_electricity_hex_string_wrappers_real_device(
     real-world check that the hex-string wrappers decode the frame the way
     the meter reports it.
     """
-    device = create_device("zndb_uqzhc4bx5zqwpg2m.json")
+    device = without_quirk(create_device("zndb_uqzhc4bx5zqwpg2m.json"))
     dpcode = "phase_s1"
 
     states = {}
@@ -607,7 +607,7 @@ def test_electricity_hex_string_wrappers_real_device(
     ],
 )
 def test_remaining_time_timestamp_units(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
     unit: str,
     remaining: int,
     expected: datetime | None,
@@ -615,7 +615,7 @@ def test_remaining_time_timestamp_units(
     """Test RemainingTimeTimestampWrapper converts the time units."""
     dpcode = "demo_countdown_left"
     inject_dpcode(
-        mock_device,
+        quirked_device,
         dpcode,
         remaining,
         dptype="Integer",
@@ -624,7 +624,7 @@ def test_remaining_time_timestamp_units(
             '"scale": 0, "step": 1}'
         ),
     )
-    wrapper = RemainingTimeTimestampWrapper.find_dpcode(mock_device, dpcode)
+    wrapper = RemainingTimeTimestampWrapper.find_dpcode(quirked_device, dpcode)
     assert wrapper
     assert wrapper.native_unit is None
 
@@ -632,26 +632,26 @@ def test_remaining_time_timestamp_units(
     with patch(
         "tuya_device_handlers.device_wrapper.sensor._utcnow", return_value=now
     ):
-        assert wrapper.read_device_status(mock_device) == expected
+        assert wrapper.read_device_status(quirked_device) == expected
 
 
 def test_remaining_time_timestamp_now(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test RemainingTimeTimestampWrapper uses the current time."""
     dpcode = "demo_countdown_left"
     inject_dpcode(
-        mock_device,
+        quirked_device,
         dpcode,
         90,
         dptype="Integer",
         values='{"unit": "min", "min": 0, "max": 1440, "scale": 0, "step": 1}',
     )
-    wrapper = RemainingTimeTimestampWrapper.find_dpcode(mock_device, dpcode)
+    wrapper = RemainingTimeTimestampWrapper.find_dpcode(quirked_device, dpcode)
     assert wrapper
 
     before = datetime.now(UTC)
-    end_time = wrapper.read_device_status(mock_device)
+    end_time = wrapper.read_device_status(quirked_device)
     after = datetime.now(UTC)
     assert end_time is not None
     assert (
@@ -662,18 +662,18 @@ def test_remaining_time_timestamp_now(
 
 
 def test_remaining_time_timestamp_sensor(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test RemainingTimeTimestampWrapper keeps a stable end time."""
     dpcode = "demo_countdown_left"
     inject_dpcode(
-        mock_device,
+        quirked_device,
         dpcode,
         90,
         dptype="Integer",
         values='{"unit": "min", "min": 0, "max": 1440, "scale": 0, "step": 1}',
     )
-    wrapper = RemainingTimeTimestampWrapper.find_dpcode(mock_device, dpcode)
+    wrapper = RemainingTimeTimestampWrapper.find_dpcode(quirked_device, dpcode)
     assert wrapper
 
     now = datetime(2024, 1, 1, 12, 0, tzinfo=UTC)
@@ -681,40 +681,40 @@ def test_remaining_time_timestamp_sensor(
         "tuya_device_handlers.device_wrapper.sensor._utcnow"
     ) as mock_utcnow:
         mock_utcnow.return_value = now
-        assert wrapper.read_device_status(mock_device) == datetime(
+        assert wrapper.read_device_status(quirked_device) == datetime(
             2024, 1, 1, 13, 30, tzinfo=UTC
         )
 
         # Unrelated update: skipped
-        assert wrapper.skip_update(mock_device, ["demo_integer"])
+        assert wrapper.skip_update(quirked_device, ["demo_integer"])
 
         # The device counts down, reported with some delay: the end time
         # stays stable, and the update is skipped
         mock_utcnow.return_value = now + timedelta(seconds=80)
-        mock_device.status[dpcode] = 89
-        assert wrapper.skip_update(mock_device, [dpcode])
-        assert wrapper.read_device_status(mock_device) == datetime(
+        quirked_device.status[dpcode] = 89
+        assert wrapper.skip_update(quirked_device, [dpcode])
+        assert wrapper.read_device_status(quirked_device) == datetime(
             2024, 1, 1, 13, 30, tzinfo=UTC
         )
 
         # A new countdown is set: the end time moves
         mock_utcnow.return_value = now + timedelta(minutes=2)
-        mock_device.status[dpcode] = 240
-        assert not wrapper.skip_update(mock_device, [dpcode])
-        assert wrapper.read_device_status(mock_device) == datetime(
+        quirked_device.status[dpcode] = 240
+        assert not wrapper.skip_update(quirked_device, [dpcode])
+        assert wrapper.read_device_status(quirked_device) == datetime(
             2024, 1, 1, 16, 2, tzinfo=UTC
         )
 
         # The countdown is cancelled
-        mock_device.status[dpcode] = 0
-        assert not wrapper.skip_update(mock_device, [dpcode])
-        assert wrapper.read_device_status(mock_device) is None
+        quirked_device.status[dpcode] = 0
+        assert not wrapper.skip_update(quirked_device, [dpcode])
+        assert wrapper.read_device_status(quirked_device) is None
 
         # A new countdown started shortly after does not reuse the
         # previous end time
         mock_utcnow.return_value = now + timedelta(minutes=2, seconds=30)
-        mock_device.status[dpcode] = 240
-        assert not wrapper.skip_update(mock_device, [dpcode])
-        assert wrapper.read_device_status(mock_device) == datetime(
+        quirked_device.status[dpcode] = 240
+        assert not wrapper.skip_update(quirked_device, [dpcode])
+        assert wrapper.read_device_status(quirked_device) == datetime(
             2024, 1, 1, 16, 2, 30, tzinfo=UTC
         )

@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 _CHANNEL_DPCODES = (
@@ -30,7 +30,7 @@ def test_quirk_supplies_the_datapoints(
     assert device.function == {}
     assert device.local_strategy == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     for channel in (1, 2):
         for dpcode in _CHANNEL_DPCODES:
@@ -66,7 +66,7 @@ def test_electricity_scaling(
 ) -> None:
     """Both channels report deci-volt, milli-amp and deci-watt."""
     device = create_device("cz_dhto3y4uachr1wll.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     for channel in (1, 2):
         voltage = json.loads(
@@ -95,7 +95,7 @@ def test_energy_totals_are_cumulative(
 ) -> None:
     """The energy counters are running totals, not per-report increments."""
     device = create_device("cz_dhto3y4uachr1wll.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     for dpcode in ("total_energy1", "total_energy2", "all_energy"):
         assert device.status_range[dpcode].report_type is None
@@ -106,7 +106,7 @@ def test_device_state_enum_ranges_differ_per_channel(
 ) -> None:
     """Channel 1 reports `close` where channel 2 reports `idle`."""
     device = create_device("cz_dhto3y4uachr1wll.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert json.loads(device.status_range["device_state1"].values)["range"] == [
         "close",

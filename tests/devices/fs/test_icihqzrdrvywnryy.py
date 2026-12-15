@@ -1,6 +1,6 @@
 """Test device-level quirk initialisation."""
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers.definition.fan import get_default_definition
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -10,15 +10,16 @@ def test_quirk(
 ) -> None:
     """Test quirk adds missing `normal` and `temprature` mode values."""
     device = create_device("fs_icihqzrdrvywnryy.json")
+    unquirked = without_quirk(device)
     device.status["mode"] = "temprature"
 
-    definition = get_default_definition(device)
+    definition = get_default_definition(unquirked)
     assert definition is not None
     assert definition.mode_wrapper is not None
     assert definition.mode_wrapper.options == ["sleep", "nature"]
-    assert definition.mode_wrapper.read_device_status(device) is None
+    assert definition.mode_wrapper.read_device_status(unquirked) is None
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = get_default_definition(device)
     assert definition is not None

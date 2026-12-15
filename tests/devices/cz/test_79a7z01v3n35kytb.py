@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 _CHANNEL_DPCODES = (
@@ -30,7 +30,7 @@ def test_quirk_supplies_the_datapoints(
     assert device.function == {}
     assert device.local_strategy == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert set(device.status_range) == {
         "all_energy",
@@ -73,7 +73,7 @@ def test_electricity_scaling(
 ) -> None:
     """Both channels report deci-volt, milli-amp and deci-watt."""
     device = create_device("cz_79a7z01v3n35kytb.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     for channel in (1, 2):
         voltage = json.loads(
@@ -98,7 +98,7 @@ def test_energy_counter_definitions(
 ) -> None:
     """The daily and lifetime counters use milli-kWh and no sum report type."""
     device = create_device("cz_79a7z01v3n35kytb.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     for dpcode in (
         "total_energy1",
@@ -119,7 +119,7 @@ def test_device_state_enum_ranges_differ_per_channel(
 ) -> None:
     """Channel 1 reports `close` where channel 2 reports `idle`."""
     device = create_device("cz_79a7z01v3n35kytb.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert json.loads(device.status_range["device_state1"].values)["range"] == [
         "close",
@@ -140,7 +140,7 @@ def test_warning_threshold_limits(
 ) -> None:
     """Both channels expose read and write metadata for warning thresholds."""
     device = create_device("cz_79a7z01v3n35kytb.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     for code in ("warn_power1", "warn_power2"):
         assert (

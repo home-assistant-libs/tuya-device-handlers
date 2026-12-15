@@ -1,6 +1,6 @@
 """Test device-level quirk initialisation."""
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.cover import get_cover_default_definitions
 from tuya_device_handlers.device_wrapper.extended import (
     DPCodeInvertedPercentageWrapper,
@@ -38,10 +38,11 @@ def test_default_definitions(filled_quirks_registry: QuirksRegistry) -> None:
     https://github.com/home-assistant/core/issues/168493.
     """
     device = create_device("cl_b9oa3zocv4qq47iy.json")
+    unquirked = without_quirk(device)
 
     # Default without quirk would be DPCodeInvertedPercentageWrapper
     # with dpcode "percent_state"
-    definitions = get_cover_default_definitions(device)
+    definitions = get_cover_default_definitions(unquirked)
     assert len(definitions) == 1
     definition = definitions["control"]
     assert isinstance(
@@ -49,7 +50,7 @@ def test_default_definitions(filled_quirks_registry: QuirksRegistry) -> None:
     )
     assert definition.current_position_wrapper.dpcode == "percent_state"
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     # With quirk applied it is still DPCodeInvertedPercentageWrapper
     # but with dpcode "percent_control"

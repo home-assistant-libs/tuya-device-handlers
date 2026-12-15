@@ -10,7 +10,7 @@ import json
 import pytest
 from tuya_sharing import CustomerDevice, Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 from tuya_device_handlers.type_information import (
     EnumTypeInformation,
@@ -52,9 +52,7 @@ _WORK_STATES = [
 
 
 def _create_quirked_device(registry: QuirksRegistry) -> CustomerDevice:
-    device = create_device(_FIXTURE)
-    registry.initialise_device_quirk(device)
-    return device
+    return apply_quirk(registry, create_device(_FIXTURE))
 
 
 def test_quirk_adds_measurements(
@@ -66,8 +64,7 @@ def test_quirk_adds_measurements(
     for dpcode in ("cur_voltage", "cur_current", "power_total", "charge_time"):
         assert dpcode not in device.status_range
 
-    filled_quirks_registry.initialise_device_quirk(device)
-
+    device = apply_quirk(filled_quirks_registry, device)
     for dpcode in _MAPPED_DPIDS.values():
         assert dpcode in device.status_range
 
@@ -76,7 +73,8 @@ def test_local_strategy_maps_dpids(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """DP id reports must resolve to the standard codes."""
-    device = _create_quirked_device(filled_quirks_registry)
+    device = create_device(_FIXTURE)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     for dpid, dpcode in _MAPPED_DPIDS.items():
         assert device.local_strategy[dpid]["status_code"] == dpcode
@@ -108,7 +106,7 @@ def test_work_state_uses_dp_101(
     device = create_device(_FIXTURE)
     assert device.local_strategy[3]["status_code"] == "work_state"
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     type_information = EnumTypeInformation.find_dpcode(device, "work_state")
     assert type_information is not None
@@ -134,11 +132,12 @@ def test_work_state_mqtt_mapping(
     expected: str,
 ) -> None:
     """The device's own DP 101 values are mapped to standard values."""
-    device = _create_quirked_device(filled_quirks_registry)
-    mock_manager.device_map[device.id] = device
+    sdk_device = create_device(_FIXTURE)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
+    mock_manager.device_map[sdk_device.id] = sdk_device
 
     mock_manager._on_device_report(
-        device.id,
+        sdk_device.id,
         [{"dpId": 101, "t": 1794427732251, "value": raw_value}],
     )
 
@@ -184,7 +183,7 @@ def test_session_energy_comes_from_vendor_dp(
     values = json.loads(device.status_range["charge_energy_once"].values)
     assert values["scale"] == 2
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     values = json.loads(device.status_range["charge_energy_once"].values)
     assert values["scale"] == 1

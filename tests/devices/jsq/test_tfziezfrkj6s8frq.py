@@ -2,7 +2,7 @@
 
 from tuya_sharing import CustomerDevice, Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.select import get_select_default_definitions
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tests.integration_helpers.switch import get_switch_default_definitions
@@ -39,7 +39,7 @@ def test_quirk_adds_datapoints(
     assert device.function == {}
     assert device.status_range == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert set(device.function) == {
         "switch_spray",
@@ -61,12 +61,13 @@ def test_default_definitions(
 ) -> None:
     """Quirk gives Home Assistant a humidifier and its extra entities."""
     device = create_device(FIXTURE)
-    assert _get_humidifier_definition(device) is None
-    assert get_select_default_definitions(device) == {}
-    assert get_sensor_default_definitions(device) == {}
-    assert get_switch_default_definitions(device) == {}
+    unquirked = without_quirk(device)
+    assert _get_humidifier_definition(unquirked) is None
+    assert get_select_default_definitions(unquirked) == {}
+    assert get_sensor_default_definitions(unquirked) == {}
+    assert get_switch_default_definitions(unquirked) == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definition = _get_humidifier_definition(device)
     assert definition
@@ -89,7 +90,7 @@ def test_default_definitions(
 def test_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Commands use the cloud DPCodes from the thing model."""
     device = create_device(FIXTURE)
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     definition = _get_humidifier_definition(device)
     assert definition
     assert definition.switch_wrapper
@@ -109,7 +110,7 @@ def test_mqtt(
     """Check local strategy handling of MQTT reports."""
     device = create_device(FIXTURE)
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     mock_manager._on_device_report(
         device.id,

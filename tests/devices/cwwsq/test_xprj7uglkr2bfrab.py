@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
     FeederSchedule,
@@ -30,7 +30,7 @@ _RAW = "AQwAAQECDAEBAXwMAAEBCAkjAgBAEQABAQ=="
 
 def test_read_device_status(filled_quirks_registry: QuirksRegistry) -> None:
     """Days are decoded with Sunday as bit 0."""
-    device = create_device(_FIXTURE)
+    device = apply_quirk(filled_quirks_registry, create_device(_FIXTURE))
     device.status["meal_plan"] = _RAW
 
     assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
@@ -40,7 +40,7 @@ def test_read_device_status(filled_quirks_registry: QuirksRegistry) -> None:
 
 def test_get_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
     """Days are encoded with Sunday as bit 0."""
-    device = create_device(_FIXTURE)
+    device = apply_quirk(filled_quirks_registry, create_device(_FIXTURE))
 
     assert (quirk := filled_quirks_registry.get_quirk_for_device(device))
     assert (wrapper := quirk.get_feeder_schedules_wrapper(device))

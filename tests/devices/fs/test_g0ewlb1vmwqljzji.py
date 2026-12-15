@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 from tuya_sharing import CustomerDevice, Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.fan import get_default_definition
 from tuya_device_handlers.device_wrapper.fan import FanSpeedEnumWrapper
@@ -37,12 +37,13 @@ def test_cached_status(
 ) -> None:
     """Convert the cached integer speed to the declared string range."""
     device = create_device("fs_g0ewlb1vmwqljzji.json")
+    unquirked = without_quirk(device)
     device.status["fan_speed"] = raw_value
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert _speed_wrapper(device).read_device_status(device) is None
+        assert _speed_wrapper(unquirked).read_device_status(unquirked) is None
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     assert _speed_wrapper(device).read_device_status(device) == expected
 
 
@@ -101,7 +102,7 @@ def test_update_commands(
 ) -> None:
     """Keep sending the speed as the declared string value."""
     device = create_device("fs_g0ewlb1vmwqljzji.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert _speed_wrapper(device).get_update_commands(device, percentage) == [
         {"code": "fan_speed", "value": expected}

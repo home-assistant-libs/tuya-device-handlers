@@ -97,7 +97,9 @@ These two layers exist because the cloud-side device shape (datapoints) doesn't 
 
 ## Tests
 
-`tests/` mirrors `src/tuya_device_handlers/`. Per-device JSON fixtures live under [tests/fixtures/devices/](tests/fixtures/devices/) named `<category>_<product_id>.json` — these capture real `CustomerDevice` payloads. Snapshot tests use `syrupy` (`__snapshots__/` directories). [tests/conftest.py](tests/conftest.py) provides `mock_device` (a `CustomerDevice` Mock pre-populated with `demo_*` DPs covering every `DPType`) and `filled_quirks_registry` (calls `register_tuya_quirks()` once per module).
+`tests/` mirrors `src/tuya_device_handlers/`. Per-device JSON fixtures live under [tests/fixtures/devices/](tests/fixtures/devices/) named `<category>_<product_id>.json` — these capture real `CustomerDevice` payloads. Snapshot tests use `syrupy` (`__snapshots__/` directories). [tests/conftest.py](tests/conftest.py) provides `mock_device` (a `CustomerDevice` Mock pre-populated with `demo_*` DPs covering every `DPType`), `quirked_device` (the same device, as definitions and wrappers read it) and `filled_quirks_registry` (calls `register_tuya_quirks()` once per module).
+
+Tests pass definitions and wrappers the device returned by `apply_quirk(registry, device)` or `without_quirk(device)` from [tests/\_\_init\_\_.py](tests/__init__.py), and use `mock_device` or the device from `create_device(...)` for SDK-level checks (`local_strategy`, applying a quirk). The helpers and `quirked_device` return the SDK device for now, and will return a `QuirkedDevice` once definitions and wrappers take one.
 
 When adding or reviewing a device quirk (including turning a diagnostics file into a fixture), follow the `tuya-device-quirk` skill in [.claude/skills/tuya-device-quirk/SKILL.md](.claude/skills/tuya-device-quirk/SKILL.md).
 

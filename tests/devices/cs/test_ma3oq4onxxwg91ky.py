@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.binary_sensor import (
     get_binary_sensor_default_definitions,
 )
@@ -19,7 +19,7 @@ def test_quirk_overrides(
         "label": ["E1", "E2"]
     }
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert json.loads(device.status_range["fault"].values) == {
         "label": ["E1", "E2", "tankfull"]
@@ -31,11 +31,12 @@ def test_default_definitions(
 ) -> None:
     """Eeese Otto exposes a tank full binary sensor."""
     device = create_device("cs_ma3oq4onxxwg91ky.json")
+    unquirked = without_quirk(device)
 
-    definitions = get_binary_sensor_default_definitions(device)
+    definitions = get_binary_sensor_default_definitions(unquirked)
     assert "tankfull" not in definitions
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_binary_sensor_default_definitions(device)
     assert "tankfull" in definitions

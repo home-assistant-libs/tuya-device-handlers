@@ -3,7 +3,7 @@
 import pytest
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -17,7 +17,7 @@ def test_quirk_overrides(
     assert device.status_range == {}
     assert device.function == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "wsdcg"
     assert set(device.status_range) == {
@@ -34,10 +34,11 @@ def test_default_definitions(
 ) -> None:
     """The added read datapoints surface as sensor definitions."""
     device = create_device("tdq_jc1afi7ow32okd0h.json")
+    unquirked = without_quirk(device)
 
-    assert get_sensor_default_definitions(device) == {}
+    assert get_sensor_default_definitions(unquirked) == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_sensor_default_definitions(device)
     assert set(definitions) == {
@@ -61,7 +62,7 @@ def test_external_probe_mqtt(
     """Reports of the external probe are read across its whole range."""
     device = create_device("tdq_jc1afi7ow32okd0h.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     mock_manager._on_device_report(
         device.id,

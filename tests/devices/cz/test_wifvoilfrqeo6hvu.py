@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.sensor import get_sensor_default_definitions
 from tuya_device_handlers.device_wrapper.sensor import DeltaIntegerWrapper
 from tuya_device_handlers.registry import QuirksRegistry
@@ -13,21 +13,22 @@ def test_quirk_overrides(
 ) -> None:
     """Smart Socket rescales the electricity DPs and fixes the energy unit."""
     device = create_device("cz_wifvoilfrqeo6hvu.json")
+    unquirked = without_quirk(device)
 
     # The cloud declares scale=0 for voltage/power, so the values read
     # 10x too high, and reports the energy unit as Chinese for kWh.
-    definitions = get_sensor_default_definitions(device)
+    definitions = get_sensor_default_definitions(unquirked)
     assert (
-        definitions["cur_voltage"].sensor_wrapper.read_device_status(device)
+        definitions["cur_voltage"].sensor_wrapper.read_device_status(unquirked)
         == 2306
     )
     assert (
-        definitions["cur_power"].sensor_wrapper.read_device_status(device)
+        definitions["cur_power"].sensor_wrapper.read_device_status(unquirked)
         == 2941
     )
     assert definitions["add_ele"].sensor_wrapper.native_unit == "\u5ea6"
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     definitions = get_sensor_default_definitions(device)
 
@@ -57,7 +58,7 @@ def test_energy_keeps_delta_accumulation(
 ) -> None:
     """add_ele keeps report_type=sum, so deltas are accumulated."""
     device = create_device("cz_wifvoilfrqeo6hvu.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.status_range["add_ele"].report_type == "sum"
 

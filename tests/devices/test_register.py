@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import pytest
 from tuya_sharing import CustomerDevice
 
+from tests import apply_quirk
 from tuya_device_handlers.devices import register_tuya_quirks
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -83,7 +84,7 @@ def test_custom_quirks_are_reloaded(
     device.status_range = {}
     device.local_strategy = {}
     device.support_local = True
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     assert "changed_code" in device.status_range
     # Built-in quirks are untouched by the purge.
     assert "m7kacaxrxbxeegfs" in filled_quirks_registry._quirks

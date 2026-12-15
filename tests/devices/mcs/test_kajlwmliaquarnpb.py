@@ -2,7 +2,7 @@
 
 from tuya_sharing import Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.binary_sensor import (
     get_binary_sensor_default_definitions,
 )
@@ -17,7 +17,7 @@ def test_quirk_adds_datapoints(
     device = create_device("mcs_KajlwMlIaQUARNpb.json")
     assert device.status_range == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert device.category == "mcs"
     assert set(device.status_range) == {
@@ -33,10 +33,11 @@ def test_default_definitions(
 ) -> None:
     """Quirk exposes door and tamper binary sensors and a battery sensor."""
     device = create_device("mcs_KajlwMlIaQUARNpb.json")
-    assert get_binary_sensor_default_definitions(device) == {}
-    assert get_sensor_default_definitions(device) == {}
+    unquirked = without_quirk(device)
+    assert get_binary_sensor_default_definitions(unquirked) == {}
+    assert get_sensor_default_definitions(unquirked) == {}
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert {"doorcontact_state", "temper_alarm"} <= set(
         get_binary_sensor_default_definitions(device)
@@ -50,7 +51,7 @@ def test_mqtt(
     """Check local strategy handling of MQTT reports."""
     device = create_device("mcs_KajlwMlIaQUARNpb.json")
     mock_manager.device_map[device.id] = device
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     mock_manager._on_device_report(
         device.id,

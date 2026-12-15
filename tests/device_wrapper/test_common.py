@@ -20,10 +20,12 @@ from tuya_device_handlers.device_wrapper.common import (
 
 
 def test_dpcode_not_found(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test find_dpcode with invalid dpcode."""
-    type_information = DPCodeIntegerWrapper.find_dpcode(mock_device, "invalid")
+    type_information = DPCodeIntegerWrapper.find_dpcode(
+        quirked_device, "invalid"
+    )
 
     assert type_information is None
 
@@ -48,21 +50,21 @@ def test_read_device_status(
     dpcode: str,
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     expected_device_status: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
     # All wrappers return None if status is None
-    mock_device.status[dpcode] = None
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status[dpcode] = None
+    assert wrapper.read_device_status(quirked_device) is None
 
     # All wrappers return None if status is missing
-    mock_device.status.pop(dpcode)
-    assert wrapper.read_device_status(mock_device) is None
+    quirked_device.status.pop(dpcode)
+    assert wrapper.read_device_status(quirked_device) is None
 
 
 @pytest.mark.parametrize(
@@ -93,13 +95,13 @@ def test_get_update_commands(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     value: Any,
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, value) == expected
+    assert wrapper.get_update_commands(quirked_device, value) == expected
 
 
 @pytest.mark.parametrize(
@@ -114,27 +116,27 @@ def test_get_update_commands_value_error(
     dpcode: str,
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     value: Any,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands (ValueError)."""
-    wrapper = wrapper_type.find_dpcode(mock_device, dpcode)
+    wrapper = wrapper_type.find_dpcode(quirked_device, dpcode)
 
     assert wrapper
     with pytest.raises(SetValueOutOfRangeError):
-        wrapper.get_update_commands(mock_device, value)
+        wrapper.get_update_commands(quirked_device, value)
 
 
-def test_enum_details(mock_device: CustomerDevice) -> None:
+def test_enum_details(quirked_device: CustomerDevice) -> None:
     """Test scale_value/scale_value_back."""
-    wrapper = DPCodeEnumWrapper.find_dpcode(mock_device, "demo_enum")
+    wrapper = DPCodeEnumWrapper.find_dpcode(quirked_device, "demo_enum")
 
     assert wrapper
     assert wrapper.options == ["scene", "customize_scene", "colour"]
 
 
-def test_integer_details(mock_device: CustomerDevice) -> None:
+def test_integer_details(quirked_device: CustomerDevice) -> None:
     """Test scale_value/scale_value_back."""
-    wrapper = DPCodeIntegerWrapper.find_dpcode(mock_device, "demo_integer")
+    wrapper = DPCodeIntegerWrapper.find_dpcode(quirked_device, "demo_integer")
 
     assert wrapper
     assert wrapper.max_value == 100
@@ -143,18 +145,20 @@ def test_integer_details(mock_device: CustomerDevice) -> None:
     assert wrapper.native_unit == "%"
 
 
-def test_skip_update(mock_device: CustomerDevice) -> None:
+def test_skip_update(quirked_device: CustomerDevice) -> None:
     """Test skip_update."""
-    wrapper = DPCodeIntegerWrapper.find_dpcode(mock_device, "demo_integer")
+    wrapper = DPCodeIntegerWrapper.find_dpcode(quirked_device, "demo_integer")
 
     assert wrapper
-    assert wrapper.skip_update(mock_device, [], None) is True
-    assert wrapper.skip_update(mock_device, ["a", "b", "c"], {}) is True
+    assert wrapper.skip_update(quirked_device, [], None) is True
+    assert wrapper.skip_update(quirked_device, ["a", "b", "c"], {}) is True
     assert (
-        wrapper.skip_update(mock_device, ["a", "demo_integer", "c"], {})
+        wrapper.skip_update(quirked_device, ["a", "demo_integer", "c"], {})
         is False
     )
     # Ensure compatibility when dp_timestamps is not passed up
-    assert wrapper.skip_update(mock_device, []) is True
-    assert wrapper.skip_update(mock_device, ["a", "b", "c"]) is True
-    assert wrapper.skip_update(mock_device, ["a", "demo_integer", "c"]) is False
+    assert wrapper.skip_update(quirked_device, []) is True
+    assert wrapper.skip_update(quirked_device, ["a", "b", "c"]) is True
+    assert (
+        wrapper.skip_update(quirked_device, ["a", "demo_integer", "c"]) is False
+    )

@@ -19,11 +19,11 @@ from tuya_device_handlers.device_wrapper.binary_sensor import (
     ],
 )
 def test_bitmapbit_dpcode_not_found(
-    mock_device: CustomerDevice, dpcode: str, bitmap_key: str
+    quirked_device: CustomerDevice, dpcode: str, bitmap_key: str
 ) -> None:
     """Test find_dpcode with invalid dpcode."""
     type_information = DPCodeBitmapBitWrapper.find_dpcode(
-        mock_device, dpcode, bitmap_key=bitmap_key
+        quirked_device, dpcode, bitmap_key=bitmap_key
     )
 
     assert type_information is None
@@ -42,16 +42,16 @@ def test_bitmapbit_dpcode_not_found(
 def test_bitmapbit_device_status(
     status: Any | None,
     expected_device_status: Any | None,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    mock_device.status["demo_bitmap"] = status
+    quirked_device.status["demo_bitmap"] = status
     wrapper = DPCodeBitmapBitWrapper.find_dpcode(
-        mock_device, "demo_bitmap", bitmap_key="motor_fault"
+        quirked_device, "demo_bitmap", bitmap_key="motor_fault"
     )
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
 
 @pytest.mark.parametrize(
@@ -65,14 +65,14 @@ def test_bitmapbit_device_status(
 def test_inset_device_status(
     status: Any | None,
     expected_device_status: Any | None,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    mock_device.status["demo_alarm_enum"] = status
+    quirked_device.status["demo_alarm_enum"] = status
     wrapper = DPCodeInSetWrapper("demo_alarm_enum", {"alarm"})
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
 
 @pytest.mark.parametrize(
@@ -87,10 +87,10 @@ def test_inset_device_status(
 def test_inset_device_status_with_off_values(
     status: Any | None,
     expected_device_status: Any | None,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status reads values outside both sets as None."""
-    mock_device.status["demo_door_enum"] = status
+    quirked_device.status["demo_door_enum"] = status
     wrapper = DPCodeInSetWrapper("demo_door_enum", {"open"}, {"closed"})
 
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status

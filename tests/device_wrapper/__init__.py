@@ -23,32 +23,32 @@ def send_wrapper_update(
 
 
 def inject_dpcode_status(
-    mock_device: CustomerDevice, dpcode: str, state: Any
+    quirked_device: CustomerDevice, dpcode: str, state: Any
 ) -> None:
     """Inject a status value for a dpcode into a mock device."""
-    mock_device.status[dpcode] = state
+    quirked_device.status[dpcode] = state
 
 
 def inject_dpcode_function(
-    mock_device: CustomerDevice, dpcode: str, dptype: str, values: str
+    quirked_device: CustomerDevice, dpcode: str, dptype: str, values: str
 ) -> None:
     """Inject a function definition for a dpcode into a mock device."""
-    mock_device.function[dpcode] = DeviceFunction(
+    quirked_device.function[dpcode] = DeviceFunction(
         {"code": dpcode, "type": dptype, "values": values}
     )
 
 
 def inject_dpcode_status_range(
-    mock_device: CustomerDevice, dpcode: str, dptype: str, values: str
+    quirked_device: CustomerDevice, dpcode: str, dptype: str, values: str
 ) -> None:
     """Inject a status range definition for a dpcode into a mock device."""
-    mock_device.status_range[dpcode] = DeviceStatusRange(
+    quirked_device.status_range[dpcode] = DeviceStatusRange(
         {"code": dpcode, "type": dptype, "values": values}
     )
 
 
 def inject_dpcode(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
     dpcode: str,
     state: Any,
     *,
@@ -58,9 +58,9 @@ def inject_dpcode(
     skip_status_range: bool = False,
 ) -> None:
     """Inject a dpcode with status, function, and status range."""
-    inject_dpcode_status(mock_device, dpcode, state)
+    inject_dpcode_status(quirked_device, dpcode, state)
     if dptype is not None:
         if not skip_function:
-            inject_dpcode_function(mock_device, dpcode, dptype, values)
+            inject_dpcode_function(quirked_device, dpcode, dptype, values)
         if not skip_status_range:
-            inject_dpcode_status_range(mock_device, dpcode, dptype, values)
+            inject_dpcode_status_range(quirked_device, dpcode, dptype, values)

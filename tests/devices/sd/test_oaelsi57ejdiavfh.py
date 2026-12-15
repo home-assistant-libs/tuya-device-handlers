@@ -2,7 +2,7 @@
 
 import json
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -16,7 +16,7 @@ def test_cistern_enum_extended(
     before = json.loads(device.function["cistern"].values)["range"]
     assert "closed" not in before
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     after = json.loads(device.function["cistern"].values)["range"]
     assert "closed" in after
@@ -32,7 +32,7 @@ def test_mode_enum_extended(
     before = json.loads(device.function["mode"].values)["range"]
     assert "goto_charge" not in before
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     after = json.loads(device.function["mode"].values)["range"]
     assert "goto_charge" in after

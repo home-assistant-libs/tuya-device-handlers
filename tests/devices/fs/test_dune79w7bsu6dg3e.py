@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 from tuya_sharing import CustomerDevice, Manager
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 from tuya_device_handlers.registry import QuirksRegistry
@@ -37,12 +37,16 @@ def test_cached_status(
 ) -> None:
     """Convert cached lowercase boolean strings."""
     device = create_device("fs_dune79w7bsu6dg3e.json")
+    unquirked = without_quirk(device)
     device.status[dpcode] = raw_value
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert _get_wrapper(device, dpcode).read_device_status(device) is None
+        assert (
+            _get_wrapper(unquirked, dpcode).read_device_status(unquirked)
+            is None
+        )
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     assert _get_wrapper(device, dpcode).read_device_status(device) is expected
 
 
@@ -106,7 +110,7 @@ def test_update_commands(
 ) -> None:
     """Send native boolean commands for both oscillation axes."""
     device = create_device("fs_dune79w7bsu6dg3e.json")
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert _get_wrapper(device, dpcode).get_update_commands(device, value) == [
         {"code": dpcode, "value": value}

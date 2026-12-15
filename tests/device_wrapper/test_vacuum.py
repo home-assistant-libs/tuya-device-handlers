@@ -91,24 +91,24 @@ def test_read_device_status(
     sample: str,
     status_updates: dict[str, Any],
     expected_device_status: TuyaVacuumActivity,
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    inject_dpcode(mock_device, "pause", False, dptype="Boolean")
+    inject_dpcode(quirked_device, "pause", False, dptype="Boolean")
     if sample == "status_wrapper":
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "status",
             "charge_done",
             dptype="Enum",
             values='{"range": ["standby","zone_clean","part_clean","cleaning","paused","goto_pos","pos_arrived","pos_unarrive","goto_charge","charging","charge_done","sleep","adapter_charging","adapter_sleeping","base_charging","base_sleeping","continuation_charging","edge","explore","explore_clean"]}',  # noqa: E501
         )
 
-    mock_device.status.update(status_updates)
-    wrapper = VacuumActivityWrapper.find_dpcode(mock_device)
+    quirked_device.status.update(status_updates)
+    wrapper = VacuumActivityWrapper.find_dpcode(quirked_device)
 
     assert wrapper
-    assert wrapper.read_device_status(mock_device) == expected_device_status
+    assert wrapper.read_device_status(quirked_device) == expected_device_status
 
 
 @pytest.mark.parametrize(
@@ -165,34 +165,34 @@ def test_vacuum_action_command(
     sample: str,
     action: TuyaVacuumAction,
     expected: list[dict[str, Any]],
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
     if sample == "wrapper_1":
-        inject_dpcode(mock_device, "power", False, dptype="Boolean")
-        inject_dpcode(mock_device, "seek", False, dptype="Boolean")
+        inject_dpcode(quirked_device, "power", False, dptype="Boolean")
+        inject_dpcode(quirked_device, "seek", False, dptype="Boolean")
         inject_dpcode(
-            mock_device,
+            quirked_device,
             "mode",
             "chargego",
             dptype="Enum",
             values='{"range": ["random", "smart", "wall_follow", "chargego"]}',
         )
-        inject_dpcode(mock_device, "power_go", False, dptype="Boolean")
+        inject_dpcode(quirked_device, "power_go", False, dptype="Boolean")
     elif sample == "wrapper_2":
-        inject_dpcode(mock_device, "switch_charge", False, dptype="Boolean")
-        inject_dpcode(mock_device, "pause", False, dptype="Boolean")
+        inject_dpcode(quirked_device, "switch_charge", False, dptype="Boolean")
+        inject_dpcode(quirked_device, "pause", False, dptype="Boolean")
 
-    wrapper = VacuumActionWrapper.find_dpcode(mock_device)
+    wrapper = VacuumActionWrapper.find_dpcode(quirked_device)
 
     assert wrapper
-    assert wrapper.get_update_commands(mock_device, action) == expected
+    assert wrapper.get_update_commands(quirked_device, action) == expected
 
 
 def test_find_dpcode_failure(
-    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
-    wrapper = VacuumActivityWrapper.find_dpcode(mock_device)
+    wrapper = VacuumActivityWrapper.find_dpcode(quirked_device)
 
     assert wrapper is None

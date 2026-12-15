@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from tests import create_device
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 from tuya_device_handlers.type_information import IntegerTypeInformation
@@ -13,19 +13,21 @@ def test_quirk_adds_humidity_and_illuminance(
 ) -> None:
     """Verify humidity and illuminance datapoints with and without quirk."""
     device = create_device("pir_m1ggi8iay3aa8g9u.json")
+    unquirked = without_quirk(device)
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         assert "humidity_value" not in device.status_range
         assert "illuminance_value" not in device.status_range
         assert (
-            IntegerTypeInformation.find_dpcode(device, "humidity_value") is None
+            IntegerTypeInformation.find_dpcode(unquirked, "humidity_value")
+            is None
         )
         assert (
-            IntegerTypeInformation.find_dpcode(device, "illuminance_value")
+            IntegerTypeInformation.find_dpcode(unquirked, "illuminance_value")
             is None
         )
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
 
     assert "humidity_value" in device.status_range
     assert "illuminance_value" in device.status_range

@@ -2,7 +2,7 @@
 
 from tuya_sharing import CustomerDevice
 
-from tests import create_device
+from tests import apply_quirk, create_device
 from tuya_device_handlers.const import ColorTempScale
 from tuya_device_handlers.definition.light import (
     FallbackColorDataMode,
@@ -33,7 +33,7 @@ def test_quirk_overrides_color_temp_kelvin_range(
     """Smart bulb CCT is 1600-4000 K, not the Tuya default 2000-6500 K."""
     device = create_device("dj_ewxuxtzrwf4zxyqj.json")
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = apply_quirk(filled_quirks_registry, device)
     definition = _light_definition(device)
     assert definition is not None
     wrapper = definition.color_temp_wrapper
