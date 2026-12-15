@@ -60,4 +60,7 @@ _DPTYPE_MAPPING: dict[str, DPType] = {
     "raw": DPType.RAW,
     "string": DPType.STRING,
     "value": DPType.INTEGER,
+    "BOOLEAN": DPType.BOOLEAN,
+    "ENUM": DPType.ENUM,
+    "STRING": DPType.STRING,
 }

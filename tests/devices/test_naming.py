@@ -11,7 +11,7 @@ _DEVICES_DIR = (
     / "devices"
 )
 _QUIRK_MODULES = sorted(
-    str(path.relative_to(_DEVICES_DIR))
+    path.relative_to(_DEVICES_DIR).as_posix()
     for path in _DEVICES_DIR.glob("*/*.py")
     if path.name != "__init__.py"
 )

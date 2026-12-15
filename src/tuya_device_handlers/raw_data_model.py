@@ -93,6 +93,27 @@ class ElectricityData:
 
 
 @dataclass(kw_only=True)
+class CatLitterBoxVisitData:
+    """Visit data reported by a cat litter box.
+
+    Only one layout is known so far, from product unvgwjvxa1dgmzjz: six bytes
+    with the cat's weight in grams (unsigned 32-bit, big-endian) followed by
+    the visit duration in seconds (unsigned 16-bit, big-endian).
+    """
+
+    weight: int
+    duration: int
+
+    @classmethod
+    def from_bytes(cls, raw: bytes) -> Self | None:
+        """Parse a litter box visit payload."""
+        if len(raw) != 6:
+            return None
+        weight, duration = struct.unpack(">IH", raw)
+        return cls(weight=weight, duration=duration)
+
+
+@dataclass(kw_only=True)
 class FeederScheduleDataEntry:
     """One feeder schedule entry."""
 
