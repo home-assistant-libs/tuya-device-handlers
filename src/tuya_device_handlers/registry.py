@@ -7,6 +7,8 @@ import logging
 import threading
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, Self
 
+from .device import QuirkedDevice
+
 if TYPE_CHECKING:
     from collections.abc import Generator
     import pathlib
@@ -173,10 +175,14 @@ class QuirksRegistry:
         # Deliberately lock-free: this runs on the host's event loop.
         return self._quirks.get(device.product_id)
 
-    def initialise_device_quirk(self, device: CustomerDevice) -> None:
-        """Apply the quirk to a specific device."""
+    def initialise_device_quirk(self, device: CustomerDevice) -> QuirkedDevice:
+        """Apply the quirk to a specific device.
+
+        Returns the device with the quirk assigned to it.
+        """
         if quirk := self._quirks.get(device.product_id):
             quirk.initialise_device(device)
+        return QuirkedDevice(device, quirk)
 
     def purge_custom_quirks(self, custom_quirks_root: str) -> None:
         """Purge custom quirks from the registry."""
