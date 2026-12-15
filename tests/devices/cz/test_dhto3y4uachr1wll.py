@@ -48,7 +48,7 @@ def test_local_strategy_maps_dpids(
 ) -> None:
     """The device is local, so dpId reports must resolve to a status code."""
     device = create_device("cz_dhto3y4uachr1wll.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     # Without these entries the sharing SDK discards every dpId report.
     assert device.local_strategy[105]["status_code"] == "cur_power1"

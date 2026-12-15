@@ -50,7 +50,7 @@ def test_cached_status(
 def test_local_strategy(filled_quirks_registry: QuirksRegistry) -> None:
     """Map the raw integer speeds to the declared string range."""
     device = create_device("fs_g0ewlb1vmwqljzji.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     assert device.local_strategy[3]["config_item"]["enumMappingMap"] == {
         "1": {"value": "1"},
@@ -78,7 +78,7 @@ def test_mqtt_status(
 ) -> None:
     """Keep the speed reported over MQTT instead of discarding it."""
     device = create_device("fs_g0ewlb1vmwqljzji.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
     mock_manager.device_map[device.id] = device
 
     mock_manager._on_device_report(

@@ -23,7 +23,7 @@ def test_heater_expands_mode_range(
     assert json.loads(device.status_range["mode"].values) == {"range": ["eco"]}
     assert json.loads(device.function["mode"].values) == {"range": ["eco"]}
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     expected = {"range": ["eco", "off"]}
     assert json.loads(device.status_range["mode"].values) == expected

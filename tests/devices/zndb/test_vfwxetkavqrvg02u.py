@@ -118,7 +118,7 @@ def test_energy_meter_local_strategy(
     device = create_device("zndb_vfwxetkavqrvg02u.json")
     assert dpid not in device.local_strategy
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     strategy = device.local_strategy[dpid]
     assert strategy["status_code"] == dpcode

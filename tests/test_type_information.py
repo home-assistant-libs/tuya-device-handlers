@@ -206,7 +206,7 @@ def test_log_invalid_value(
 
 
 def test_find_dpcode_quirk_inverted_percentage_integer(
-    quirked_device: CustomerDevice,
+    mock_device: CustomerDevice,
 ) -> None:
     """A custom IntegerTypeInformation subclass inverts 0-100 on read/write.
 
@@ -214,8 +214,8 @@ def test_find_dpcode_quirk_inverted_percentage_integer(
     which flips the value around max on both directions: a raw device value
     of 30 reads as 70, and a HA-side value of 70 writes back as 30.
     """
-    quirked_device.support_local = False
-    quirked_device.status["demo_integer"] = 30
+    mock_device.support_local = False
+    mock_device.status["demo_integer"] = 30
 
     class InvertedPercentageIntegerTypeInformation(IntegerTypeInformation):
         """Inverts a 0-100 percentage on read and write."""
@@ -231,9 +231,9 @@ def test_find_dpcode_quirk_inverted_percentage_integer(
                 return super().prepare_set_value(device, value)
             return super().prepare_set_value(device, self.max - value)
 
-    quirk = (
+    (
         DeviceQuirk()
-        .applies_to(product_id=quirked_device.product_id)
+        .applies_to(product_id=mock_device.product_id)
         .add_dpid_integer(
             dpid=1,
             dpcode="demo_integer",
@@ -249,9 +249,9 @@ def test_find_dpcode_quirk_inverted_percentage_integer(
             dpcode="demo_integer",
             type_information_cls=InvertedPercentageIntegerTypeInformation,
         )
+        .register(TUYA_QUIRKS_REGISTRY)
     )
-    quirk.initialise_device(quirked_device)
-    TUYA_QUIRKS_REGISTRY.register(quirked_device.product_id, quirk)
+    quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
 
     result = IntegerTypeInformation.find_dpcode(quirked_device, "demo_integer")
     assert isinstance(result, InvertedPercentageIntegerTypeInformation)
@@ -371,13 +371,11 @@ def test_prepare_set_value_out_of_range(
     ],
 )
 def test_find_dpcode_category_default(
-    quirked_device: CustomerDevice, dpcode: str
+    mock_device: CustomerDevice, quirked_device: CustomerDevice, dpcode: str
 ) -> None:
     """On clkg, the position follows control_back_mode by default."""
-    quirked_device.category = "clkg"
-    quirked_device.status_range[dpcode] = quirked_device.status_range[
-        "demo_integer"
-    ]
+    mock_device.category = "clkg"
+    mock_device.status_range[dpcode] = mock_device.status_range["demo_integer"]
 
     type_information = IntegerTypeInformation.find_dpcode(
         quirked_device, dpcode
@@ -393,13 +391,14 @@ def test_find_dpcode_category_default(
     [("cl", "percent_control"), ("clkg", "demo_integer")],
 )
 def test_find_dpcode_category_default_not_applicable(
-    quirked_device: CustomerDevice, category: str, dpcode: str
+    mock_device: CustomerDevice,
+    quirked_device: CustomerDevice,
+    category: str,
+    dpcode: str,
 ) -> None:
     """Other categories and datapoints keep the requested class."""
-    quirked_device.category = category
-    quirked_device.status_range[dpcode] = quirked_device.status_range[
-        "demo_integer"
-    ]
+    mock_device.category = category
+    mock_device.status_range[dpcode] = mock_device.status_range["demo_integer"]
 
     type_information = IntegerTypeInformation.find_dpcode(
         quirked_device, dpcode
@@ -409,13 +408,14 @@ def test_find_dpcode_category_default_not_applicable(
 
 
 def test_find_dpcode_category_default_requires_plain_class(
+    mock_device: CustomerDevice,
     quirked_device: CustomerDevice,
 ) -> None:
     """A caller asking for a specific class gets that class."""
-    quirked_device.category = "clkg"
-    quirked_device.status_range["percent_control"] = (
-        quirked_device.status_range["demo_integer"]
-    )
+    mock_device.category = "clkg"
+    mock_device.status_range["percent_control"] = mock_device.status_range[
+        "demo_integer"
+    ]
 
     type_information = InvertedIntegerTypeInformationEx.find_dpcode(
         quirked_device, "percent_control"
@@ -425,17 +425,18 @@ def test_find_dpcode_category_default_requires_plain_class(
 
 
 def test_find_dpcode_quirk_overrides_category_default(
+    mock_device: CustomerDevice,
     quirked_device: CustomerDevice,
 ) -> None:
     """A quirk's class wins over the category default."""
-    quirked_device.category = "clkg"
-    quirked_device.status_range["percent_control"] = (
-        quirked_device.status_range["demo_integer"]
-    )
+    mock_device.category = "clkg"
+    mock_device.status_range["percent_control"] = mock_device.status_range[
+        "demo_integer"
+    ]
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         (
             DeviceQuirk()
-            .applies_to(product_id=quirked_device.product_id)
+            .applies_to(product_id=mock_device.product_id)
             .override_dpid_type_information_cls(
                 dpid=2,
                 dpcode="percent_control",
@@ -443,7 +444,7 @@ def test_find_dpcode_quirk_overrides_category_default(
             )
             .register(TUYA_QUIRKS_REGISTRY)
         )
-        quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, quirked_device)
+        quirked_device = apply_quirk(TUYA_QUIRKS_REGISTRY, mock_device)
         type_information = IntegerTypeInformation.find_dpcode(
             quirked_device, "percent_control"
         )

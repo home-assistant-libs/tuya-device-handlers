@@ -4,7 +4,7 @@ import json
 
 from tuya_sharing import Manager
 
-from tests import apply_quirk, create_device
+from tests import create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -16,7 +16,7 @@ def test_kettle_maps_cached_work_type(
 
     assert device.status["work_type"] == "heating_quick"
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     assert device.status["work_type"] == "boiling_quick"
     assert json.loads(device.status_range["work_type"].values) == {
@@ -34,7 +34,7 @@ def test_kettle_maps_reported_work_type(
 ) -> None:
     """Test a report of heating_quick is stored as boiling_quick."""
     device = create_device("bh_xo5wnj56ip8haw1s.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
     device.status["work_type"] = "heating_quick"
     mock_manager.device_map[device.id] = device
 

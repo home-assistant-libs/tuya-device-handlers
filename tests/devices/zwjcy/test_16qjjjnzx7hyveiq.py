@@ -20,7 +20,7 @@ def test_quirk_overrides(filled_quirks_registry: QuirksRegistry) -> None:
     assert 111 not in device.local_strategy
     assert "humidity" not in device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     assert device.status == original_status
     assert device.function == original_function

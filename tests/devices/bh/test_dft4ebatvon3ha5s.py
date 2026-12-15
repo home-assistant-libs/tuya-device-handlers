@@ -2,7 +2,7 @@
 
 import json
 
-from tests import apply_quirk, create_device
+from tests import create_device
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -19,7 +19,7 @@ def test_kettle_expands_temp_setting_quick_c_range(
         "range": ["85", "90"]
     }
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     expected = {"range": ["80", "85", "90", "95", "100"]}
     assert (

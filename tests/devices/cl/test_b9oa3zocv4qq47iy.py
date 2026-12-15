@@ -23,7 +23,7 @@ def test_quirk_overrides(
     assert "percent_state" in device.status
     assert 3 in device.local_strategy
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     assert "percent_state" not in device.status_range
     assert "percent_state" not in device.status

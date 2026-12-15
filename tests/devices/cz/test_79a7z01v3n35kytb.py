@@ -51,7 +51,7 @@ def test_local_strategy_maps_dpids(
 ) -> None:
     """The device is local, so dpId reports must resolve to a status code."""
     device = create_device("cz_79a7z01v3n35kytb.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     assert set(device.local_strategy) == {
         *_CHANNEL_1_DPIDS,

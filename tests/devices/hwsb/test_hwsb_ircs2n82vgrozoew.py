@@ -24,7 +24,7 @@ def test_inverflow_pool_pump_quirk(
     assert "add_ele" not in device.status_range
     assert 105 not in device.local_strategy
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     # Function (control DPs)
     assert "switch" in device.function

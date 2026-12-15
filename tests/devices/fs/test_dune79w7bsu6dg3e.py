@@ -53,7 +53,7 @@ def test_cached_status(
 def test_local_strategy(filled_quirks_registry: QuirksRegistry) -> None:
     """Replace string mappings with native booleans."""
     device = create_device("fs_dune79w7bsu6dg3e.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     expected_mapping = {
         "0": {"value": False},
@@ -86,7 +86,7 @@ def test_mqtt_status(
 ) -> None:
     """Map raw MQTT values to native booleans."""
     device = create_device("fs_dune79w7bsu6dg3e.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
     mock_manager.device_map[device.id] = device
 
     mock_manager._on_device_report(

@@ -73,7 +73,8 @@ def test_local_strategy_maps_dpids(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """DP id reports must resolve to the standard codes."""
-    device = _create_quirked_device(filled_quirks_registry)
+    device = create_device(_FIXTURE)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     for dpid, dpcode in _MAPPED_DPIDS.items():
         assert device.local_strategy[dpid]["status_code"] == dpcode
@@ -87,7 +88,7 @@ def test_quirk_removes_unused_datapoints(
     assert set(device.function) == {"work_mode", "clear_energy", "switch"}
     assert set(_REMOVED_DPIDS) <= set(device.local_strategy)
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     for dpid in _REMOVED_DPIDS:
         assert dpid not in device.local_strategy
@@ -131,11 +132,12 @@ def test_work_state_mqtt_mapping(
     expected: str,
 ) -> None:
     """The device's own DP 101 values are mapped to standard values."""
-    device = _create_quirked_device(filled_quirks_registry)
-    mock_manager.device_map[device.id] = device
+    sdk_device = create_device(_FIXTURE)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
+    mock_manager.device_map[sdk_device.id] = sdk_device
 
     mock_manager._on_device_report(
-        device.id,
+        sdk_device.id,
         [{"dpId": 101, "t": 1794427732251, "value": raw_value}],
     )
 

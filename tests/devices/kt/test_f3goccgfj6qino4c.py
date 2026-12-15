@@ -70,7 +70,7 @@ def test_mqtt_status(
 ) -> None:
     """Raw codes pushed by the device are mapped to the standard values."""
     device = create_device(FIXTURE)
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
     mock_manager.device_map[device.id] = device
 
     mock_manager._on_device_report(

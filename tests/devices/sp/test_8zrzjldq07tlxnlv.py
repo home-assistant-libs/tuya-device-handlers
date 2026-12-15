@@ -27,7 +27,7 @@ def test_quirk_overrides(
     for dpcode in _FEEDER_DPCODES.values():
         assert dpcode not in device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
 
     assert device.category == "sp"
     for dpid, dpcode in _FEEDER_DPCODES.items():

@@ -29,12 +29,13 @@ def test_quirk_overrides_type_information(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The quirk replaces the category's TypeInformation for percent_control."""
-    device = without_quirk(create_device("clkg_csgb8eqhczvjaetl.json"))
+    device = create_device("clkg_csgb8eqhczvjaetl.json")
+    unquirked = without_quirk(device)
     assert "csgb8eqhczvjaetl" in filled_quirks_registry._quirks
 
     with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
         type_information = IntegerTypeInformation.find_dpcode(
-            device, "percent_control"
+            unquirked, "percent_control"
         )
     assert type_information is not None
     assert isinstance(

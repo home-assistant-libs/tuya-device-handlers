@@ -43,7 +43,7 @@ def test_mqtt_status(
 ) -> None:
     """Convert each raw button report and update only its own status."""
     device = create_device("wxkg_abci1hiu.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    filled_quirks_registry.initialise_device_quirk(device)
     mock_manager.device_map[device.id] = device
 
     dpcode = f"switch_mode{button}"
