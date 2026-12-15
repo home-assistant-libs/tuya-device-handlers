@@ -42,6 +42,38 @@ def test_initialise_assigns_quirk() -> None:
     assert "extra" in sdk_device.status_range
 
 
+def test_properties_read_the_quirked_sdk_device() -> None:
+    """The properties expose the SDK device as the quirk changed it."""
+    reg = QuirksRegistry()
+    quirk = (
+        DeviceQuirk()
+        .override_category("kg")
+        .add_dpid_boolean(
+            dpid=1, dpcode="switch", dpmode=DPMode.READ | DPMode.WRITE
+        )
+    )
+    reg.register(_PRODUCT_ID, quirk)
+    try:
+        sdk_device = _make_device()
+        sdk_device.status["switch"] = True
+        device = reg.initialise_device_quirk(sdk_device)
+    finally:
+        reg._quirks.pop(_PRODUCT_ID, None)
+
+    assert device.id == "dev"
+    assert device.product_id == _PRODUCT_ID
+    assert device.category == "kg"
+    assert device.status is sdk_device.status
+    assert device.function is sdk_device.function
+    assert device.status_range is sdk_device.status_range
+    assert "switch" in device.function
+    assert "switch" in device.status_range
+
+    # Reports the SDK writes later are seen through the properties
+    sdk_device.status["switch"] = False
+    assert device.status["switch"] is False
+
+
 def test_initialise_without_quirk() -> None:
     """A device without quirk gets `None` assigned."""
     device = QuirksRegistry().initialise_device_quirk(_make_device())
