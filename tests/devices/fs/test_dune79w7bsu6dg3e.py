@@ -1,12 +1,9 @@
 """Tests for the Duux Whisper Flex oscillation quirk."""
 
-from unittest.mock import patch
-
 import pytest
 from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 from tuya_device_handlers.registry import QuirksRegistry
@@ -41,11 +38,7 @@ def test_cached_status(
     unquirked = without_quirk(device)
     device.status[dpcode] = raw_value
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert (
-            _get_wrapper(unquirked, dpcode).read_device_status(unquirked)
-            is None
-        )
+    assert _get_wrapper(unquirked, dpcode).read_device_status(unquirked) is None
 
     device = apply_quirk(filled_quirks_registry, device)
     assert _get_wrapper(device, dpcode).read_device_status(device) is expected

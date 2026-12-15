@@ -1,9 +1,6 @@
 """Tests for WiFi PIR Motion & T&H Sensor (m1ggi8iay3aa8g9u) quirk."""
 
-from unittest.mock import patch
-
 from tests import apply_quirk, create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 from tuya_device_handlers.type_information import IntegerTypeInformation
 
@@ -15,17 +12,15 @@ def test_quirk_adds_humidity_and_illuminance(
     device = create_device("pir_m1ggi8iay3aa8g9u.json")
     unquirked = without_quirk(device)
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert "humidity_value" not in device.status_range
-        assert "illuminance_value" not in device.status_range
-        assert (
-            IntegerTypeInformation.find_dpcode(unquirked, "humidity_value")
-            is None
-        )
-        assert (
-            IntegerTypeInformation.find_dpcode(unquirked, "illuminance_value")
-            is None
-        )
+    assert "humidity_value" not in device.status_range
+    assert "illuminance_value" not in device.status_range
+    assert (
+        IntegerTypeInformation.find_dpcode(unquirked, "humidity_value") is None
+    )
+    assert (
+        IntegerTypeInformation.find_dpcode(unquirked, "illuminance_value")
+        is None
+    )
 
     device = apply_quirk(filled_quirks_registry, device)
 

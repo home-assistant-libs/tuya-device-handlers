@@ -1,13 +1,11 @@
 """Tests for cover definition."""
 
 from typing import Any
-from unittest.mock import patch
 
 import pytest
 from tuya_sharing import DeviceFunction, DeviceStatusRange
 
 from tests import create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
 from tuya_device_handlers.definition.cover import get_default_definition
 from tuya_device_handlers.device import TuyaDevice
@@ -155,14 +153,13 @@ def test_clkg_position_without_quirk(
     device = without_quirk(create_device("clkg_csgb8eqhczvjaetl.json"))
     device.status["percent_control"] = 25
     device.status["control_back_mode"] = control_back_mode
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = get_default_definition(
-            device,
-            current_position_dpcode="percent_control",
-            instruction_dpcode="control",
-            position_wrapper=position_wrapper,
-            set_position_dpcode="percent_control",
-        )
+    definition = get_default_definition(
+        device,
+        current_position_dpcode="percent_control",
+        instruction_dpcode="control",
+        position_wrapper=position_wrapper,
+        set_position_dpcode="percent_control",
+    )
     assert definition is not None
     assert definition.current_position_wrapper is not None
     assert definition.set_position_wrapper is not None
@@ -219,14 +216,13 @@ def test_clkg_position_and_tilt_nonzero_range(
     )
     device.status[dpcode] = 25
     device.status["control_back_mode"] = control_back_mode
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = get_default_definition(
-            device,
-            current_position_dpcode="percent_control",
-            instruction_dpcode="control",
-            position_wrapper=position_wrapper,
-            set_position_dpcode="percent_control",
-        )
+    definition = get_default_definition(
+        device,
+        current_position_dpcode="percent_control",
+        instruction_dpcode="control",
+        position_wrapper=position_wrapper,
+        set_position_dpcode="percent_control",
+    )
     assert definition is not None
     read_wrapper = getattr(definition, wrapper_attributes[0])
     write_wrapper = getattr(definition, wrapper_attributes[1])

@@ -1,12 +1,9 @@
 """Test the f3goccgfj6qino4c air conditioner mode and fan speed quirk."""
 
-from unittest.mock import patch
-
 import pytest
 from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.climate import get_default_definition
 from tuya_device_handlers.helpers.homeassistant import (
     TuyaClimateHVACMode,
@@ -21,16 +18,13 @@ def test_initial_status(filled_quirks_registry: QuirksRegistry) -> None:
     """Raw `hot` and `level_4` read as heat and mid_high."""
     device = create_device(FIXTURE)
     unquirked = without_quirk(device)
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = get_default_definition(
-            unquirked, TuyaUnitOfTemperature.CELSIUS
-        )
-        assert definition.hvac_mode_wrapper is not None
-        assert definition.fan_mode_wrapper is not None
-        assert (
-            definition.hvac_mode_wrapper.read_device_status(unquirked) is None
-        )
-        assert definition.fan_mode_wrapper.read_device_status(unquirked) is None
+    definition = get_default_definition(
+        unquirked, TuyaUnitOfTemperature.CELSIUS
+    )
+    assert definition.hvac_mode_wrapper is not None
+    assert definition.fan_mode_wrapper is not None
+    assert definition.hvac_mode_wrapper.read_device_status(unquirked) is None
+    assert definition.fan_mode_wrapper.read_device_status(unquirked) is None
 
     device = apply_quirk(filled_quirks_registry, device)
     assert device.status["mode"] == "heat"

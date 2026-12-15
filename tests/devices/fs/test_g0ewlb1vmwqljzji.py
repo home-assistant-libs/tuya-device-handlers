@@ -1,12 +1,9 @@
 """Tests for the ceiling fan speed quirk (product_id g0ewlb1vmwqljzji)."""
 
-from unittest.mock import patch
-
 import pytest
 from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.fan import get_default_definition
 from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.fan import FanSpeedEnumWrapper
@@ -41,8 +38,7 @@ def test_cached_status(
     unquirked = without_quirk(device)
     device.status["fan_speed"] = raw_value
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert _speed_wrapper(unquirked).read_device_status(unquirked) is None
+    assert _speed_wrapper(unquirked).read_device_status(unquirked) is None
 
     device = apply_quirk(filled_quirks_registry, device)
     assert _speed_wrapper(device).read_device_status(device) == expected

@@ -1,9 +1,6 @@
 """Tests for Smart fan (jaw7hqx0ulo3bkbi) quirk."""
 
-from unittest.mock import patch
-
 from tests import create_device
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -19,11 +16,10 @@ def test_quirk_overrides_category_and_adds_fan_datapoints(
         "fan_direction",
     )
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert device.category == "xdd"
-        for dpcode in added_dpcodes:
-            assert dpcode not in device.status_range
-            assert dpcode not in device.function
+    assert device.category == "xdd"
+    for dpcode in added_dpcodes:
+        assert dpcode not in device.status_range
+        assert dpcode not in device.function
 
     filled_quirks_registry.initialise_device_quirk(device)
 

@@ -1,9 +1,6 @@
 """Tests for light definition."""
 
-from unittest.mock import patch
-
 from tests import create_device, without_quirk
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.light import (
     FallbackColorDataMode,
     get_default_definition,
@@ -142,18 +139,17 @@ def test_json_colour_data_without_ranges() -> None:
     """Test JSON colour_data without ranges falls back to the V1 ranges."""
     device = without_quirk(create_device("bzyd_45idzfufidgee7ir.json"))
     # This device has a quirk overriding the colour_data ranges
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = get_default_definition(
-            device,
-            switch_dpcode="switch_led",
-            brightness_dpcode=None,
-            brightness_max_dpcode=None,
-            brightness_min_dpcode=None,
-            color_data_dpcode="colour_data",
-            color_mode_dpcode="work_mode",
-            color_temp_dpcode=None,
-            fallback_color_data_mode=FallbackColorDataMode.V1,
-        )
+    definition = get_default_definition(
+        device,
+        switch_dpcode="switch_led",
+        brightness_dpcode=None,
+        brightness_max_dpcode=None,
+        brightness_min_dpcode=None,
+        color_data_dpcode="colour_data",
+        color_mode_dpcode="work_mode",
+        color_temp_dpcode=None,
+        fallback_color_data_mode=FallbackColorDataMode.V1,
+    )
     assert definition is not None
     assert isinstance(definition.color_data_wrapper, ColorDataJsonWrapper)
     # Empty type data and no brightness DP: keep the V1 (default) ranges
@@ -189,18 +185,17 @@ def test_json_colour_data_without_ranges_fallback_v2() -> None:
     """Test JSON colour_data without ranges honours the V2 fallback mode."""
     device = without_quirk(create_device("bzyd_45idzfufidgee7ir.json"))
     # This device has a quirk overriding the colour_data ranges
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definition = get_default_definition(
-            device,
-            switch_dpcode="switch_led",
-            brightness_dpcode=None,
-            brightness_max_dpcode=None,
-            brightness_min_dpcode=None,
-            color_data_dpcode="colour_data",
-            color_mode_dpcode="work_mode",
-            color_temp_dpcode=None,
-            fallback_color_data_mode=FallbackColorDataMode.V2,
-        )
+    definition = get_default_definition(
+        device,
+        switch_dpcode="switch_led",
+        brightness_dpcode=None,
+        brightness_max_dpcode=None,
+        brightness_min_dpcode=None,
+        color_data_dpcode="colour_data",
+        color_mode_dpcode="work_mode",
+        color_temp_dpcode=None,
+        fallback_color_data_mode=FallbackColorDataMode.V2,
+    )
     assert definition is not None
     assert isinstance(definition.color_data_wrapper, ColorDataJsonWrapper)
     assert definition.color_data_wrapper.h_type is DEFAULT_H_TYPE_V2

@@ -1,11 +1,9 @@
 """Test the WiFi Feeder quirk (reversed day bitmask)."""
 
-from unittest.mock import patch
-
-from tests import apply_quirk, create_device
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
+from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers.device_wrapper.service_feeder_schedule import (
     FeederSchedule,
+    get_feeder_schedule_wrapper,
 )
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -51,7 +49,6 @@ def test_get_update_commands(filled_quirks_registry: QuirksRegistry) -> None:
 
 def test_not_supported_without_quirk() -> None:
     """Without the quirk, the device has no feeder schedule wrapper."""
-    device = create_device(_FIXTURE)
+    device = without_quirk(create_device(_FIXTURE))
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        assert TUYA_QUIRKS_REGISTRY.get_quirk_for_device(device) is None
+    assert get_feeder_schedule_wrapper(device) is None

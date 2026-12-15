@@ -7,13 +7,10 @@ to the default clkg mapping, which inverts the position unless
 See https://github.com/home-assistant/core/issues/159800.
 """
 
-from unittest.mock import patch
-
 import pytest
 
 from tests import apply_quirk, create_device, without_quirk
 from tests.integration_helpers.cover import get_cover_default_definitions
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.registry import QuirksRegistry
 from tuya_device_handlers.type_information import (
     IntegerTypeInformation,
@@ -33,10 +30,9 @@ def test_quirk_overrides_type_information(
     unquirked = without_quirk(device)
     assert "csgb8eqhczvjaetl" in filled_quirks_registry._quirks
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        type_information = IntegerTypeInformation.find_dpcode(
-            unquirked, "percent_control"
-        )
+    type_information = IntegerTypeInformation.find_dpcode(
+        unquirked, "percent_control"
+    )
     assert type_information is not None
     assert isinstance(
         type_information, BackModeInvertedIntegerTypeInformationEx
@@ -60,8 +56,7 @@ def test_quirk_cancels_wrapper_inversion_when_forward(
     device.status["control_back_mode"] = "forward"
     device.status["percent_control"] = 90
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_cover_default_definitions(unquirked)
+    definitions = get_cover_default_definitions(unquirked)
     # Without the quirk the wrapper inverts 90 -> 10.
     read_wrapper = definitions["control"].current_position_wrapper
     write_wrapper = definitions["control"].set_position_wrapper
@@ -95,8 +90,7 @@ def test_quirk_inverts_when_back(
     assert device.status["control_back_mode"] == "back"
     device.status["percent_control"] = 90
 
-    with patch.dict(TUYA_QUIRKS_REGISTRY._quirks, clear=True):
-        definitions = get_cover_default_definitions(unquirked)
+    definitions = get_cover_default_definitions(unquirked)
     read_wrapper = definitions["control"].current_position_wrapper
     assert read_wrapper is not None
     assert read_wrapper.read_device_status(unquirked) == 90
