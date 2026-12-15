@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.alarm_control_panel import (
     AlarmActionWrapper,
@@ -34,13 +33,13 @@ class AlarmControlPanelQuirk(BaseEntityQuirk):
     """Quirk for an alarm control panel entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         AlarmControlPanelDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> AlarmControlPanelDefinition | None:
     """Get the default alarm control panel definition for a device."""
     if not (

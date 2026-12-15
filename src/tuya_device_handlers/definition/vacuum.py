@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import DPCodeEnumWrapper
 from tuya_device_handlers.device_wrapper.vacuum import (
@@ -33,12 +32,12 @@ class VacuumQuirk(BaseEntityQuirk):
     """Quirk for a vacuum entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         VacuumDefinition | None,
     ]
 
 
-def get_default_definition(device: CustomerDevice) -> VacuumDefinition:
+def get_default_definition(device: TuyaDevice) -> VacuumDefinition:
     """Get the default vacuum definition for a device."""
     return VacuumDefinition(
         action_wrapper=VacuumActionWrapper.find_dpcode(device),

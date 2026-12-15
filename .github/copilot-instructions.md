@@ -64,7 +64,8 @@ This file provides guidance to AI coding agents (Claude Code, GitHub Copilot, �
 
 HA Core imports specific symbols from specific paths. Treat these as a stable contract — renames or moves require a coordinated bump of HA's pinned version.
 
-- `tuya_device_handlers.devices.TUYA_QUIRKS_REGISTRY` and `tuya_device_handlers.devices.register_tuya_quirks` — used by `coordinator.py`. HA calls `register_tuya_quirks(<config>/tuya_quirks)` at setup and `TUYA_QUIRKS_REGISTRY.initialise_device_quirk(device)` per device. (Note: HA imports `TUYA_QUIRKS_REGISTRY` from `.devices`, not the top-level package — the re-export in `devices/__init__.py` is load-bearing.)
+- `tuya_device_handlers.devices.TUYA_QUIRKS_REGISTRY` and `tuya_device_handlers.devices.register_tuya_quirks` — used by `coordinator.py`. HA calls `register_tuya_quirks(<config>/tuya_quirks)` at setup and `TUYA_QUIRKS_REGISTRY.initialise_device_quirk(device)` per device, and passes the returned `TuyaDevice` to definitions and wrappers. (Note: HA imports `TUYA_QUIRKS_REGISTRY` from `.devices`, not the top-level package — the re-export in `devices/__init__.py` is load-bearing.)
+- `tuya_device_handlers.device.TuyaDevice` — the SDK device (`sdk_device`) and the quirk applied to it (`quirk`), returned by `initialise_device_quirk`. Every definition, wrapper and `TypeInformation` takes it instead of the SDK `CustomerDevice`.
 - `tuya_device_handlers.device_wrapper.DeviceWrapper` — used by `entity.py` as the generic type for `_read_wrapper` / `_async_send_wrapper_updates`.
 - `tuya_device_handlers.definition.<platform>` — every platform module exposes `<Platform>Definition` (e.g. `ClimateDefinition`, `SensorDefinition`) **and** `get_default_definition(...)`. HA platforms call `get_default_definition(...)` as the fallback when no quirk overrides; quirks return the same dataclass type.
 - `tuya_device_handlers.device_wrapper.<platform>` and `tuya_device_handlers.device_wrapper.common` — concrete wrapper classes (e.g. `ElectricityCurrentRawWrapper`, `WindDirectionEnumWrapper`, `DPCodeTypeInformationWrapper`) that HA platforms reference by name.
@@ -100,6 +101,8 @@ Ruff config lives in [pyproject.toml](../pyproject.toml) (line-length 80, isort 
 [src/tuya_device_handlers/\_\_init\_\_.py](../src/tuya_device_handlers/__init__.py) exposes `TUYA_QUIRKS_REGISTRY`, the single `QuirksRegistry` instance consumers import. The registry is a singleton: `QuirksRegistry.__new__` reuses the class-level `instance`, and `__init__` is guarded to not wipe `_quirks` on re-instantiation (see commit `e4cf692`). Treat re-instantiation as a no-op — never reset state by constructing a new registry.
 
 `QuirksRegistry` ([src/tuya_device_handlers/registry.py](../src/tuya_device_handlers/registry.py)) maps `product_id → DeviceQuirkProtocol`. The protocol has three keys: `original_function`/`original_local_strategy`/`original_status_range` (snapshots taken at apply time), `quirk_file`/`quirk_file_line` (provenance for diagnostics), and `initialise_device(device)` (the mutation step).
+
+`initialise_device_quirk(device)` applies the quirk to the SDK device and returns a `TuyaDevice` holding both. Definitions, wrappers and `find_dpcode` look the quirk up on `TuyaDevice.quirk`, not in the registry, so a device keeps the quirk that was applied to it.
 
 `purge_custom_quirks(custom_quirks_root)` filters quirks by `quirk_file.is_relative_to(...)` — this is what makes user-supplied quirks reloadable without restarting the host. Built-in quirks are not affected.
 
@@ -143,6 +146,7 @@ These two layers exist because the cloud-side device shape (datapoints) doesn't 
 
 - `definition/` — per-platform dataclasses (`TuyaClimateDefinition`, etc.) the host integration consumes to build HA entities. All inherit from `BaseEntityQuirk` ([base.py](../src/tuya_device_handlers/definition/base.py)) with a single `key` field.
 - `device_wrapper/` — `DeviceWrapper[T]` + typed `DPCodeWrapper[T]` subclasses (`DPCodeBooleanWrapper`, `DPCodeIntegerWrapper`, …) that encapsulate the read/write conversion between a raw DPCode value and the HA-facing value. `read_device_status` and `_convert_value_to_raw_value` are the override points; `find_dpcode(device, code, prefer_function=...)` is the standard lookup. Wrappers read the current value via `_read_dpcode_value`, not `device.status.get(self.dpcode)`. When a device needs custom scaling/encoding of a single datapoint, prefer `.override_dpid_type_information_cls(...)` with a class from [type_information_ex.py](../src/tuya_device_handlers/type_information_ex.py) (see [devices/cl/cl_68nvbio9.py](../src/tuya_device_handlers/devices/cl/cl_68nvbio9.py)).
+- Definitions and wrappers take a `TuyaDevice` and read through its properties (`status`, `function`, `status_range`, `quirk`, …), never through `sdk_device`, which is for SDK-only work (applying the quirk, diagnostics). Quirk application itself (`initialise_device`, `apply_when`) works on the SDK `CustomerDevice`. Never add attributes to `tuya_sharing` objects: put new per-device state on `TuyaDevice`.
 - `raw_data_model.py` — parsers for base64-encoded RAW DPs (e.g. `ElectricityData.from_bytes` handles legacy/v01/v02 layouts).
 
 ### Helpers
@@ -151,9 +155,9 @@ These two layers exist because the cloud-side device shape (datapoints) doesn't 
 
 ## Tests
 
-`tests/` mirrors `src/tuya_device_handlers/`. Per-device JSON fixtures live under [tests/fixtures/devices/](../tests/fixtures/devices/) named `<category>_<product_id>.json` — these capture real `CustomerDevice` payloads. Snapshot tests use `syrupy` (`__snapshots__/` directories). [tests/conftest.py](../tests/conftest.py) provides `mock_device` (a `CustomerDevice` Mock pre-populated with `demo_*` DPs covering every `DPType`), `unquirked_device` (the same device without quirk, as definitions and wrappers read it) and `filled_quirks_registry` (calls `register_tuya_quirks()` once per module).
+`tests/` mirrors `src/tuya_device_handlers/`. Per-device JSON fixtures live under [tests/fixtures/devices/](../tests/fixtures/devices/) named `<category>_<product_id>.json` — these capture real `CustomerDevice` payloads. Snapshot tests use `syrupy` (`__snapshots__/` directories). [tests/conftest.py](../tests/conftest.py) provides `mock_device` (a `CustomerDevice` Mock pre-populated with `demo_*` DPs covering every `DPType`), `unquirked_device` (the same device wrapped in a `TuyaDevice` without quirk, as definitions and wrappers read it) and `filled_quirks_registry` (calls `register_tuya_quirks()` once per module).
 
-Tests pass definitions and wrappers the device returned by `apply_quirk(registry, device)` or `without_quirk(device)` from [tests/\_\_init\_\_.py](../tests/__init__.py), and use `mock_device` or the device from `create_device(...)` for SDK-level checks (`local_strategy`, applying a quirk). The helpers and `unquirked_device` return the SDK device for now, and will return a `TuyaDevice` once definitions and wrappers take one.
+Tests pass definitions and wrappers the `TuyaDevice` returned by `apply_quirk(registry, device)` or `without_quirk(device)` from [tests/\_\_init\_\_.py](../tests/__init__.py), and use `mock_device` or the device from `create_device(...)` for SDK-level checks (`local_strategy`, MQTT reports through `device_map`, applying a quirk).
 
 When adding or reviewing a device quirk (including turning a diagnostics file into a fixture), follow the `tuya-device-quirk` skill in [.claude/skills/tuya-device-quirk/SKILL.md](../.claude/skills/tuya-device-quirk/SKILL.md).
 

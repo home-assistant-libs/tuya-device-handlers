@@ -4,12 +4,13 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
+from tuya_sharing import DeviceFunction, DeviceStatusRange
 
 from tests import create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
 from tuya_device_handlers.definition.cover import get_default_definition
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import DPCodeIntegerWrapper
 from tuya_device_handlers.device_wrapper.cover import (
     ControlBackModePercentageMappingWrapper,
@@ -68,13 +69,13 @@ def test_get_default_definition_fails() -> None:
 class _InvertedPercentageIntegerTypeInformation(IntegerTypeInformation):
     """Inverts a 0-100 percentage on read and write."""
 
-    def read_device_value(self, device: CustomerDevice) -> float | None:
+    def read_device_value(self, device: TuyaDevice) -> float | None:
         value = super().read_device_value(device)
         if value is None:
             return None
         return self.max - value
 
-    def prepare_set_value(self, device: CustomerDevice, value: Any) -> int:
+    def prepare_set_value(self, device: TuyaDevice, value: Any) -> int:
         if not isinstance(value, (int, float)):
             return super().prepare_set_value(device, value)
         return super().prepare_set_value(device, self.max - value)
@@ -99,17 +100,17 @@ def test_cover_position_quirk_type_information_override(
     expected_raw_write: int,
 ) -> None:
     """A quirk-supplied TypeInformation flows through to the cover wrapper."""
-    device = create_device("cl_zah67ekd.json")
-    (
+    sdk_device = create_device("cl_zah67ekd.json")
+    quirk = (
         DeviceQuirk()
-        .applies_to(product_id=device.product_id)
+        .applies_to(product_id=sdk_device.product_id)
         .override_dpid_type_information_cls(
             dpid=3,
             dpcode="percent_state",
             type_information_cls=type_information_cls_override,
         )
-        .register(TUYA_QUIRKS_REGISTRY)
     )
+    device = TuyaDevice(sdk_device, quirk)
 
     definition = get_default_definition(
         device,

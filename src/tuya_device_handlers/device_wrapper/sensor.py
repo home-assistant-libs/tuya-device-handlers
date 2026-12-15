@@ -3,8 +3,7 @@
 from datetime import UTC, datetime, timedelta
 import logging
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.raw_data_model import (
     CatLitterBoxVisitData,
     ElectricityData,
@@ -51,7 +50,7 @@ class WindDirectionEnumWrapper(DPCodeEnumWrapper[float]):
         "north_north_west": 337.5,
     }
 
-    def read_device_status(self, device: CustomerDevice) -> float | None:
+    def read_device_status(self, device: TuyaDevice) -> float | None:
         """Read the device value for the dpcode."""
         if (status := self._read_dpcode_value(device)) is None:
             return None
@@ -71,7 +70,7 @@ class DeltaIntegerWrapper(DPCodeIntegerWrapper):
 
     def skip_update(
         self,
-        device: CustomerDevice,
+        device: TuyaDevice,
         updated_status_properties: list[str],
         dp_timestamps: dict[str, int] | None = None,
     ) -> bool:
@@ -103,7 +102,7 @@ class DeltaIntegerWrapper(DPCodeIntegerWrapper):
         self._last_dp_timestamp = current_timestamp
         return False
 
-    def read_device_status(self, device: CustomerDevice) -> float | None:
+    def read_device_status(self, device: TuyaDevice) -> float | None:
         """Read device status, returning accumulated value for delta reports."""
         return self._accumulated_value
 
@@ -135,7 +134,7 @@ class RemainingTimeTimestampWrapper(DPCodeIntegerWrapper[datetime]):
         self._end_time: datetime | None = None
         self._initialized = False
 
-    def _calculate_end_time(self, device: CustomerDevice) -> datetime | None:
+    def _calculate_end_time(self, device: TuyaDevice) -> datetime | None:
         """Calculate the end time from the remaining time reported."""
         if (
             self._time_unit is None
@@ -153,7 +152,7 @@ class RemainingTimeTimestampWrapper(DPCodeIntegerWrapper[datetime]):
 
     def skip_update(
         self,
-        device: CustomerDevice,
+        device: TuyaDevice,
         updated_status_properties: list[str],
         dp_timestamps: dict[str, int] | None = None,
     ) -> bool:
@@ -169,7 +168,7 @@ class RemainingTimeTimestampWrapper(DPCodeIntegerWrapper[datetime]):
         self._initialized = True
         return False
 
-    def read_device_status(self, device: CustomerDevice) -> datetime | None:
+    def read_device_status(self, device: TuyaDevice) -> datetime | None:
         """Return the end time."""
         if not self._initialized:
             self._end_time = self._calculate_end_time(device)

@@ -8,12 +8,11 @@ https://github.com/home-assistant/core/blob/dev/homeassistant/components/tuya/sw
 
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.definition.switch import (
     SwitchDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 
 
 @dataclass(frozen=True)
@@ -248,7 +247,7 @@ _SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
 
 
 def get_switch_default_definitions(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> dict[str, SwitchDefinition]:
     """Get the default switch definitions Home Assistant builds for a device."""
     return {

@@ -6,8 +6,7 @@ from enum import StrEnum
 import json
 from typing import Any, cast
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBooleanWrapper,
@@ -45,7 +44,7 @@ class LightQuirk(BaseEntityQuirk):
     """Quirk for a light entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         LightDefinition | None,
     ]
 
@@ -60,7 +59,7 @@ class FallbackColorDataMode(StrEnum):
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     *,
     switch_dpcode: str,
     brightness_dpcode: str | tuple[str, ...] | None = None,
@@ -103,7 +102,7 @@ def get_default_definition(
 
 
 def _get_brightness_wrapper(
-    device: CustomerDevice,
+    device: TuyaDevice,
     *,
     brightness_dpcode: str | tuple[str, ...] | None,
     brightness_max_dpcode: str | None,
@@ -137,7 +136,7 @@ def _get_brightness_wrapper(
 
 
 def _get_color_data_wrapper(
-    device: CustomerDevice,
+    device: TuyaDevice,
     brightness_wrapper: BrightnessWrapper | None,
     *,
     color_data_dpcode: str | tuple[str, ...] | None,
@@ -161,7 +160,7 @@ def _get_color_data_wrapper(
 
 
 def _get_color_data_json_wrapper(
-    device: CustomerDevice,
+    device: TuyaDevice,
     brightness_wrapper: BrightnessWrapper | None,
     *,
     color_data_dpcode: str | tuple[str, ...] | None,
@@ -200,7 +199,7 @@ def _get_color_data_json_wrapper(
 
 
 def _get_color_data_string_wrapper(
-    device: CustomerDevice,
+    device: TuyaDevice,
     brightness_wrapper: BrightnessWrapper | None,
     *,
     color_data_dpcode: str | tuple[str, ...] | None,

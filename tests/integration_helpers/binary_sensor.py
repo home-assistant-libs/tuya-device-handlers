@@ -8,12 +8,11 @@ https://github.com/home-assistant/core/blob/dev/homeassistant/components/tuya/bi
 
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.definition.binary_sensor import (
     BinarySensorDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 
 _OnValue = bool | float | int | str | set[bool | float | int | str]
 
@@ -194,7 +193,7 @@ _BINARY_SENSORS: dict[str, tuple[BinarySensorEntityDescription, ...]] = {
 
 
 def get_binary_sensor_default_definitions(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> dict[str, BinarySensorDefinition]:
     """Get the default binary sensor definitions for a device."""
     return {

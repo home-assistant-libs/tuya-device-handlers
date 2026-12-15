@@ -3,8 +3,7 @@
 import base64
 from typing import Any
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.helpers.homeassistant import (
     TuyaAlarmControlPanelAction,
     TuyaAlarmControlPanelState,
@@ -20,7 +19,7 @@ class AlarmChangedByWrapper(DPCodeRawWrapper[str]):
     Decode base64 to utf-16be string, but only if alarm has been triggered.
     """
 
-    def read_device_status(self, device: CustomerDevice) -> str | None:
+    def read_device_status(self, device: TuyaDevice) -> str | None:
         """Read the device status."""
         if (
             device.status.get("master_state") != "alarm"
@@ -47,7 +46,7 @@ class AlarmStateWrapper(DPCodeEnumWrapper[TuyaAlarmControlPanelState]):
     }
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> TuyaAlarmControlPanelState | None:
         """Read the device status."""
         # When the alarm is triggered, only its 'state' is
@@ -94,7 +93,7 @@ class AlarmActionWrapper(DPCodeEnumWrapper[TuyaAlarmControlPanelAction]):
         ]
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> Any:
         """Convert value to raw value."""
         if value in self.options:

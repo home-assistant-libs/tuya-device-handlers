@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.vacuum import (
     VacuumActionWrapper,
     VacuumActivityWrapper,
@@ -91,7 +91,7 @@ def test_read_device_status(
     sample: str,
     status_updates: dict[str, Any],
     expected_device_status: TuyaVacuumActivity,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     inject_dpcode(unquirked_device, "pause", False, dptype="Boolean")
@@ -167,7 +167,7 @@ def test_vacuum_action_command(
     sample: str,
     action: TuyaVacuumAction,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     if sample == "wrapper_1":
@@ -194,7 +194,7 @@ def test_vacuum_action_command(
 
 
 def test_find_dpcode_failure(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     wrapper = VacuumActivityWrapper.find_dpcode(unquirked_device)

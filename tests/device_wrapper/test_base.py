@@ -1,11 +1,10 @@
 """Test DeviceWrapper classes."""
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.base import DeviceWrapper
 
 
-def test_skip_update(unquirked_device: CustomerDevice) -> None:
+def test_skip_update(unquirked_device: TuyaDevice) -> None:
     """Test skip_update."""
     wrapper = DeviceWrapper[str]()
 

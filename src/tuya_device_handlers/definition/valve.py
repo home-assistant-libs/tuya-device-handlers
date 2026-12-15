@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 from tuya_device_handlers.device_wrapper.extended import DPCodePercentageWrapper
@@ -26,13 +25,13 @@ class ValveQuirk(BaseEntityQuirk):
     """Quirk for a valve entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         ValveDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     dpcode: str,
     *,
     current_position_dpcode: str | tuple[str, ...] | None = None,

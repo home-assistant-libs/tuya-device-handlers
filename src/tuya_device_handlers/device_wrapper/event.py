@@ -3,7 +3,7 @@
 import base64
 from typing import Any
 
-from tuya_sharing import CustomerDevice
+from tuya_device_handlers.device import TuyaDevice
 
 from .common import (
     DPCodeBooleanWrapper,
@@ -20,9 +20,7 @@ class SimpleEventEnumWrapper(DPCodeEnumWrapper[tuple[str, None]]):
     Does not provide attributes.
     """
 
-    def read_device_status(
-        self, device: CustomerDevice
-    ) -> tuple[str, None] | None:
+    def read_device_status(self, device: TuyaDevice) -> tuple[str, None] | None:
         """Return the event details."""
         if (raw_value := self._read_dpcode_value(device)) is None:
             return None
@@ -43,7 +41,7 @@ class Base64Utf8StringEventWrapper(
         self.options = ["triggered"]
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> tuple[str, dict[str, Any]] | None:
         """Return the event with message attribute."""
         if (raw_value := self._read_dpcode_value(device)) is None:
@@ -66,7 +64,7 @@ class Base64Utf8RawEventWrapper(DPCodeRawWrapper[tuple[str, dict[str, Any]]]):
         self.options = ["triggered"]
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> tuple[str, dict[str, Any]] | None:
         """Return the event with message attribute."""
         if (status := self._read_dpcode_value(device)) is None:
@@ -87,9 +85,7 @@ class BooleanTriggerEventWrapper(DPCodeBooleanWrapper[tuple[str, None]]):
         super().__init__(dpcode, type_information)
         self.options = ["triggered"]
 
-    def read_device_status(
-        self, device: CustomerDevice
-    ) -> tuple[str, None] | None:
+    def read_device_status(self, device: TuyaDevice) -> tuple[str, None] | None:
         """Return the event when the DP code is true."""
         if not self._read_dpcode_value(device):
             return None
@@ -111,7 +107,7 @@ class IntegerUserIdEventWrapper(
         self.options = ["triggered"]
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> tuple[str, dict[str, Any]] | None:
         """Return the event with the user id attribute."""
         if (value := self._read_dpcode_value(device)) is None:

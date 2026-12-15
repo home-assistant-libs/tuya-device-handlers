@@ -6,6 +6,7 @@ from typing import Any
 
 from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.registry import QuirksRegistry
 
 
@@ -114,7 +115,7 @@ def create_device(fixture_filename: str) -> CustomerDevice:
 
 
 def send_device_update(
-    device: CustomerDevice,
+    device: TuyaDevice,
     updated_status_properties: dict[str, Any] | None = None,
 ) -> None:
     """Send device update."""
@@ -131,23 +132,17 @@ def send_device_update(
             property_list.append(key)
 
 
-def apply_quirk(
-    registry: QuirksRegistry, device: CustomerDevice
-) -> CustomerDevice:
+def apply_quirk(registry: QuirksRegistry, device: CustomerDevice) -> TuyaDevice:
     """Apply the registered quirk to the device, as Home Assistant does.
 
-    Returns the device to pass to definitions and wrappers. They still take
-    the SDK device for now, and will take the TuyaDevice returned by the
-    registry instead.
+    Returns the device to pass to definitions and wrappers.
     """
-    registry.initialise_device_quirk(device)
-    return device
+    return registry.initialise_device_quirk(device)
 
 
-def without_quirk(device: CustomerDevice) -> CustomerDevice:
+def without_quirk(device: CustomerDevice) -> TuyaDevice:
     """Return the device to pass to definitions and wrappers, without quirk.
 
-    Definitions and wrappers still look the quirk up in the registry for
-    now, so tests also clear the registry to read a device without quirk.
+    The SDK device is not modified, so it can still have a quirk applied.
     """
-    return device
+    return TuyaDevice(device, None)

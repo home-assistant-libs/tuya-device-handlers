@@ -4,8 +4,8 @@ import base64
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import SetValueOutOfRangeError
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeBitmapWrapper,
@@ -20,7 +20,7 @@ from tuya_device_handlers.device_wrapper.common import (
 
 
 def test_dpcode_not_found(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test find_dpcode with invalid dpcode."""
     type_information = DPCodeIntegerWrapper.find_dpcode(
@@ -50,7 +50,7 @@ def test_read_device_status(
     dpcode: str,
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     expected_device_status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
@@ -97,7 +97,7 @@ def test_get_update_commands(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     value: Any,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
@@ -118,7 +118,7 @@ def test_get_update_commands_value_error(
     dpcode: str,
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     value: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands (ValueError)."""
     wrapper = wrapper_type.find_dpcode(unquirked_device, dpcode)
@@ -128,7 +128,7 @@ def test_get_update_commands_value_error(
         wrapper.get_update_commands(unquirked_device, value)
 
 
-def test_enum_details(unquirked_device: CustomerDevice) -> None:
+def test_enum_details(unquirked_device: TuyaDevice) -> None:
     """Test scale_value/scale_value_back."""
     wrapper = DPCodeEnumWrapper.find_dpcode(unquirked_device, "demo_enum")
 
@@ -136,7 +136,7 @@ def test_enum_details(unquirked_device: CustomerDevice) -> None:
     assert wrapper.options == ["scene", "customize_scene", "colour"]
 
 
-def test_integer_details(unquirked_device: CustomerDevice) -> None:
+def test_integer_details(unquirked_device: TuyaDevice) -> None:
     """Test scale_value/scale_value_back."""
     wrapper = DPCodeIntegerWrapper.find_dpcode(unquirked_device, "demo_integer")
 
@@ -147,7 +147,7 @@ def test_integer_details(unquirked_device: CustomerDevice) -> None:
     assert wrapper.native_unit == "%"
 
 
-def test_skip_update(unquirked_device: CustomerDevice) -> None:
+def test_skip_update(unquirked_device: TuyaDevice) -> None:
     """Test skip_update."""
     wrapper = DPCodeIntegerWrapper.find_dpcode(unquirked_device, "demo_integer")
 

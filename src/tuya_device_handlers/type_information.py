@@ -8,10 +8,8 @@ import json
 import logging
 from typing import Any, ClassVar, Self, cast
 
-from tuya_sharing import CustomerDevice
-
-from . import TUYA_QUIRKS_REGISTRY
 from .const import DEVICE_WARNINGS, DPType
+from .device import TuyaDevice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,7 +74,7 @@ class TypeInformation[T](abc.ABC):
     @classmethod
     def find_dpcode(
         cls,
-        device: CustomerDevice,
+        device: TuyaDevice,
         dpcodes: str | tuple[str, ...] | None,
         *,
         prefer_function: bool = False,
@@ -93,7 +91,7 @@ class TypeInformation[T](abc.ABC):
             if prefer_function
             else (device.status_range, device.function)
         )
-        quirk = TUYA_QUIRKS_REGISTRY.get_quirk_for_device(device)
+        quirk = device.quirk
 
         for dpcode in dpcodes:
             report_type = (
@@ -140,10 +138,10 @@ class TypeInformation[T](abc.ABC):
         return None
 
     @abc.abstractmethod
-    def read_device_value(self, device: CustomerDevice) -> T | None:
+    def read_device_value(self, device: TuyaDevice) -> T | None:
         """Read (and validate + convert) device value."""
 
-    def prepare_set_value(self, device: CustomerDevice, value: Any) -> Any:
+    def prepare_set_value(self, device: TuyaDevice, value: Any) -> Any:
         """Prepare a Home Assistant value to be sent as a device command.
 
         Base implementation does no conversion, subclasses may
@@ -179,7 +177,7 @@ class BitmapTypeInformation(TypeInformation[int]):
             label=parsed["label"],
         )
 
-    def read_device_value(self, device: CustomerDevice) -> int | None:
+    def read_device_value(self, device: TuyaDevice) -> int | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:
             return None
@@ -206,14 +204,14 @@ class BooleanTypeInformation(TypeInformation[bool]):
 
     _DPTYPE = DPType.BOOLEAN
 
-    def prepare_set_value(self, device: CustomerDevice, value: Any) -> bool:
+    def prepare_set_value(self, device: TuyaDevice, value: Any) -> bool:
         """Prepare a Home Assistant value to be sent as a device command."""
         if not isinstance(value, bool):
             msg = f"Invalid boolean value `{value}` ({type(value).__name__})"
             raise PrepareSetValueError(msg)
         return value
 
-    def read_device_value(self, device: CustomerDevice) -> bool | None:
+    def read_device_value(self, device: TuyaDevice) -> bool | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:
             return None
@@ -262,7 +260,7 @@ class EnumTypeInformation(TypeInformation[str]):
             range=parsed["range"],
         )
 
-    def prepare_set_value(self, device: CustomerDevice, value: Any) -> str:
+    def prepare_set_value(self, device: TuyaDevice, value: Any) -> str:
         """Prepare a Home Assistant value to be sent as a device command."""
         if not isinstance(value, str):
             msg = f"Invalid string value `{value}` ({type(value).__name__})"
@@ -272,7 +270,7 @@ class EnumTypeInformation(TypeInformation[str]):
             raise PrepareSetValueError(msg)
         return value
 
-    def read_device_value(self, device: CustomerDevice) -> str | None:
+    def read_device_value(self, device: TuyaDevice) -> str | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:
             return None
@@ -337,7 +335,7 @@ class IntegerTypeInformation(TypeInformation[float]):
             report_type=report_type,
         )
 
-    def prepare_set_value(self, device: CustomerDevice, value: Any) -> int:
+    def prepare_set_value(self, device: TuyaDevice, value: Any) -> int:
         """Prepare a Home Assistant value to be sent as a device command."""
         if not isinstance(value, (int, float)):
             msg = f"Invalid numeric value `{value}` ({type(value).__name__})"
@@ -351,7 +349,7 @@ class IntegerTypeInformation(TypeInformation[float]):
             raise PrepareSetValueError(msg)
         return new_value
 
-    def read_device_value(self, device: CustomerDevice) -> float | None:
+    def read_device_value(self, device: TuyaDevice) -> float | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:
             return None
@@ -382,9 +380,7 @@ class JsonTypeInformation(TypeInformation[dict[str, Any]]):
 
     _DPTYPE = DPType.JSON
 
-    def read_device_value(
-        self, device: CustomerDevice
-    ) -> dict[str, Any] | None:
+    def read_device_value(self, device: TuyaDevice) -> dict[str, Any] | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:
             return None
@@ -410,7 +406,7 @@ class RawTypeInformation(TypeInformation[bytes]):
 
     _DPTYPE = DPType.RAW
 
-    def read_device_value(self, device: CustomerDevice) -> bytes | None:
+    def read_device_value(self, device: TuyaDevice) -> bytes | None:
         """Read the device value for this datapoint."""
         if (raw_value := device.status.get(self.dpcode)) is None:
             return None
@@ -436,6 +432,6 @@ class StringTypeInformation(TypeInformation[str]):
 
     _DPTYPE = DPType.STRING
 
-    def read_device_value(self, device: CustomerDevice) -> str | None:
+    def read_device_value(self, device: TuyaDevice) -> str | None:
         """Read the device value for this datapoint."""
         return device.status.get(self.dpcode)

@@ -3,15 +3,16 @@
 from unittest.mock import patch
 
 import pytest
-from tuya_sharing import CustomerDevice, Manager
+from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 from tuya_device_handlers.registry import QuirksRegistry
 
 
-def _get_wrapper(device: CustomerDevice, dpcode: str) -> DPCodeBooleanWrapper:
+def _get_wrapper(device: TuyaDevice, dpcode: str) -> DPCodeBooleanWrapper:
     """Return a boolean wrapper for an oscillation datapoint."""
     wrapper = DPCodeBooleanWrapper.find_dpcode(
         device, dpcode, prefer_function=True

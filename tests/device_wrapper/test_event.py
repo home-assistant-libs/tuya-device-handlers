@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
@@ -65,7 +65,7 @@ def test_read_device_status(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
     status: Any,
     expected_device_status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     unquirked_device.status[dpcode] = status
@@ -86,7 +86,7 @@ def test_read_device_status(
 
 
 def test_boolean_trigger_event(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test boolean trigger wrapper ignores false and exposes its options."""
     wrapper = BooleanTriggerEventWrapper.find_dpcode(
@@ -102,7 +102,7 @@ def test_boolean_trigger_event(
 
 
 def test_integer_user_id_event_options(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test integer user id wrapper exposes its options."""
     wrapper = IntegerUserIdEventWrapper.find_dpcode(
@@ -113,7 +113,7 @@ def test_integer_user_id_event_options(
     assert wrapper.options == ["triggered"]
 
 
-def test_integer_user_id_event_range(unquirked_device: CustomerDevice) -> None:
+def test_integer_user_id_event_range(unquirked_device: TuyaDevice) -> None:
     """Test integer user id wrapper with a lock unlock datapoint."""
     inject_dpcode(
         unquirked_device,

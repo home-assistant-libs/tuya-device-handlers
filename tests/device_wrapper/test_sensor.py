@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 import pytest
 from syrupy.assertion import SnapshotAssertion
-from tuya_sharing import CustomerDevice
 
 from tests import create_device, without_quirk
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
@@ -44,7 +44,7 @@ from . import inject_dpcode, send_wrapper_update
 
 def _snapshot_sensor(
     wrapper: DeviceWrapper[Any],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Snapshot device wrapper."""
@@ -214,7 +214,7 @@ def test_sensor_wrapper(
     dpcode: str,
     status_range: str,
     status: Any,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     snapshot: SnapshotAssertion,
 ) -> None:
     """Test sensor wrappers."""
@@ -291,7 +291,7 @@ def test_sensor_invalid_value(
     dpcode: str,
     status_range: str,
     status: str,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test sensor wrappers with invalid or None value."""
     unquirked_device.status[dpcode] = status
@@ -306,7 +306,7 @@ def test_sensor_invalid_value(
     assert wrapper.read_device_status(unquirked_device) is None
 
 
-def test_cat_litter_box_raw_wrappers(unquirked_device: CustomerDevice) -> None:
+def test_cat_litter_box_raw_wrappers(unquirked_device: TuyaDevice) -> None:
     """Test extracting values from a litter box visit payload."""
     dpcode = "demo_raw"
     unquirked_device.status[dpcode] = "AAAF2ABW"
@@ -342,7 +342,7 @@ def test_cat_litter_box_raw_wrappers(unquirked_device: CustomerDevice) -> None:
 )
 def test_raw_sensor_not_found(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test raw wrappers are not found if the payload is truncated."""
     dpcode = "demo_raw"
@@ -372,7 +372,7 @@ def test_raw_sensor_not_found(
 )
 def test_hex_string_sensor_not_found(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test hex string wrappers are not found if the payload is invalid."""
     dpcode = "demo_string"
@@ -402,7 +402,7 @@ def test_hex_string_sensor_not_found(
 )
 def test_json_attribute_sensor_not_found(
     wrapper_type: type[DPCodeTypeInformationWrapper[Any, Any, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test JSON attribute wrappers are not found if the value is missing."""
     dpcode = "demo_json"
@@ -422,7 +422,7 @@ def test_json_attribute_sensor_not_found(
 
 
 def test_delta_sensor(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test DeltaIntegerWrapper wrapper."""
     dpcode = "demo_integer_sum"
@@ -607,7 +607,7 @@ def test_electricity_hex_string_wrappers_real_device(
     ],
 )
 def test_remaining_time_timestamp_units(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
     unit: str,
     remaining: int,
     expected: datetime | None,
@@ -638,7 +638,7 @@ def test_remaining_time_timestamp_units(
 
 
 def test_remaining_time_timestamp_now(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test RemainingTimeTimestampWrapper uses the current time."""
     dpcode = "demo_countdown_left"
@@ -666,7 +666,7 @@ def test_remaining_time_timestamp_now(
 
 
 def test_remaining_time_timestamp_sensor(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test RemainingTimeTimestampWrapper keeps a stable end time."""
     dpcode = "demo_countdown_left"

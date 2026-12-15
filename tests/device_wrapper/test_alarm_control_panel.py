@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.alarm_control_panel import (
     AlarmActionWrapper,
     AlarmChangedByWrapper,
@@ -18,7 +18,7 @@ from tuya_device_handlers.helpers.homeassistant import (
 from . import inject_dpcode
 
 
-def _inject_default_alarm_codes(unquirked_device: CustomerDevice) -> None:
+def _inject_default_alarm_codes(unquirked_device: TuyaDevice) -> None:
     inject_dpcode(unquirked_device, "alarm_msg", "**REDACTED**", dptype="Raw")
     inject_dpcode(
         unquirked_device,
@@ -85,7 +85,7 @@ def test_read_device_status(
     status_updates: dict[str, Any],
     expected_state: TuyaAlarmControlPanelState,
     expected_changed_by: str | None,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     _inject_default_alarm_codes(unquirked_device)
@@ -140,7 +140,7 @@ def test_read_device_status(
 def test_get_update_commands(
     value: TuyaAlarmControlPanelAction,
     expected: list[dict[str, Any]],
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     _inject_default_alarm_codes(unquirked_device)
@@ -151,7 +151,7 @@ def test_get_update_commands(
 
 
 def test_invalid_update_commands(
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test get_update_commands."""
     _inject_default_alarm_codes(unquirked_device)

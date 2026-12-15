@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
-from tuya_sharing import CustomerDevice
 
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.binary_sensor import (
     DPCodeBitmapBitWrapper,
     DPCodeInSetWrapper,
@@ -19,7 +19,7 @@ from tuya_device_handlers.device_wrapper.binary_sensor import (
     ],
 )
 def test_bitmapbit_dpcode_not_found(
-    unquirked_device: CustomerDevice, dpcode: str, bitmap_key: str
+    unquirked_device: TuyaDevice, dpcode: str, bitmap_key: str
 ) -> None:
     """Test find_dpcode with invalid dpcode."""
     type_information = DPCodeBitmapBitWrapper.find_dpcode(
@@ -42,7 +42,7 @@ def test_bitmapbit_dpcode_not_found(
 def test_bitmapbit_device_status(
     status: Any | None,
     expected_device_status: Any | None,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     unquirked_device.status["demo_bitmap"] = status
@@ -67,7 +67,7 @@ def test_bitmapbit_device_status(
 def test_inset_device_status(
     status: Any | None,
     expected_device_status: Any | None,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status."""
     unquirked_device.status["demo_alarm_enum"] = status
@@ -91,7 +91,7 @@ def test_inset_device_status(
 def test_inset_device_status_with_off_values(
     status: Any | None,
     expected_device_status: Any | None,
-    unquirked_device: CustomerDevice,
+    unquirked_device: TuyaDevice,
 ) -> None:
     """Test read_device_status reads values outside both sets as None."""
     unquirked_device.status["demo_door_enum"] = status

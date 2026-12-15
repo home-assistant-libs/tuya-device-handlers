@@ -3,9 +3,8 @@
 import json
 from typing import Any, ClassVar
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.const import ColorTempScale
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.type_information import IntegerTypeInformation
 from tuya_device_handlers.type_information_ex import ColorTempTypeInformationEx
 from tuya_device_handlers.utils import RemapHelper
@@ -41,7 +40,7 @@ class BrightnessWrapper(DPCodeIntegerWrapper[int]):
             type_information, 0, 255
         )
 
-    def read_device_status(self, device: CustomerDevice) -> int | None:
+    def read_device_status(self, device: TuyaDevice) -> int | None:
         """Return the brightness of this light between 0..255."""
         if (brightness := self._read_dpcode_value(device)) is None:
             return None
@@ -91,7 +90,7 @@ class BrightnessWrapper(DPCodeIntegerWrapper[int]):
         return round(brightness)
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: float
+        self, device: TuyaDevice, value: float
     ) -> Any:
         """Convert HA value (0..255) to a raw device value."""
         # If there is a min/max value, the brightness is actually limited.
@@ -198,7 +197,7 @@ class ColorTempWrapper(DPCodeIntegerWrapper[int]):
                 type_information, min_mireds, max_mireds
             )
 
-    def read_device_status(self, device: CustomerDevice) -> int | None:
+    def read_device_status(self, device: TuyaDevice) -> int | None:
         """Return the color temperature value in Kelvin."""
         if (temperature := self._read_dpcode_value(device)) is None:
             return None
@@ -211,7 +210,7 @@ class ColorTempWrapper(DPCodeIntegerWrapper[int]):
         )
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: int
+        self, device: TuyaDevice, value: int
     ) -> Any:
         """Convert HA value (Kelvin) to a raw device value."""
         if self.color_temp_scale is ColorTempScale.KELVIN:
@@ -265,7 +264,7 @@ class ColorDataJsonWrapper(
     """Wrapper for a JSON-encoded color data DP code."""
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> tuple[float, float, float] | None:
         """Return a tuple (H, S, V) from this color data."""
         if (status := self._read_dpcode_value(device)) is None:
@@ -277,7 +276,7 @@ class ColorDataJsonWrapper(
         )
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: tuple[float, float, float]
+        self, device: TuyaDevice, value: tuple[float, float, float]
     ) -> Any:
         """Convert HA tuple (H, S, V) to a raw device value."""
         hue, saturation, brightness = value
@@ -302,7 +301,7 @@ class ColorDataStringWrapper(
     """
 
     def read_device_status(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> tuple[float, float, float] | None:
         """Return a tuple (H, S, V) from this color data."""
         status = self._read_dpcode_value(device)
@@ -322,7 +321,7 @@ class ColorDataStringWrapper(
         )
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: tuple[float, float, float]
+        self, device: TuyaDevice, value: tuple[float, float, float]
     ) -> Any:
         """Convert HA tuple (H, S, V) to a raw device value."""
         hue, saturation, brightness = value

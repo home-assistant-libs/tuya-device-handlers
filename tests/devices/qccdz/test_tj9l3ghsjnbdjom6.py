@@ -8,9 +8,10 @@ never reported or have no effect.
 import json
 
 import pytest
-from tuya_sharing import CustomerDevice, Manager
+from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.registry import QuirksRegistry
 from tuya_device_handlers.type_information import (
     EnumTypeInformation,
@@ -51,7 +52,7 @@ _WORK_STATES = [
 ]
 
 
-def _create_quirked_device(registry: QuirksRegistry) -> CustomerDevice:
+def _create_quirked_device(registry: QuirksRegistry) -> TuyaDevice:
     return apply_quirk(registry, create_device(_FIXTURE))
 
 

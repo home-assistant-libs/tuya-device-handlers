@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import DPCodeBooleanWrapper
 
@@ -23,13 +22,13 @@ class ButtonQuirk(BaseEntityQuirk):
     """Quirk for a button entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         ButtonDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice, dpcode: str
+    device: TuyaDevice, dpcode: str
 ) -> ButtonDefinition | None:
     """Get the default button definition for a device."""
     if wrapper := DPCodeBooleanWrapper.find_dpcode(

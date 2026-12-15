@@ -4,8 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
@@ -27,13 +26,13 @@ class EventQuirk(BaseEntityQuirk):
     """Quirk for an event entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         EventDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     dpcode: str,
     wrapper_class: type[DPCodeTypeInformationWrapper] = SimpleEventEnumWrapper,
 ) -> EventDefinition | None:

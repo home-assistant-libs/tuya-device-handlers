@@ -8,12 +8,11 @@ https://github.com/home-assistant/core/blob/dev/homeassistant/components/tuya/co
 
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.definition.cover import (
     CoverDefinition,
     get_default_definition,
 )
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
 )
@@ -119,7 +118,7 @@ _COVERS: dict[str, tuple[CoverEntityDescription, ...]] = {
 
 
 def get_cover_default_definitions(
-    device: CustomerDevice,
+    device: TuyaDevice,
 ) -> dict[str, CoverDefinition]:
     """Get the default cover definitions Home Assistant builds for a device."""
     return {

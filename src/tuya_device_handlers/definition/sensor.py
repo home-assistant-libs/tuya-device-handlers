@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeEnumWrapper,
@@ -29,13 +28,13 @@ class SensorQuirk(BaseEntityQuirk):
     """Quirk for a sensor entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         SensorDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     dpcode: str | tuple[str, ...],
     wrapper_class: tuple[type[DPCodeTypeInformationWrapper], ...] | None = None,
 ) -> SensorDefinition | None:

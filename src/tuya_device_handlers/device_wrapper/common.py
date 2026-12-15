@@ -2,8 +2,7 @@
 
 from typing import Any, Self
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.type_information import (
     BitmapTypeInformation,
     BooleanTypeInformation,
@@ -33,7 +32,7 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
 
     def skip_update(
         self,
-        device: CustomerDevice,
+        device: TuyaDevice,
         updated_status_properties: list[str],
         dp_timestamps: dict[str, int] | None = None,
     ) -> bool:
@@ -44,11 +43,11 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
         """
         return self.dpcode not in updated_status_properties
 
-    def read_device_status(self, device: CustomerDevice) -> T | None:
+    def read_device_status(self, device: TuyaDevice) -> T | None:
         """Read device status and convert to a Home Assistant value."""
         return self._read_dpcode_value(device)
 
-    def _read_dpcode_value(self, device: CustomerDevice) -> Any | None:
+    def _read_dpcode_value(self, device: TuyaDevice) -> Any | None:
         """Read the DPCode value.
 
         Base implementation returns the raw value, subclasses
@@ -58,7 +57,7 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
         return device.status.get(self.dpcode)
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> Any:
         """Convert display value back to a raw device value.
 
@@ -68,7 +67,7 @@ class DPCodeWrapper[T](DeviceWrapper[T]):
         raise NotImplementedError
 
     def get_update_commands(
-        self, device: CustomerDevice, value: T
+        self, device: TuyaDevice, value: T
     ) -> list[dict[str, Any]]:
         """Get the update commands for the dpcode.
 
@@ -100,7 +99,7 @@ class DPCodeTypeInformationWrapper[
     @classmethod
     def find_dpcode(
         cls,
-        device: CustomerDevice,
+        device: TuyaDevice,
         dpcodes: str | tuple[str, ...] | None,
         *,
         prefer_function: bool = False,
@@ -115,12 +114,12 @@ class DPCodeTypeInformationWrapper[
             )
         return None
 
-    def _read_dpcode_value(self, device: CustomerDevice) -> UnderlyingT | None:
+    def _read_dpcode_value(self, device: TuyaDevice) -> UnderlyingT | None:
         """Read and process raw value against this type information."""
         return self.type_information.read_device_value(device)
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> Any:
         """Convert a Home Assistant value back to a raw device value."""
         try:

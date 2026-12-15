@@ -3,16 +3,17 @@
 from unittest.mock import patch
 
 import pytest
-from tuya_sharing import CustomerDevice, Manager
+from tuya_sharing import Manager
 
 from tests import apply_quirk, create_device, without_quirk
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.definition.fan import get_default_definition
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.fan import FanSpeedEnumWrapper
 from tuya_device_handlers.registry import QuirksRegistry
 
 
-def _speed_wrapper(device: CustomerDevice) -> FanSpeedEnumWrapper:
+def _speed_wrapper(device: TuyaDevice) -> FanSpeedEnumWrapper:
     """Return the fan speed wrapper for the device."""
     definition = get_default_definition(device)
     assert definition is not None

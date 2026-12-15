@@ -48,7 +48,7 @@ class DeviceQuirkProtocol(Protocol):
         """Initialize the device with this quirk."""
 
     def get_feeder_schedules_wrapper(
-        self, device: CustomerDevice
+        self, device: TuyaDevice
     ) -> DeviceWrapper[list[FeederSchedule]] | None:
         """Get the feeder schedules wrapper for a device."""
 
@@ -65,9 +65,9 @@ class QuirksRegistry:
 
     # `_quirks` is copy-on-write: it is never mutated in place, only rebound
     # to a freshly built dict. That keeps readers lock-free, which matters
-    # because they run on Home Assistant's event loop (`find_dpcode`, and so
-    # every `get_default_definition`, reaches `get_quirk_for_device`) while a
-    # reload may be executing arbitrary user quirk modules off it. A reader
+    # because they run on Home Assistant's event loop
+    # (`initialise_device_quirk`, `get_quirk_for_device`) while a reload may
+    # be executing arbitrary user quirk modules off it. A reader
     # sees either the pre-reload or the post-reload mapping, never a
     # partially purged one, and never blocks waiting for either.
     #
@@ -178,7 +178,8 @@ class QuirksRegistry:
     def initialise_device_quirk(self, device: CustomerDevice) -> TuyaDevice:
         """Apply the quirk to a specific device.
 
-        Returns the device with the quirk assigned to it.
+        Returns the device with the quirk assigned to it: definitions and
+        wrappers expect this object, not the SDK device.
         """
         if quirk := self._quirks.get(device.product_id):
             quirk.initialise_device(device)

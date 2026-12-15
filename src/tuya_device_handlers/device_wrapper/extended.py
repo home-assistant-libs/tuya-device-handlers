@@ -2,8 +2,7 @@
 
 from typing import Any, ClassVar, Self
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.type_information import (
     IntegerTypeInformation,
     TypeInformation,
@@ -34,14 +33,14 @@ class DPCodeRoundedIntegerWrapper(DPCodeIntegerWrapper[int]):
         return min(max(normalized, minimum), max_supported)
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> int:
         """Convert a Home Assistant value to a raw datapoint value."""
         return self._normalize_step_value(
             super()._convert_value_to_raw_value(device, value)
         )
 
-    def read_device_status(self, device: CustomerDevice) -> int | None:
+    def read_device_status(self, device: TuyaDevice) -> int | None:
         """Read and round the device status."""
         if (value := super()._read_dpcode_value(device)) is None:
             return None
@@ -67,11 +66,11 @@ class DPCodeRemappedIntegerWrapper(DPCodeIntegerWrapper[int]):
             type_information, target_min, target_max
         )
 
-    def _remap_inverted(self, device: CustomerDevice) -> bool:
+    def _remap_inverted(self, device: TuyaDevice) -> bool:
         """Check if the remap helper should be inverted."""
         return False
 
-    def read_device_status(self, device: CustomerDevice) -> int | None:
+    def read_device_status(self, device: TuyaDevice) -> int | None:
         """Read and round the device status."""
         if (value := self._read_dpcode_value(device)) is None:
             return None
@@ -83,7 +82,7 @@ class DPCodeRemappedIntegerWrapper(DPCodeIntegerWrapper[int]):
         )
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> int:
         return super()._convert_value_to_raw_value(
             device,
@@ -106,7 +105,7 @@ class DPCodePercentageWrapper(DPCodeRemappedIntegerWrapper):
 class DPCodeInvertedPercentageWrapper(DPCodePercentageWrapper):
     """Wrapper to map Tuya integer values to percentage (inverted 100..0)."""
 
-    def _remap_inverted(self, device: CustomerDevice) -> bool:
+    def _remap_inverted(self, device: TuyaDevice) -> bool:
         """Check if the remap helper should be inverted."""
         return True
 
@@ -114,14 +113,14 @@ class DPCodeInvertedPercentageWrapper(DPCodePercentageWrapper):
 class DPCodeInvertedBooleanWrapper(DPCodeBooleanWrapper):
     """Inverted boolean wrapper."""
 
-    def read_device_status(self, device: CustomerDevice) -> bool | None:
+    def read_device_status(self, device: TuyaDevice) -> bool | None:
         """Read the device value for this datapoint."""
         if (value := self._read_dpcode_value(device)) is None:
             return None
         return not value
 
     def _convert_value_to_raw_value(
-        self, device: CustomerDevice, value: Any
+        self, device: TuyaDevice, value: Any
     ) -> bool:
         return not super()._convert_value_to_raw_value(device, value)
 
@@ -138,7 +137,7 @@ class DPCodeJsonDictAttributeWrapper[T = float](DPCodeJsonWrapper[T]):
     @classmethod
     def find_dpcode(
         cls,
-        device: CustomerDevice,
+        device: TuyaDevice,
         dpcodes: str | tuple[str, ...] | None,
         *,
         prefer_function: bool = False,
@@ -159,7 +158,7 @@ class DPCodeJsonDictAttributeWrapper[T = float](DPCodeJsonWrapper[T]):
             return wrapper
         return None
 
-    def read_device_status(self, device: CustomerDevice) -> T | None:
+    def read_device_status(self, device: TuyaDevice) -> T | None:
         """Read the device value for the attribute."""
         if (status := self._read_dpcode_value(device)) is None:
             return None
@@ -188,7 +187,7 @@ class DPCodeParsedAttributeWrapper[
     @classmethod
     def find_dpcode(
         cls,
-        device: CustomerDevice,
+        device: TuyaDevice,
         dpcodes: str | tuple[str, ...] | None,
         *,
         prefer_function: bool = False,
@@ -213,7 +212,7 @@ class DPCodeParsedAttributeWrapper[
             return None
         return wrapper
 
-    def read_device_status(self, device: CustomerDevice) -> T | None:
+    def read_device_status(self, device: TuyaDevice) -> T | None:
         """Read the device value for the attribute."""
         if (raw_value := self._read_dpcode_value(device)) is None or (
             value := self._parse(raw_value)

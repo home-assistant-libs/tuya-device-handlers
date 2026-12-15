@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
@@ -38,13 +37,13 @@ class CoverQuirk(BaseEntityQuirk):
     """Quirk for a cover entity."""
 
     definition_fn: Callable[
-        [CustomerDevice],
+        [TuyaDevice],
         CoverDefinition | None,
     ]
 
 
 def get_default_definition(
-    device: CustomerDevice,
+    device: TuyaDevice,
     *,
     current_position_dpcode: str | tuple[str, ...] | None = None,
     current_state_dpcode: str | tuple[str, ...] | None = None,

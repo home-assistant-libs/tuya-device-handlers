@@ -3,9 +3,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tuya_sharing import CustomerDevice
-
 from tuya_device_handlers.const import CELSIUS_ALIASES, FAHRENHEIT_ALIASES
+from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper import DeviceWrapper
 from tuya_device_handlers.device_wrapper.climate import (
     DefaultClimateActionWrapper,
@@ -53,7 +52,7 @@ class ClimateQuirk(BaseEntityQuirk):
     """Quirk for a climate entity."""
 
     definition_fn: Callable[
-        [CustomerDevice, TuyaUnitOfTemperature],
+        [TuyaDevice, TuyaUnitOfTemperature],
         ClimateDefinition | None,
     ]
 
@@ -138,7 +137,7 @@ def get_temperature_wrappers(
 
 
 def _get_default_temperature_wrappers(
-    device: CustomerDevice, system_temperature_unit: TuyaUnitOfTemperature
+    device: TuyaDevice, system_temperature_unit: TuyaUnitOfTemperature
 ) -> tuple[
     DPCodeIntegerWrapper | None,
     DPCodeIntegerWrapper | None,
@@ -181,7 +180,7 @@ def _get_default_temperature_wrappers(
 
 
 def get_default_definition(
-    device: CustomerDevice, system_temperature_unit: TuyaUnitOfTemperature
+    device: TuyaDevice, system_temperature_unit: TuyaUnitOfTemperature
 ) -> ClimateDefinition:
     """Get the default climate definition for a device."""
     current_temperature_wrapper, set_temperature_wrapper, temperature_unit = (
