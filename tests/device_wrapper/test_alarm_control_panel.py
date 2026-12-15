@@ -18,17 +18,17 @@ from tuya_device_handlers.helpers.homeassistant import (
 from . import inject_dpcode
 
 
-def _inject_default_alarm_codes(quirked_device: CustomerDevice) -> None:
-    inject_dpcode(quirked_device, "alarm_msg", "**REDACTED**", dptype="Raw")
+def _inject_default_alarm_codes(unquirked_device: CustomerDevice) -> None:
+    inject_dpcode(unquirked_device, "alarm_msg", "**REDACTED**", dptype="Raw")
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "master_mode",
         "disarmed",
         dptype="Enum",
         values='{"range": ["disarmed", "arm", "home", "sos"]}',
     )
     inject_dpcode(
-        quirked_device,
+        unquirked_device,
         "master_state",
         "normal",
         dptype="Enum",
@@ -85,33 +85,35 @@ def test_read_device_status(
     status_updates: dict[str, Any],
     expected_state: TuyaAlarmControlPanelState,
     expected_changed_by: str | None,
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test read_device_status."""
-    _inject_default_alarm_codes(quirked_device)
-    quirked_device.status.update(status_updates)
+    _inject_default_alarm_codes(unquirked_device)
+    unquirked_device.status.update(status_updates)
     changed_by_wrapper = AlarmChangedByWrapper.find_dpcode(
-        quirked_device, "alarm_msg"
+        unquirked_device, "alarm_msg"
     )
-    state_wrapper = AlarmStateWrapper.find_dpcode(quirked_device, "master_mode")
+    state_wrapper = AlarmStateWrapper.find_dpcode(
+        unquirked_device, "master_mode"
+    )
 
     assert state_wrapper
-    assert state_wrapper.read_device_status(quirked_device) == expected_state
+    assert state_wrapper.read_device_status(unquirked_device) == expected_state
     assert changed_by_wrapper
     assert (
-        changed_by_wrapper.read_device_status(quirked_device)
+        changed_by_wrapper.read_device_status(unquirked_device)
         == expected_changed_by
     )
 
     # All wrappers return None if status is None
     for dpcode in ["alarm_msg", "master_mode", "master_state"]:
-        quirked_device.status[dpcode] = None
-    assert state_wrapper.read_device_status(quirked_device) is None
+        unquirked_device.status[dpcode] = None
+    assert state_wrapper.read_device_status(unquirked_device) is None
 
     # All wrappers return None if status is missing
     for dpcode in ["alarm_msg", "master_mode", "master_state"]:
-        quirked_device.status.pop(dpcode)
-    assert state_wrapper.read_device_status(quirked_device) is None
+        unquirked_device.status.pop(dpcode)
+    assert state_wrapper.read_device_status(unquirked_device) is None
 
 
 @pytest.mark.parametrize(
@@ -138,25 +140,25 @@ def test_read_device_status(
 def test_get_update_commands(
     value: TuyaAlarmControlPanelAction,
     expected: list[dict[str, Any]],
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
-    _inject_default_alarm_codes(quirked_device)
-    wrapper = AlarmActionWrapper.find_dpcode(quirked_device, "master_mode")
+    _inject_default_alarm_codes(unquirked_device)
+    wrapper = AlarmActionWrapper.find_dpcode(unquirked_device, "master_mode")
 
     assert wrapper
-    assert wrapper.get_update_commands(quirked_device, value) == expected
+    assert wrapper.get_update_commands(unquirked_device, value) == expected
 
 
 def test_invalid_update_commands(
-    quirked_device: CustomerDevice,
+    unquirked_device: CustomerDevice,
 ) -> None:
     """Test get_update_commands."""
-    _inject_default_alarm_codes(quirked_device)
-    wrapper = AlarmActionWrapper.find_dpcode(quirked_device, "master_mode")
+    _inject_default_alarm_codes(unquirked_device)
+    wrapper = AlarmActionWrapper.find_dpcode(unquirked_device, "master_mode")
 
     assert wrapper
     with pytest.raises(
         ValueError, match="Unsupported value 12 for master_mode"
     ):
-        assert wrapper.get_update_commands(quirked_device, "12")  # ty: ignore[invalid-argument-type]
+        assert wrapper.get_update_commands(unquirked_device, "12")  # ty: ignore[invalid-argument-type]
