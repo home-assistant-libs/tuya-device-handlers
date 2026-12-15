@@ -5,8 +5,8 @@ import pathlib
 from syrupy.assertion import SnapshotAssertion
 
 from tests import create_device
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder.device_quirk import DeviceQuirk
+from tuya_device_handlers.device import QuirkedDevice
 from tuya_device_handlers.helpers.diagnostics import customer_device_as_dict
 from tuya_device_handlers.registry import QuirksRegistry
 
@@ -21,7 +21,7 @@ def _relative_quirk(quirk: str) -> str:
 
 def test_customer_device_as_dict(snapshot: SnapshotAssertion) -> None:
     """Test customer_device_as_dict."""
-    device = create_device("sfkzq_ed7frwissyqrejic.json")
+    device = QuirkedDevice(create_device("sfkzq_ed7frwissyqrejic.json"), None)
     data = customer_device_as_dict(device)
     assert data == snapshot
     assert "original_category" not in data
@@ -36,7 +36,7 @@ def test_customer_device_with_quirk_as_dict(
     """Test customer_device_as_dict."""
     device = create_device("tdq_x3o8epevyeo3z3oa.json")
 
-    filled_quirks_registry.initialise_device_quirk(device)
+    device = filled_quirks_registry.initialise_device_quirk(device)
 
     data = customer_device_as_dict(device)
     data["quirk"] = _relative_quirk(data["quirk"])
@@ -55,16 +55,10 @@ def test_customer_device_with_uninitialised_quirk_as_dict(
     A quirk is registered for the device, but initialise_device was
     never called, so the original_* attributes are absent.
     """
-    device = create_device("tdq_x3o8epevyeo3z3oa.json")
+    sdk_device = create_device("tdq_x3o8epevyeo3z3oa.json")
+    quirk = DeviceQuirk().applies_to(product_id=sdk_device.product_id)
 
-    # auto_reset_quirks reverts this registration after the test.
-    (
-        DeviceQuirk()
-        .applies_to(product_id=device.product_id)
-        .register(TUYA_QUIRKS_REGISTRY)
-    )
-
-    data = customer_device_as_dict(device)
+    data = customer_device_as_dict(QuirkedDevice(sdk_device, quirk))
     data["quirk"] = _relative_quirk(data["quirk"])
     assert data == snapshot
     assert data["quirk"] is not None

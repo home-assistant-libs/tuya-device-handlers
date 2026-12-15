@@ -3,10 +3,10 @@
 import datetime as dt
 from typing import Any
 
-from tuya_sharing import CustomerDevice, DeviceFunction, DeviceStatusRange
+from tuya_sharing import DeviceFunction, DeviceStatusRange
 
-from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.const import DEVICE_WARNINGS
+from tuya_device_handlers.device import QuirkedDevice
 
 
 def _format_functions(functions: dict[str, DeviceFunction]) -> dict[str, Any]:
@@ -34,9 +34,12 @@ def _format_status_ranges(
     }
 
 
-def customer_device_as_dict(device: CustomerDevice) -> dict[str, Any]:
+def customer_device_as_dict(
+    quirked_device: QuirkedDevice,
+) -> dict[str, Any]:
     """Represent a Tuya device as a dictionary."""
-    quirk = TUYA_QUIRKS_REGISTRY.get_quirk_for_device(device)
+    device = quirked_device.sdk_device
+    quirk = quirked_device.quirk
 
     data = {
         "id": device.id,
