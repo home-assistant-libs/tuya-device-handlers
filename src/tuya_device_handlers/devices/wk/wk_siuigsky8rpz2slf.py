@@ -18,8 +18,8 @@ from tuya_device_handlers.const import DPMode
         dpcode="mode",
         dpmode=DPMode.READ | DPMode.WRITE,
         enum_range=[
-            "eco",      # already in the cloud range
-            "auto",     # already in the cloud range
+            "eco",  # already in the cloud range
+            "auto",  # already in the cloud range
             "Comfort",  # from the warning log
         ],
     )
