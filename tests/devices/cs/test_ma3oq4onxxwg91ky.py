@@ -13,13 +13,13 @@ def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Eeese Otto extends the fault bitmap with the tankfull label."""
-    device = create_device("cs_ma3oq4onxxwg91ky.json")
+    sdk_device = create_device("cs_ma3oq4onxxwg91ky.json")
 
-    assert json.loads(device.status_range["fault"].values) == {
+    assert json.loads(sdk_device.status_range["fault"].values) == {
         "label": ["E1", "E2"]
     }
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert json.loads(device.status_range["fault"].values) == {
         "label": ["E1", "E2", "tankfull"]
@@ -30,13 +30,13 @@ def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Eeese Otto exposes a tank full binary sensor."""
-    device = create_device("cs_ma3oq4onxxwg91ky.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cs_ma3oq4onxxwg91ky.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_binary_sensor_default_definitions(unquirked)
     assert "tankfull" not in definitions
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_binary_sensor_default_definitions(device)
     assert "tankfull" in definitions

@@ -14,8 +14,8 @@ def test_quirk_overrides(
     The device's mode enum is missing "normal" and countdown_set only
     supports up to 6h. The quirk expands both to their full range.
     """
-    device = create_device("fs_xwv3jifdbhbolgh3.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("fs_xwv3jifdbhbolgh3.json")
+    unquirked = without_quirk(sdk_device)
 
     # BEFORE quirk: verify limited enum ranges
     fan_definition = get_fan_default_definition(unquirked)
@@ -37,7 +37,7 @@ def test_quirk_overrides(
     ]
 
     # APPLY quirk
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     # AFTER quirk: verify expanded enum ranges
     fan_definition = get_fan_default_definition(device)

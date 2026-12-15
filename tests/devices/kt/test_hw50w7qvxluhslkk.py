@@ -12,8 +12,8 @@ def test_fahrenheit_variant(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test the quirk fixes the unit on a Fahrenheit variant."""
-    device = create_device("kt_hw50w7qvxluhslkk.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("kt_hw50w7qvxluhslkk.json")
+    unquirked = without_quirk(sdk_device)
 
     climate_definition = get_climate_definition(
         unquirked, TuyaUnitOfTemperature.FAHRENHEIT
@@ -24,7 +24,7 @@ def test_fahrenheit_variant(
     assert set_temperature_wrapper.read_device_status(unquirked) == 65
     assert set_temperature_wrapper.native_unit == "℃"
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     climate_definition = get_climate_definition(
         device, TuyaUnitOfTemperature.FAHRENHEIT
@@ -46,9 +46,9 @@ def test_celsius_variant_is_left_untouched(
     This product_id is shared with units that report temp_set in Celsius.
     The quirk should only apply to the Fahrenheit variants (see #385).
     """
-    device = create_device("kt_hw50w7qvxluhslkk_celsius.json")
+    sdk_device = create_device("kt_hw50w7qvxluhslkk_celsius.json")
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     climate_definition = get_climate_definition(
         device, TuyaUnitOfTemperature.CELSIUS

@@ -10,17 +10,17 @@ def test_portable_ac_datapoints(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test the quirk corrects the temperature and HVAC mode schemas."""
-    device = create_device("kt_crh9iaqFowdJX5UY.json")
+    sdk_device = create_device("kt_crh9iaqFowdJX5UY.json")
 
-    assert "temp_current" not in device.status_range
-    assert json.loads(device.function["temp_set"].values) == {
+    assert "temp_current" not in sdk_device.status_range
+    assert json.loads(sdk_device.function["temp_set"].values) == {
         "min": 0,
         "unit": "℃",
         "scale": 0,
         "max": 50,
         "step": 1,
     }
-    assert json.loads(device.function["mode"].values)["range"] == [
+    assert json.loads(sdk_device.function["mode"].values)["range"] == [
         "auto",
         "cold",
         "hot",
@@ -29,7 +29,7 @@ def test_portable_ac_datapoints(
         "eco",
     ]
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     expected_temperature_range = {
         "unit": "℃",

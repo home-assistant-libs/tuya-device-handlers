@@ -38,8 +38,8 @@ def test_heater_exposes_off_hvac_mode(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test the expanded mode range exposes an off HVAC mode."""
-    device = create_device("qn_tjvnxyobs3upidjo.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("qn_tjvnxyobs3upidjo.json")
+    unquirked = without_quirk(sdk_device)
 
     definition = get_climate_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
@@ -49,7 +49,7 @@ def test_heater_exposes_off_hvac_mode(
     assert definition.preset_wrapper is not None
     assert definition.preset_wrapper.options == ["eco"]
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_climate_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition.hvac_mode_wrapper is not None

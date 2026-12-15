@@ -9,8 +9,8 @@ def test_quirk_overrides_wvc_micro_inverter_power_unit(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """WVC micro inverter reports power_total as kW instead of W."""
-    device = create_device("znnbq_7bqwya0ydtz4q3ss.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("znnbq_7bqwya0ydtz4q3ss.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_sensor_default_definitions(unquirked)
     power_wrapper = definitions["power_total"].sensor_wrapper
@@ -21,7 +21,7 @@ def test_quirk_overrides_wvc_micro_inverter_power_unit(
     assert power_wrapper.native_unit == "kW"
     assert power_wrapper.read_device_status(unquirked) == 179.641
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
     power_wrapper = definitions["power_total"].sensor_wrapper

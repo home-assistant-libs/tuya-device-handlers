@@ -161,16 +161,16 @@ def test_quirk_corrects_position(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With the quirk, a position of 25 reads as 25 and is written as is."""
-    device = create_device("<category>_<product_id>.json")
-    unquirked = without_quirk(device)
-    device.status["percent_state"] = 25
+    sdk_device = create_device("<category>_<product_id>.json")
+    unquirked = without_quirk(sdk_device)
+    sdk_device.status["percent_state"] = 25
 
     definitions = get_cover_default_definitions(unquirked)
     read_wrapper = definitions["control"].current_position_wrapper
     assert read_wrapper is not None
     assert read_wrapper.read_device_status(unquirked) == 75
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     read_wrapper = definitions["control"].current_position_wrapper
@@ -184,10 +184,10 @@ def test_quirk_corrects_position(
 ```
 
 If your cover reads `percent_control` (`clkg` covers, and covers without
-`percent_state`), set `device.status["percent_control"] = 25` instead.
+`percent_state`), set `sdk_device.status["percent_control"] = 25` instead.
 
 If your device follows `control_back_mode`, test both modes by setting
-`device.status["control_back_mode"]` before reading.
+`sdk_device.status["control_back_mode"]` before reading.
 
 ## Related
 

@@ -12,8 +12,8 @@ def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Smart Socket rescales the electricity DPs and fixes the energy unit."""
-    device = create_device("cz_wifvoilfrqeo6hvu.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cz_wifvoilfrqeo6hvu.json")
+    unquirked = without_quirk(sdk_device)
 
     # The cloud declares scale=0 for voltage/power, so the values read
     # 10x too high, and reports the energy unit as Chinese for kWh.
@@ -28,7 +28,7 @@ def test_quirk_overrides(
     )
     assert definitions["add_ele"].sensor_wrapper.native_unit == "\u5ea6"
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
 
@@ -57,8 +57,8 @@ def test_energy_keeps_delta_accumulation(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """add_ele keeps report_type=sum, so deltas are accumulated."""
-    device = create_device("cz_wifvoilfrqeo6hvu.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_wifvoilfrqeo6hvu.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert device.status_range["add_ele"].report_type == "sum"
 

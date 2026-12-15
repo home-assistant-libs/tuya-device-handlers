@@ -15,8 +15,8 @@ def test_quirk_overrides_voltage_and_power_scaling(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Voltage and power are rescaled from deci-units to V and W."""
-    device = create_device("cz_37mnhia3pojleqfh.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cz_37mnhia3pojleqfh.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_sensor_default_definitions(unquirked)
 
@@ -28,7 +28,7 @@ def test_quirk_overrides_voltage_and_power_scaling(
     assert power_wrapper.native_unit == "W"
     assert power_wrapper.read_device_status(unquirked) == 40
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
 
@@ -57,15 +57,15 @@ def test_quirk_leaves_current_untouched(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Current is already reported in mA with scale=0 and must not change."""
-    device = create_device("cz_37mnhia3pojleqfh.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cz_37mnhia3pojleqfh.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_sensor_default_definitions(unquirked)
     before = definitions["cur_current"].sensor_wrapper.read_device_status(
         unquirked
     )
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
     current_wrapper = definitions["cur_current"].sensor_wrapper
@@ -77,8 +77,8 @@ def test_quirk_keeps_high_mains_voltage_in_range(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """The raised maximum keeps voltages above 250.0 V from being dropped."""
-    device = create_device("cz_37mnhia3pojleqfh.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cz_37mnhia3pojleqfh.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     # 2524 deci-volts = 252.4 V, above the cloud-declared 2500 maximum.
     device.status["cur_voltage"] = 2524

@@ -77,12 +77,12 @@ def test_energy_meter_datapoints_added(
     expected: dict,
 ) -> None:
     """The quirk adds the missing datapoint with the right definition."""
-    device = create_device("zndb_vfwxetkavqrvg02u.json")
+    sdk_device = create_device("zndb_vfwxetkavqrvg02u.json")
 
     # BEFORE the quirk: the cloud only knows the three total datapoints.
-    assert dpcode not in device.status_range
+    assert dpcode not in sdk_device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert json.loads(device.status_range[dpcode].values) == expected
 

@@ -15,8 +15,8 @@ def test_quirk(
     Retiring dpid 124 drops the cached "temp_current" value, so the test
     injects the value a later status push for dpid 102 would provide.
     """
-    device = create_device("rs_CGJ08iaKlWqKmVuX.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("rs_CGJ08iaKlWqKmVuX.json")
+    unquirked = without_quirk(sdk_device)
 
     # Before the quirk: temp_set has an empty unit, so climate.py falls
     # back to the live (wrong) temp_unit_convert value ("f") and treats
@@ -30,7 +30,7 @@ def test_quirk(
     assert set_wrapper.type_information.unit == "f"
     assert set_wrapper.read_device_status(unquirked) == 31
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     # After the quirk: temp_set's real unit ("c") is declared on the
     # datapoint itself, so the temp_unit_convert fallback is never
@@ -60,10 +60,10 @@ def test_fahrenheit_variant(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test a Fahrenheit-reporting unit keeps its default unit handling."""
-    device = create_device("rs_CGJ08iaKlWqKmVuX.json")
-    device.status["temp_set"] = 88
+    sdk_device = create_device("rs_CGJ08iaKlWqKmVuX.json")
+    sdk_device.status["temp_set"] = 88
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     assert definition is not None

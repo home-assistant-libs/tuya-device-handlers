@@ -10,10 +10,10 @@ def test_quirk(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Test quirk rescales temperatures (reported in half degrees)."""
-    device = create_device("wk_IAYz2WK1th0cMLmL.json")
-    unquirked = without_quirk(device)
-    assert device.status["temp_set"] == 46
-    assert device.status["upper_temp"] == 45
+    sdk_device = create_device("wk_IAYz2WK1th0cMLmL.json")
+    unquirked = without_quirk(sdk_device)
+    assert sdk_device.status["temp_set"] == 46
+    assert sdk_device.status["upper_temp"] == 45
 
     definition = get_default_definition(
         unquirked, TuyaUnitOfTemperature.CELSIUS
@@ -31,7 +31,7 @@ def test_quirk(
         0.5,
     )
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definition = get_default_definition(device, TuyaUnitOfTemperature.CELSIUS)
     current = definition.current_temperature_wrapper

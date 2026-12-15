@@ -9,9 +9,9 @@ def test_quirk_removed_position(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With quirk, no position wrapper should exist."""
-    device = create_device("cl_xyakonle1azq2xgn.json")
-    unquirked = without_quirk(device)
-    device.status["percent_state"] = 0
+    sdk_device = create_device("cl_xyakonle1azq2xgn.json")
+    unquirked = without_quirk(sdk_device)
+    sdk_device.status["percent_state"] = 0
 
     definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].current_position_wrapper
@@ -19,7 +19,7 @@ def test_quirk_removed_position(
     wrapper = definitions["control"].set_position_wrapper
     assert wrapper is not None
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].current_position_wrapper

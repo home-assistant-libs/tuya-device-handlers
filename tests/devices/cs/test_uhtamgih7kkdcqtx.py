@@ -9,12 +9,12 @@ def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """DH-24 Nexi ION UV Wifi registers the indoor temperature/humidity DPs."""
-    device = create_device("cs_uhtamgih7kkdcqtx.json")
+    sdk_device = create_device("cs_uhtamgih7kkdcqtx.json")
 
-    assert "humidity_indoor" not in device.status_range
-    assert "temp_indoor" not in device.status_range
+    assert "humidity_indoor" not in sdk_device.status_range
+    assert "temp_indoor" not in sdk_device.status_range
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     assert "humidity_indoor" in device.status_range
     assert "temp_indoor" in device.status_range
@@ -24,14 +24,14 @@ def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """DH-24 Nexi ION UV Wifi exposes indoor temperature/humidity sensors."""
-    device = create_device("cs_uhtamgih7kkdcqtx.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cs_uhtamgih7kkdcqtx.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_sensor_default_definitions(unquirked)
     assert "humidity_indoor" not in definitions
     assert "temp_indoor" not in definitions
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
     assert "humidity_indoor" in definitions

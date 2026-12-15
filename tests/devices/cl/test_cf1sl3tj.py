@@ -22,15 +22,15 @@ def test_quirk_corrects_position(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With quirk, percent_state=90 reads as 90 (not inverted to 10)."""
-    device = create_device("cl_cf1sl3tj.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cl_cf1sl3tj.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].current_position_wrapper
     assert wrapper is not None
     assert wrapper.read_device_status(unquirked) == 90
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].current_position_wrapper
@@ -42,8 +42,8 @@ def test_quirk_corrects_position_write(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """With quirk, setting position 70 sends raw value 70 (not 30)."""
-    device = create_device("cl_cf1sl3tj.json")
-    unquirked = without_quirk(device)
+    sdk_device = create_device("cl_cf1sl3tj.json")
+    unquirked = without_quirk(sdk_device)
 
     definitions = get_cover_default_definitions(unquirked)
     wrapper = definitions["control"].set_position_wrapper
@@ -52,7 +52,7 @@ def test_quirk_corrects_position_write(
         {"code": "percent_control", "value": 30}
     ]
 
-    device = apply_quirk(filled_quirks_registry, device)
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_cover_default_definitions(device)
     wrapper = definitions["control"].set_position_wrapper
@@ -66,8 +66,8 @@ def test_quirk_read_handles_missing_value(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Read returns None (not inverted) when the device reports no value."""
-    device = create_device("cl_cf1sl3tj.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cl_cf1sl3tj.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
     del device.status["percent_state"]
 
     type_information = IntegerTypeInformation.find_dpcode(
@@ -81,8 +81,8 @@ def test_quirk_write_delegates_non_numeric(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
     """Write delegates non-numeric values to the parent class for validation."""
-    device = create_device("cl_cf1sl3tj.json")
-    device = apply_quirk(filled_quirks_registry, device)
+    sdk_device = create_device("cl_cf1sl3tj.json")
+    device = apply_quirk(filled_quirks_registry, sdk_device)
 
     type_information = IntegerTypeInformation.find_dpcode(
         device, "percent_control"
