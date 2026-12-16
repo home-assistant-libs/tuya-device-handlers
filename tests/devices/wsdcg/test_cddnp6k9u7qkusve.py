@@ -23,7 +23,7 @@ def test_quirk_overrides(
 
     device = apply_quirk(filled_quirks_registry, sdk_device)
 
-    assert "va_temperature" in device.status_range
+    assert "va_temperature" not in device.status_range
     assert "temp_current" in sdk_device.status_range
     assert "humidity_value" in sdk_device.status_range
     assert "temp_current_external_1" in sdk_device.status_range
@@ -55,7 +55,7 @@ def test_default_definitions(
     device = apply_quirk(filled_quirks_registry, sdk_device)
 
     definitions = get_sensor_default_definitions(device)
-    assert "va_temperature" in definitions
+    assert "va_temperature" not in definitions
     assert "temp_current" in definitions
     assert "humidity_value" in definitions
     assert "temp_current_external_1" in definitions

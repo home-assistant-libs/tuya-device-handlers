@@ -1,3 +1,5 @@
+"""Quirk for 5065WIFI weather station."""
+
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder import DeviceQuirk
 from tuya_device_handlers.const import DPMode
@@ -86,5 +88,6 @@ from tuya_device_handlers.const import DPMode
         scale=1,
         step=1,
     )
+    .remove_dpid(dpid=1, dpcode="va_temperature")
     .register(TUYA_QUIRKS_REGISTRY)
 )
