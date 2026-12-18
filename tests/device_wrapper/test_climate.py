@@ -4,11 +4,16 @@ from typing import Any
 
 import pytest
 
+from tests import create_device, without_quirk
 from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.climate import (
     DefaultClimateActionWrapper,
     DefaultHVACModeWrapper,
     DefaultPresetModeWrapper,
+    InfraredAcFanModeWrapper,
+    InfraredAcHVACModeWrapper,
+    InfraredAcPowerWrapper,
+    InfraredAcTemperatureWrapper,
     SwingModeCompositeWrapper,
 )
 from tuya_device_handlers.helpers.homeassistant import (
@@ -336,3 +341,47 @@ def test_climate_action_rejects_writes(unquirked_device: TuyaDevice) -> None:
     assert wrapper
     with pytest.raises(NotImplementedError):
         wrapper.get_update_commands(unquirked_device, TuyaClimateAction.HEATING)
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    ["infrared_ac_47peys.json", "infrared_ac_qzktzhehinzsz2je.json"],
+)
+def test_infrared_ac_wrappers(fixture: str) -> None:
+    """Test infrared AC wrappers read and convert status and commands."""
+    device = without_quirk(create_device(fixture))
+
+    power = InfraredAcPowerWrapper.find_dpcode(device)
+    hvac = InfraredAcHVACModeWrapper.find_dpcode(device, "M")
+    fan = InfraredAcFanModeWrapper.find_dpcode(device, "F")
+    temperature = InfraredAcTemperatureWrapper.find_dpcode(device, "T")
+
+    assert power
+    assert hvac
+    assert fan
+    assert temperature
+
+    assert power.read_device_status(device) is None
+    assert hvac.read_device_status(device) is None
+    assert fan.read_device_status(device) is None
+    assert temperature.read_device_status(device) is None
+
+    device.status.update({"power": True, "mode": 0, "wind": 3, "temp": 24})
+
+    assert power.read_device_status(device) is True
+    assert hvac.read_device_status(device) == TuyaClimateHVACMode.COOL
+    assert fan.read_device_status(device) == "high"
+    assert temperature.read_device_status(device) == 24
+
+    assert power.get_update_commands(device, True) == [
+        {"code": "PowerOn", "value": "PowerOn"}
+    ]
+    assert hvac.get_update_commands(device, TuyaClimateHVACMode.HEAT) == [
+        {"code": "M", "value": 1}
+    ]
+    assert fan.get_update_commands(device, "high") == [
+        {"code": "F", "value": 3}
+    ]
+    assert temperature.get_update_commands(device, 24) == [
+        {"code": "T", "value": 24}
+    ]
