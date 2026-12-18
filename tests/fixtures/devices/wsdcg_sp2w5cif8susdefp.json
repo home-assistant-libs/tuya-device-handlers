@@ -1,0 +1,34 @@
+{
+  "product_id": "sp2w5cif8susdefp",
+  "product_name": "Weather Forecast",
+  "online": true,
+  "sub": false,
+  "set_up": true,
+  "support_local": true,
+  "name": "Weather Forecast",
+  "category": "wsdcg",
+  "function": {},
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "va_temperature",
+      "config_item": {
+        "statusFormat": "{\"va_temperature\":\"$\"}",
+        "valueDesc": "{\"unit\":\"℃\",\"min\":-200,\"max\":600,\"scale\":1,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "sp2w5cif8susdefp"
+      }
+    }
+  },
+  "status_range": {
+    "va_temperature": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":-200,\"max\":600,\"scale\":1,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "va_temperature": -200
+  }
+}
