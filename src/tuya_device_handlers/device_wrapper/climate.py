@@ -277,7 +277,7 @@ class DefaultPresetModeWrapper(DPCodeEnumWrapper):
 _INFRARED_AC_MODE_TO_HVACMODE = {
     0: TuyaClimateHVACMode.COOL,
     1: TuyaClimateHVACMode.HEAT,
-    2: TuyaClimateHVACMode.HEAT_COOL,
+    2: TuyaClimateHVACMode.AUTO,
     3: TuyaClimateHVACMode.FAN_ONLY,
     4: TuyaClimateHVACMode.DRY,
 }
@@ -300,7 +300,12 @@ def _parse_ir_type_data(type_data: str) -> tuple[int, int, int] | None:
             scale = int(parsed.get("scale", 0))
             step = int(parsed.get("step", 1)) or 1
             type_name = str(parsed.get("type", "Integer")).lower()
-            if scale == 0 and type_name in ("integer", ""):
+            if (
+                min_value <= max_value
+                and step > 0
+                and scale == 0
+                and type_name in ("integer", "")
+            ):
                 result = min_value, max_value, step
     except (json.JSONDecodeError, TypeError, ValueError):
         pass
@@ -327,6 +332,101 @@ def _parse_ir_integer_range(
             min_value, max_value, step = result
             return min_value, max_value, step, dpcode
     return None
+
+
+class _InfraredAcRangeWrapper[T](DeviceWrapper[T]):
+    """Base wrapper for integer-range infrared AC datapoints."""
+
+    status_dpcode: str
+
+    def __init__(
+        self,
+        dpcode: str,
+        *,
+        min_value: int,
+        max_value: int,
+        value_step: int,
+    ) -> None:
+        """Initialize an integer-range infrared AC wrapper."""
+        self.dpcode = dpcode
+        self.values = list(range(min_value, max_value + 1, value_step))
+
+    @classmethod
+    def find_dpcode(
+        cls,
+        device: TuyaDevice,
+        dpcodes: str | tuple[str, ...] | None,
+    ) -> Self | None:
+        """Find a wrapper from an infrared AC range datapoint."""
+        if (parsed := _parse_ir_integer_range(device, dpcodes)) is None:
+            return None
+        min_value, max_value, value_step, dpcode = parsed
+        return cls(
+            dpcode=dpcode,
+            min_value=min_value,
+            max_value=max_value,
+            value_step=value_step,
+        )
+
+    def skip_update(
+        self,
+        device: TuyaDevice,
+        updated_status_properties: list[str],
+        dp_timestamps: dict[str, int] | None = None,
+    ) -> bool:
+        """Skip updates that do not report this datapoint."""
+        return self.status_dpcode not in updated_status_properties
+
+    def _read_dpcode_value(self, device: TuyaDevice) -> int | None:
+        """Read the raw reported infrared AC value."""
+        raw_value = device.status.get(self.status_dpcode)
+        try:
+            return int(raw_value) if raw_value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+
+class _InfraredAcMappedRangeWrapper[T](_InfraredAcRangeWrapper[T]):
+    """Wrapper for an integer-range datapoint mapped to named values."""
+
+    value_map: dict[int, T]
+
+    def __init__(
+        self,
+        dpcode: str,
+        *,
+        min_value: int,
+        max_value: int,
+        value_step: int,
+    ) -> None:
+        """Initialize a mapped infrared AC range wrapper."""
+        super().__init__(
+            dpcode,
+            min_value=min_value,
+            max_value=max_value,
+            value_step=value_step,
+        )
+        self.options = [
+            str(mapped_value)
+            for raw_value in self.values
+            if (mapped_value := self.value_map.get(raw_value)) is not None
+        ]
+
+    def read_device_status(self, device: TuyaDevice) -> T | None:
+        """Read and map the reported infrared AC value."""
+        if (raw_value := self._read_dpcode_value(device)) is None:
+            return None
+        return self.value_map.get(raw_value)
+
+    def get_update_commands(
+        self, device: TuyaDevice, value: T
+    ) -> list[dict[str, Any]]:
+        """Build an update command for a mapped infrared AC value."""
+        for raw_value, mapped_value in self.value_map.items():
+            if mapped_value == value and raw_value in self.values:
+                return [{"code": self.dpcode, "value": raw_value}]
+        msg = f"Unsupported value `{value}` for `{self.dpcode}`"
+        raise SetValueOutOfRangeError(msg)
 
 
 class InfraredAcPowerWrapper(DeviceWrapper[bool]):
@@ -377,166 +477,26 @@ class InfraredAcPowerWrapper(DeviceWrapper[bool]):
         return [{"code": code, "value": code}]
 
 
-class InfraredAcHVACModeWrapper(DeviceWrapper[TuyaClimateHVACMode]):
+class InfraredAcHVACModeWrapper(
+    _InfraredAcMappedRangeWrapper[TuyaClimateHVACMode]
+):
     """HVAC mode wrapper for Tuya infrared air conditioners (`M`)."""
 
-    def __init__(
-        self,
-        dpcode: str,
-        *,
-        min_value: int,
-        max_value: int,
-        value_step: int,
-    ) -> None:
-        """Initialize an infrared AC HVAC mode wrapper."""
-        self.dpcode = dpcode
-        self.min_value = min_value
-        self.max_value = max_value
-        self.value_step = value_step or 1
-        self.values = list(range(min_value, max_value + 1, self.value_step))
-        self.options = [
-            str(hvac_mode)
-            for raw_value in self.values
-            if (hvac_mode := _INFRARED_AC_MODE_TO_HVACMODE.get(raw_value))
-        ]
-
-    @classmethod
-    def find_dpcode(
-        cls,
-        device: TuyaDevice,
-        dpcodes: str | tuple[str, ...] | None,
-    ) -> "InfraredAcHVACModeWrapper | None":
-        """Find an HVAC mode wrapper from an infrared AC range datapoint."""
-        parsed = _parse_ir_integer_range(device, dpcodes)
-        if parsed is None:
-            return None
-        min_value, max_value, value_step, dpcode = parsed
-        return cls(
-            dpcode=dpcode,
-            min_value=min_value,
-            max_value=max_value,
-            value_step=value_step,
-        )
-
-    def skip_update(
-        self,
-        device: TuyaDevice,
-        updated_status_properties: list[str],
-        dp_timestamps: dict[str, int] | None = None,
-    ) -> bool:
-        """Skip updates that do not report the HVAC mode."""
-        return "mode" not in updated_status_properties
-
-    def _read_dpcode_value(self, device: TuyaDevice) -> int | None:
-        """Read the raw reported HVAC mode."""
-        raw_value = device.status.get("mode")
-        if raw_value is None:
-            return None
-        try:
-            return int(raw_value)
-        except (TypeError, ValueError):
-            return None
-
-    def read_device_status(
-        self, device: TuyaDevice
-    ) -> TuyaClimateHVACMode | None:
-        """Read the reported HVAC mode."""
-        raw_value = self._read_dpcode_value(device)
-        if raw_value is None:
-            return None
-        return _INFRARED_AC_MODE_TO_HVACMODE.get(raw_value)
-
-    def get_update_commands(
-        self, device: TuyaDevice, value: TuyaClimateHVACMode
-    ) -> list[dict[str, Any]]:
-        """Build an HVAC mode update command."""
-        for raw_value, hvac_mode in _INFRARED_AC_MODE_TO_HVACMODE.items():
-            if hvac_mode == value and raw_value in self.values:
-                return [{"code": self.dpcode, "value": raw_value}]
-        msg = f"Unsupported HVAC mode `{value}`"
-        raise SetValueOutOfRangeError(msg)
+    status_dpcode = "mode"
+    value_map = _INFRARED_AC_MODE_TO_HVACMODE
 
 
-class InfraredAcFanModeWrapper(DeviceWrapper[str]):
+class InfraredAcFanModeWrapper(_InfraredAcMappedRangeWrapper[str]):
     """Fan mode wrapper for Tuya infrared air conditioners (`F`)."""
 
-    def __init__(
-        self,
-        dpcode: str,
-        *,
-        min_value: int,
-        max_value: int,
-        value_step: int,
-    ) -> None:
-        """Initialize an infrared AC fan mode wrapper."""
-        self.dpcode = dpcode
-        self.min_value = min_value
-        self.max_value = max_value
-        self.value_step = value_step or 1
-        self.values = list(range(min_value, max_value + 1, self.value_step))
-        self.options = [
-            fan_mode
-            for raw_value in self.values
-            if (fan_mode := _INFRARED_AC_FAN_MODES.get(raw_value))
-        ]
-
-    @classmethod
-    def find_dpcode(
-        cls,
-        device: TuyaDevice,
-        dpcodes: str | tuple[str, ...] | None,
-    ) -> "InfraredAcFanModeWrapper | None":
-        """Find a fan mode wrapper from an infrared AC range datapoint."""
-        parsed = _parse_ir_integer_range(device, dpcodes)
-        if parsed is None:
-            return None
-        min_value, max_value, value_step, dpcode = parsed
-        return cls(
-            dpcode=dpcode,
-            min_value=min_value,
-            max_value=max_value,
-            value_step=value_step,
-        )
-
-    def skip_update(
-        self,
-        device: TuyaDevice,
-        updated_status_properties: list[str],
-        dp_timestamps: dict[str, int] | None = None,
-    ) -> bool:
-        """Skip updates that do not report the fan mode."""
-        return "wind" not in updated_status_properties
-
-    def _read_dpcode_value(self, device: TuyaDevice) -> int | None:
-        """Read the raw reported fan mode."""
-        raw_value = device.status.get("wind")
-        if raw_value is None:
-            return None
-        try:
-            return int(raw_value)
-        except (TypeError, ValueError):
-            return None
-
-    def read_device_status(self, device: TuyaDevice) -> str | None:
-        """Read the reported fan mode."""
-        raw_value = self._read_dpcode_value(device)
-        if raw_value is None:
-            return None
-        return _INFRARED_AC_FAN_MODES.get(raw_value)
-
-    def get_update_commands(
-        self, device: TuyaDevice, value: str
-    ) -> list[dict[str, Any]]:
-        """Build a fan mode update command."""
-        for raw_value, fan_mode in _INFRARED_AC_FAN_MODES.items():
-            if fan_mode == value and raw_value in self.values:
-                return [{"code": self.dpcode, "value": raw_value}]
-        msg = f"Unsupported fan mode `{value}`"
-        raise SetValueOutOfRangeError(msg)
+    status_dpcode = "wind"
+    value_map = _INFRARED_AC_FAN_MODES
 
 
-class InfraredAcTemperatureWrapper(DeviceWrapper[float]):
+class InfraredAcTemperatureWrapper(_InfraredAcRangeWrapper[float]):
     """Set temperature wrapper for Tuya infrared air conditioners (`T`)."""
+
+    status_dpcode = "temp"
 
     def __init__(
         self,
@@ -547,55 +507,22 @@ class InfraredAcTemperatureWrapper(DeviceWrapper[float]):
         value_step: int,
     ) -> None:
         """Initialize an infrared AC temperature wrapper."""
-        self.dpcode = dpcode
-        self.min_value = min_value
-        self.max_value = max_value
-        self.value_step = value_step or 1
-        self.values = list(range(min_value, max_value + 1, self.value_step))
-
-    @classmethod
-    def find_dpcode(
-        cls,
-        device: TuyaDevice,
-        dpcodes: str | tuple[str, ...] | None,
-    ) -> "InfraredAcTemperatureWrapper | None":
-        """Find a temperature wrapper from an infrared AC range datapoint."""
-        parsed = _parse_ir_integer_range(device, dpcodes)
-        if parsed is None:
-            return None
-        min_value, max_value, value_step, dpcode = parsed
-        return cls(
-            dpcode=dpcode,
+        super().__init__(
+            dpcode,
             min_value=min_value,
             max_value=max_value,
             value_step=value_step,
         )
-
-    def skip_update(
-        self,
-        device: TuyaDevice,
-        updated_status_properties: list[str],
-        dp_timestamps: dict[str, int] | None = None,
-    ) -> bool:
-        """Skip updates that do not report the target temperature."""
-        return "temp" not in updated_status_properties
-
-    def _read_dpcode_value(self, device: TuyaDevice) -> float | None:
-        """Read the raw reported target temperature."""
-        raw_value = device.status.get("temp")
-        if raw_value is None:
-            return None
-        try:
-            value = float(raw_value)
-        except (TypeError, ValueError):
-            return None
-        if not (self.min_value <= value <= self.max_value):
-            return None
-        return value
+        self.min_value = min_value
+        self.max_value = max_value
+        self.value_step = value_step
 
     def read_device_status(self, device: TuyaDevice) -> float | None:
         """Read the reported target temperature."""
-        return self._read_dpcode_value(device)
+        raw_value = self._read_dpcode_value(device)
+        if raw_value is None or raw_value not in self.values:
+            return None
+        return float(raw_value)
 
     def get_update_commands(
         self, device: TuyaDevice, value: float

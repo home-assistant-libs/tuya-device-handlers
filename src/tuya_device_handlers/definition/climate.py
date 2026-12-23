@@ -186,14 +186,15 @@ def _get_default_temperature_wrappers(
 def get_infrared_ac_definition(device: TuyaDevice) -> ClimateDefinition | None:
     """Get the climate definition for an infrared AC remote."""
     switch_wrapper = InfraredAcPowerWrapper.find_dpcode(device)
-    if switch_wrapper is None:
+    hvac_mode_wrapper = InfraredAcHVACModeWrapper.find_dpcode(device, "M")
+    if switch_wrapper is None or hvac_mode_wrapper is None:
         return None
 
     return ClimateDefinition(
         current_humidity_wrapper=None,
         current_temperature_wrapper=None,
         fan_mode_wrapper=InfraredAcFanModeWrapper.find_dpcode(device, "F"),
-        hvac_mode_wrapper=InfraredAcHVACModeWrapper.find_dpcode(device, "M"),
+        hvac_mode_wrapper=hvac_mode_wrapper,
         preset_wrapper=None,
         set_temperature_wrapper=InfraredAcTemperatureWrapper.find_dpcode(
             device, "T"

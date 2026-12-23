@@ -85,7 +85,7 @@ def test_get_infrared_ac_definition(fixture: str) -> None:
     assert definition.hvac_mode_wrapper.options == [
         "cool",
         "heat",
-        "heat_cool",
+        "auto",
         "fan_only",
         "dry",
     ]
@@ -100,3 +100,14 @@ def test_get_infrared_ac_definition(fixture: str) -> None:
     assert isinstance(definition.switch_wrapper, InfraredAcPowerWrapper)
     assert not definition.target_humidity_wrapper
     assert definition.temperature_unit == TuyaUnitOfTemperature.CELSIUS
+
+
+@pytest.mark.parametrize("missing_dpcode", ["PowerOn", "PowerOff", "M"])
+def test_get_infrared_ac_definition_requires_core_commands(
+    missing_dpcode: str,
+) -> None:
+    """Test infrared AC definitions require power and mode commands."""
+    device = without_quirk(create_device("infrared_ac_47peys.json"))
+    device.function.pop(missing_dpcode)
+
+    assert get_infrared_ac_definition(device) is None
