@@ -1,0 +1,154 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Curtain switch",
+  "category": "clkg",
+  "product_id": "xqvhthwkbmp3aghs",
+  "product_name": "Curtain switch",
+  "online": true,
+  "sub": false,
+  "time_zone": "+02:00",
+  "active_time": "2024-05-31T13:05:07+00:00",
+  "create_time": "2024-05-31T13:05:07+00:00",
+  "update_time": "2024-05-31T13:05:07+00:00",
+  "function": {
+    "control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"open\",\"stop\",\"close\"]}"
+    },
+    "percent_control": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":10}"
+    },
+    "cur_calibration": {
+      "type": "Enum",
+      "value": "{\"range\":[\"start\",\"end\"]}"
+    },
+    "switch_backlight": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "control_back_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"forward\",\"back\"]}"
+    },
+    "tr_timecon": {
+      "type": "Integer",
+      "value": "{\"unit\":\"s\",\"min\":10,\"max\":240,\"scale\":0,\"step\":1}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "control",
+      "config_item": {
+        "statusFormat": "{\"control\":\"$\"}",
+        "valueDesc": "{\"range\":[\"open\",\"stop\",\"close\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "xqvhthwkbmp3aghs"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "percent_control",
+      "config_item": {
+        "statusFormat": "{\"percent_control\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":10}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xqvhthwkbmp3aghs"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "cur_calibration",
+      "config_item": {
+        "statusFormat": "{\"cur_calibration\":\"$\"}",
+        "valueDesc": "{\"range\":[\"start\",\"end\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "xqvhthwkbmp3aghs"
+      }
+    },
+    "7": {
+      "value_convert": "default",
+      "status_code": "switch_backlight",
+      "config_item": {
+        "statusFormat": "{\"switch_backlight\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "xqvhthwkbmp3aghs"
+      }
+    },
+    "8": {
+      "value_convert": "default",
+      "status_code": "control_back_mode",
+      "config_item": {
+        "statusFormat": "{\"control_back_mode\":\"$\"}",
+        "valueDesc": "{\"range\":[\"forward\",\"back\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "xqvhthwkbmp3aghs"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "tr_timecon",
+      "config_item": {
+        "statusFormat": "{\"tr_timecon\":\"$\"}",
+        "valueDesc": "{\"unit\":\"s\",\"min\":10,\"max\":240,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xqvhthwkbmp3aghs"
+      }
+    }
+  },
+  "status_range": {
+    "control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"open\",\"stop\",\"close\"]}",
+      "report_type": null
+    },
+    "percent_control": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":10}",
+      "report_type": null
+    },
+    "cur_calibration": {
+      "type": "Enum",
+      "value": "{\"range\":[\"start\",\"end\"]}",
+      "report_type": null
+    },
+    "switch_backlight": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "control_back_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"forward\",\"back\"]}",
+      "report_type": null
+    },
+    "tr_timecon": {
+      "type": "Integer",
+      "value": "{\"unit\":\"s\",\"min\":10,\"max\":240,\"scale\":0,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "control": "stop",
+    "percent_control": 63,
+    "cur_calibration": "end",
+    "switch_backlight": true,
+    "control_back_mode": "forward",
+    "tr_timecon": 35
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": null
+}
