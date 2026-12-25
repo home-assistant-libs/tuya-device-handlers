@@ -1,0 +1,44 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "5065WIFI",
+  "category": "wsdcg",
+  "product_id": "cddnp6k9u7qkusve",
+  "product_name": "5065WIFI",
+  "online": true,
+  "sub": false,
+  "time_zone": "+02:00",
+  "active_time": "2026-07-18T08:44:31+00:00",
+  "create_time": "2026-07-18T08:44:31+00:00",
+  "update_time": "2026-07-18T08:44:31+00:00",
+  "function": {},
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "va_temperature",
+      "config_item": {
+        "statusFormat": "{\"va_temperature\":\"$\"}",
+        "valueDesc": "{\"unit\":\"℃\",\"min\":-200,\"max\":600,\"scale\":1,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "cddnp6k9u7qkusve"
+      }
+    }
+  },
+  "status_range": {
+    "va_temperature": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":-200,\"max\":600,\"scale\":1,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "va_temperature": -200
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": null
+}
