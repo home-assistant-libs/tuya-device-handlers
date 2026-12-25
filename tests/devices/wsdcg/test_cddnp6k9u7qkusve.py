@@ -8,9 +8,13 @@ from tuya_device_handlers.registry import QuirksRegistry
 def test_quirk_overrides(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
-    """Tem&Hum Sensor with Probe registers the temp_current DP."""
+    """Test quirk.
+
+    adds ext&int Tem&Hum Sensor of 5065WIFI weather station & remove dpid1.
+    """
     sdk_device = create_device("wsdcg_cddnp6k9u7qkusve.json")
 
+    assert sdk_device.category == "wsdcg"
     assert "va_temperature" in sdk_device.status_range
     assert "temp_current" not in sdk_device.status_range
     assert "humidity_value" not in sdk_device.status_range
@@ -23,6 +27,7 @@ def test_quirk_overrides(
 
     device = apply_quirk(filled_quirks_registry, sdk_device)
 
+    assert sdk_device.category == "qxj"
     assert "va_temperature" not in device.status_range
     assert "temp_current" in sdk_device.status_range
     assert "humidity_value" in sdk_device.status_range
@@ -37,7 +42,10 @@ def test_quirk_overrides(
 def test_default_definitions(
     filled_quirks_registry: QuirksRegistry,
 ) -> None:
-    """Tem&Hum Sensor with Probe exposes both temperature sensors."""
+    """Test quirk.
+
+    adds ext&int Tem&Hum Sensor of 5065WIFI weather station & remove dpid1.
+    """
     sdk_device = create_device("wsdcg_cddnp6k9u7qkusve.json")
     unquirked = without_quirk(sdk_device)
 

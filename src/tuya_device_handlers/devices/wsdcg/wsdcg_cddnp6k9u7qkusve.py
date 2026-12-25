@@ -1,4 +1,13 @@
-"""Quirk for 5065WIFI weather station."""
+"""Quirk for 5065WIFI weather station.
+
+the cloud only declares DP 1 (va_temperature),
+which always reports -20 °C,
+while the readings come on DP 101 to 108;
+the category is switched to qxj so that Home Assistant
+creates a sensor for each channel;
+see #826.
+
+"""
 
 from tuya_device_handlers import TUYA_QUIRKS_REGISTRY
 from tuya_device_handlers.builder import DeviceQuirk
@@ -43,7 +52,7 @@ from tuya_device_handlers.const import DPMode
         dpcode="humidity_outdoor_1",
         dpmode=DPMode.READ,
         unit="%",
-        min=00,
+        min=0,
         max=1000,
         scale=1,
         step=1,
