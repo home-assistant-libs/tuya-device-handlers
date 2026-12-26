@@ -1,0 +1,163 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Smart Zigbee M2 Switch",
+  "category": "wxkg",
+  "product_id": "dfgbtub0",
+  "product_name": "Smart Zigbee M2 Switch",
+  "online": true,
+  "sub": true,
+  "time_zone": "+08:00",
+  "active_time": "2026-08-15T13:44:32+00:00",
+  "create_time": "2026-08-15T13:44:32+00:00",
+  "update_time": "2026-08-15T13:44:32+00:00",
+  "function": {},
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "switch_mode1",
+      "config_item": {
+        "statusFormat": "{\"switch_mode1\": \"$\"}",
+        "valueDesc": "{\"range\": [\"single_click\", \"double_click\", \"long_press\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dfgbtub0"
+      }
+    },
+    "2": {
+      "value_convert": "enum",
+      "status_code": "switch_mode2",
+      "config_item": {
+        "statusFormat": "{\"switch_mode2\":\"$\"}",
+        "valueDesc": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {
+          "double_click": {
+            "code": "switch_mode2",
+            "value": "double_click"
+          },
+          "long_press": {
+            "code": "switch_mode2",
+            "value": "press"
+          },
+          "single_click": {
+            "code": "switch_mode2",
+            "value": "click"
+          }
+        },
+        "pid": "dfgbtub0"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "battery_percentage",
+      "config_item": {
+        "statusFormat": "{\"battery_percentage\": \"$\"}",
+        "valueDesc": "{\"unit\": \"%\", \"min\": 0, \"max\": 100, \"scale\": 0, \"step\": 1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dfgbtub0"
+      }
+    }
+  },
+  "status_range": {
+    "switch1_value": {
+      "type": "Enum",
+      "value": "{\"range\":[\"single_click\",\"double_click\",\"long_press\"]}",
+      "report_type": null
+    },
+    "switch_mode2": {
+      "type": "Enum",
+      "value": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+      "report_type": null
+    },
+    "battery_percentage": {
+      "type": "Integer",
+      "value": "{\"unit\": \"%\", \"min\": 0, \"max\": 100, \"scale\": 0, \"step\": 1}",
+      "report_type": null
+    },
+    "switch_mode1": {
+      "type": "Enum",
+      "value": "{\"range\": [\"single_click\", \"double_click\", \"long_press\"]}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "switch1_value": "single_click",
+    "switch_mode2": "double_click",
+    "battery_percentage": 90
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": "/config/tuya_quirks/dfgbtub0.py:7",
+  "warnings": null,
+  "original_category": "wxkg",
+  "original_function": {},
+  "original_local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "switch1_value",
+      "config_item": {
+        "statusFormat": "{\"switch1_value\":\"$\"}",
+        "valueDesc": "{\"range\":[\"single_click\",\"double_click\",\"long_press\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "dfgbtub0"
+      }
+    },
+    "2": {
+      "value_convert": "enum",
+      "status_code": "switch_mode2",
+      "config_item": {
+        "statusFormat": "{\"switch_mode2\":\"$\"}",
+        "valueDesc": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {
+          "double_click": {
+            "code": "switch_mode2",
+            "value": "double_click"
+          },
+          "long_press": {
+            "code": "switch_mode2",
+            "value": "press"
+          },
+          "single_click": {
+            "code": "switch_mode2",
+            "value": "click"
+          }
+        },
+        "pid": "dfgbtub0"
+      }
+    },
+    "10": {
+      "value_convert": "enum",
+      "status_code": "battery_percentage",
+      "config_item": {
+        "statusFormat": "{\"battery_percentage\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "dfgbtub0"
+      }
+    }
+  },
+  "original_status_range": {
+    "switch1_value": {
+      "type": "Enum",
+      "value": "{\"range\":[\"single_click\",\"double_click\",\"long_press\"]}",
+      "report_type": null
+    },
+    "switch_mode2": {
+      "type": "Enum",
+      "value": "{\"range\":[\"click\",\"double_click\",\"press\"]}",
+      "report_type": null
+    },
+    "battery_percentage": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    }
+  }
+}
