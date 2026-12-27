@@ -10,6 +10,10 @@ from tuya_device_handlers.device_wrapper.climate import (
     DefaultClimateActionWrapper,
     DefaultHVACModeWrapper,
     DefaultPresetModeWrapper,
+    InfraredAcFanModeWrapper,
+    InfraredAcHVACModeWrapper,
+    InfraredAcPowerWrapper,
+    InfraredAcTemperatureWrapper,
     SwingModeCompositeWrapper,
 )
 from tuya_device_handlers.device_wrapper.common import (
@@ -176,6 +180,29 @@ def _get_default_temperature_wrappers(
         temp_set=temp_set,
         temp_set_f=temp_set_f,
         system_temperature_unit=system_temperature_unit,
+    )
+
+
+def get_infrared_ac_definition(device: TuyaDevice) -> ClimateDefinition | None:
+    """Get the climate definition for an infrared AC remote."""
+    switch_wrapper = InfraredAcPowerWrapper.find_dpcode(device)
+    hvac_mode_wrapper = InfraredAcHVACModeWrapper.find_dpcode(device, "M")
+    if switch_wrapper is None or hvac_mode_wrapper is None:
+        return None
+
+    return ClimateDefinition(
+        current_humidity_wrapper=None,
+        current_temperature_wrapper=None,
+        fan_mode_wrapper=InfraredAcFanModeWrapper.find_dpcode(device, "F"),
+        hvac_mode_wrapper=hvac_mode_wrapper,
+        preset_wrapper=None,
+        set_temperature_wrapper=InfraredAcTemperatureWrapper.find_dpcode(
+            device, "T"
+        ),
+        swing_wrapper=None,
+        switch_wrapper=switch_wrapper,
+        target_humidity_wrapper=None,
+        temperature_unit=TuyaUnitOfTemperature.CELSIUS,
     )
 
 
