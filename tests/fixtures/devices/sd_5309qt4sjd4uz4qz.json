@@ -1,0 +1,658 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "ILIFE A30 Pro",
+  "category": "sd",
+  "product_id": "5309qt4sjd4uz4qz",
+  "product_name": "ILIFE A30  Pro",
+  "online": true,
+  "sub": false,
+  "time_zone": "+02:00",
+  "active_time": "2026-09-02T19:58:25+00:00",
+  "create_time": "2026-09-02T19:58:25+00:00",
+  "update_time": "2026-09-02T19:58:25+00:00",
+  "function": {
+    "power_go": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "pause": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "switch_charge": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"smart\",\"chargego\",\"zone\",\"pose\",\"part\"]}"
+    },
+    "suction": {
+      "type": "Enum",
+      "value": "{\"range\":[\"strong\",\"normal\",\"gentle\"]}"
+    },
+    "cistern": {
+      "type": "Enum",
+      "value": "{\"range\":[\"low\",\"middle\",\"high\"]}"
+    },
+    "seek": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "direction_control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"backward\",\"turn_left\",\"turn_right\",\"stop\"]}"
+    },
+    "reset_map": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "path_data": {
+      "type": "Raw",
+      "value": "{}"
+    },
+    "command_trans": {
+      "type": "Raw",
+      "value": "{}"
+    },
+    "request": {
+      "type": "Enum",
+      "value": "{\"range\":[\"get_map\",\"get_path\",\"get_both\"]}"
+    },
+    "reset_edge_brush": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "reset_roll_brush": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "reset_filter": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "switch_disturb": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "volume_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":10,\"scale\":0,\"step\":1}"
+    },
+    "break_clean": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "voice_data": {
+      "type": "Raw",
+      "value": "{}"
+    },
+    "dust_collection_num": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":0,\"max\":99999,\"scale\":0,\"step\":1}"
+    },
+    "dust_collection_switch": {
+      "type": "Boolean",
+      "value": "{}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "power_go",
+      "config_item": {
+        "statusFormat": "{\"power_go\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "pause",
+      "config_item": {
+        "statusFormat": "{\"pause\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "switch_charge",
+      "config_item": {
+        "statusFormat": "{\"switch_charge\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "4": {
+      "value_convert": "default",
+      "status_code": "mode",
+      "config_item": {
+        "statusFormat": "{\"mode\":\"$\"}",
+        "valueDesc": "{\"range\":[\"smart\",\"chargego\",\"zone\",\"pose\",\"part\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "5": {
+      "value_convert": "default",
+      "status_code": "status",
+      "config_item": {
+        "statusFormat": "{\"status\":\"$\"}",
+        "valueDesc": "{\"range\":[\"standby\",\"zone_clean\",\"part_clean\",\"cleaning\",\"paused\",\"goto_pos\",\"pos_arrived\",\"pos_unarrive\",\"goto_charge\",\"charging\",\"charge_done\",\"sleep\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "6": {
+      "value_convert": "default",
+      "status_code": "clean_time",
+      "config_item": {
+        "statusFormat": "{\"clean_time\":\"$\"}",
+        "valueDesc": "{\"unit\":\"min\",\"min\":0,\"max\":9999,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "7": {
+      "value_convert": "default",
+      "status_code": "clean_area",
+      "config_item": {
+        "statusFormat": "{\"clean_area\":\"$\"}",
+        "valueDesc": "{\"unit\":\"㎡\",\"min\":0,\"max\":9999,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "8": {
+      "value_convert": "default",
+      "status_code": "electricity_left",
+      "config_item": {
+        "statusFormat": "{\"electricity_left\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "9": {
+      "value_convert": "default",
+      "status_code": "suction",
+      "config_item": {
+        "statusFormat": "{\"suction\":\"$\"}",
+        "valueDesc": "{\"range\":[\"strong\",\"normal\",\"gentle\",\"closed\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "cistern",
+      "config_item": {
+        "statusFormat": "{\"cistern\":\"$\"}",
+        "valueDesc": "{\"range\":[\"low\",\"middle\",\"high\",\"closed\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "11": {
+      "value_convert": "default",
+      "status_code": "seek",
+      "config_item": {
+        "statusFormat": "{\"seek\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "12": {
+      "value_convert": "default",
+      "status_code": "direction_control",
+      "config_item": {
+        "statusFormat": "{\"direction_control\":\"$\"}",
+        "valueDesc": "{\"range\":[\"backward\",\"turn_left\",\"turn_right\",\"stop\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "13": {
+      "value_convert": "default",
+      "status_code": "reset_map",
+      "config_item": {
+        "statusFormat": "{\"reset_map\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "14": {
+      "value_convert": "default",
+      "status_code": "path_data",
+      "config_item": {
+        "statusFormat": "{\"path_data\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Raw",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "15": {
+      "value_convert": "default",
+      "status_code": "command_trans",
+      "config_item": {
+        "statusFormat": "{\"command_trans\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Raw",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "16": {
+      "value_convert": "default",
+      "status_code": "request",
+      "config_item": {
+        "statusFormat": "{\"request\":\"$\"}",
+        "valueDesc": "{\"range\":[\"get_map\",\"get_path\",\"get_both\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "17": {
+      "value_convert": "default",
+      "status_code": "edge_brush",
+      "config_item": {
+        "statusFormat": "{\"edge_brush\":\"$\"}",
+        "valueDesc": "{\"unit\":\"min\",\"min\":0,\"max\":900,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "18": {
+      "value_convert": "default",
+      "status_code": "reset_edge_brush",
+      "config_item": {
+        "statusFormat": "{\"reset_edge_brush\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "19": {
+      "value_convert": "default",
+      "status_code": "roll_brush",
+      "config_item": {
+        "statusFormat": "{\"roll_brush\":\"$\"}",
+        "valueDesc": "{\"unit\":\"min\",\"min\":0,\"max\":1800,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "20": {
+      "value_convert": "default",
+      "status_code": "reset_roll_brush",
+      "config_item": {
+        "statusFormat": "{\"reset_roll_brush\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "21": {
+      "value_convert": "default",
+      "status_code": "filter",
+      "config_item": {
+        "statusFormat": "{\"filter\":\"$\"}",
+        "valueDesc": "{\"unit\":\"min\",\"min\":0,\"max\":900,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "22": {
+      "value_convert": "default",
+      "status_code": "reset_filter",
+      "config_item": {
+        "statusFormat": "{\"reset_filter\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "25": {
+      "value_convert": "default",
+      "status_code": "switch_disturb",
+      "config_item": {
+        "statusFormat": "{\"switch_disturb\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "26": {
+      "value_convert": "default",
+      "status_code": "volume_set",
+      "config_item": {
+        "statusFormat": "{\"volume_set\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":10,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "27": {
+      "value_convert": "default",
+      "status_code": "break_clean",
+      "config_item": {
+        "statusFormat": "{\"break_clean\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "28": {
+      "value_convert": "default",
+      "status_code": "fault",
+      "config_item": {
+        "statusFormat": "{\"fault\":\"$\"}",
+        "valueDesc": "{\"label\":[\"bumper_fault\",\"obs_fault\",\"wall_fault\",\"cliff_fault\",\"land_fault\",\"nosewheel_fault\",\"l_brush_fault\",\"r_brush_fault\",\"brush_fault\",\"l_wheel_fault\",\"r_wheel_fault\",\"m_brush_fault\",\"fan_fault\",\"waterpump_fault\",\"air_pump_fault\",\"garbage_fault\",\"water_box_fault\",\"filter_fault\",\"battery_fault\",\"gyro_fault\",\"radar_fault\",\"camera_fault\",\"stuck_fault\",\"flow_fault\",\"other_fault\",\"low_light_fault\",\"water1_fault\",\"water2_fault\",\"explore_fault\"]}",
+        "valueType": "Bitmap",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "29": {
+      "value_convert": "default",
+      "status_code": "total_clean_area",
+      "config_item": {
+        "statusFormat": "{\"total_clean_area\":\"$\"}",
+        "valueDesc": "{\"unit\":\"㎡\",\"min\":0,\"max\":2073741824,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "30": {
+      "value_convert": "default",
+      "status_code": "total_clean_count",
+      "config_item": {
+        "statusFormat": "{\"total_clean_count\":\"$\"}",
+        "valueDesc": "{\"unit\":\"\",\"min\":0,\"max\":2073741824,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "31": {
+      "value_convert": "default",
+      "status_code": "total_clean_time",
+      "config_item": {
+        "statusFormat": "{\"total_clean_time\":\"$\"}",
+        "valueDesc": "{\"unit\":\"min\",\"min\":0,\"max\":2073741824,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "35": {
+      "value_convert": "default",
+      "status_code": "voice_data",
+      "config_item": {
+        "statusFormat": "{\"voice_data\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Raw",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "37": {
+      "value_convert": "default",
+      "status_code": "dust_collection_num",
+      "config_item": {
+        "statusFormat": "{\"dust_collection_num\":\"$\"}",
+        "valueDesc": "{\"unit\":\"\",\"min\":0,\"max\":99999,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    },
+    "38": {
+      "value_convert": "default",
+      "status_code": "dust_collection_switch",
+      "config_item": {
+        "statusFormat": "{\"dust_collection_switch\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "5309qt4sjd4uz4qz"
+      }
+    }
+  },
+  "status_range": {
+    "power_go": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "pause": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "switch_charge": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"smart\",\"chargego\",\"zone\",\"pose\",\"part\"]}",
+      "report_type": null
+    },
+    "status": {
+      "type": "Enum",
+      "value": "{\"range\":[\"standby\",\"zone_clean\",\"part_clean\",\"cleaning\",\"paused\",\"goto_pos\",\"pos_arrived\",\"pos_unarrive\",\"goto_charge\",\"charging\",\"charge_done\",\"sleep\"]}",
+      "report_type": null
+    },
+    "clean_time": {
+      "type": "Integer",
+      "value": "{\"unit\":\"min\",\"min\":0,\"max\":9999,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "clean_area": {
+      "type": "Integer",
+      "value": "{\"unit\":\"㎡\",\"min\":0,\"max\":9999,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "electricity_left": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "suction": {
+      "type": "Enum",
+      "value": "{\"range\":[\"strong\",\"normal\",\"gentle\",\"closed\"]}",
+      "report_type": null
+    },
+    "cistern": {
+      "type": "Enum",
+      "value": "{\"range\":[\"low\",\"middle\",\"high\",\"closed\"]}",
+      "report_type": null
+    },
+    "seek": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "direction_control": {
+      "type": "Enum",
+      "value": "{\"range\":[\"backward\",\"turn_left\",\"turn_right\",\"stop\"]}",
+      "report_type": null
+    },
+    "reset_map": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "path_data": {
+      "type": "Raw",
+      "value": "{}",
+      "report_type": null
+    },
+    "command_trans": {
+      "type": "Raw",
+      "value": "{}",
+      "report_type": null
+    },
+    "request": {
+      "type": "Enum",
+      "value": "{\"range\":[\"get_map\",\"get_path\",\"get_both\"]}",
+      "report_type": null
+    },
+    "edge_brush": {
+      "type": "Integer",
+      "value": "{\"unit\":\"min\",\"min\":0,\"max\":900,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "reset_edge_brush": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "roll_brush": {
+      "type": "Integer",
+      "value": "{\"unit\":\"min\",\"min\":0,\"max\":1800,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "reset_roll_brush": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "filter": {
+      "type": "Integer",
+      "value": "{\"unit\":\"min\",\"min\":0,\"max\":900,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "reset_filter": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "switch_disturb": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "volume_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":10,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "break_clean": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "fault": {
+      "type": "Bitmap",
+      "value": "{\"label\":[\"bumper_fault\",\"obs_fault\",\"wall_fault\",\"cliff_fault\",\"land_fault\",\"nosewheel_fault\",\"l_brush_fault\",\"r_brush_fault\",\"brush_fault\",\"l_wheel_fault\",\"r_wheel_fault\",\"m_brush_fault\",\"fan_fault\",\"waterpump_fault\",\"air_pump_fault\",\"garbage_fault\",\"water_box_fault\",\"filter_fault\",\"battery_fault\",\"gyro_fault\",\"radar_fault\",\"camera_fault\",\"stuck_fault\",\"flow_fault\",\"other_fault\",\"low_light_fault\",\"water1_fault\",\"water2_fault\",\"explore_fault\"]}",
+      "report_type": null
+    },
+    "total_clean_area": {
+      "type": "Integer",
+      "value": "{\"unit\":\"㎡\",\"min\":0,\"max\":2073741824,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "total_clean_count": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":0,\"max\":2073741824,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "total_clean_time": {
+      "type": "Integer",
+      "value": "{\"unit\":\"min\",\"min\":0,\"max\":2073741824,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "voice_data": {
+      "type": "Raw",
+      "value": "{}",
+      "report_type": null
+    },
+    "dust_collection_num": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":0,\"max\":99999,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "dust_collection_switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "power_go": false,
+    "pause": false,
+    "switch_charge": false,
+    "mode": "smart",
+    "status": "base_sleeping",
+    "clean_time": 16,
+    "clean_area": 13,
+    "electricity_left": 100,
+    "suction": "normal",
+    "cistern": "low",
+    "seek": false,
+    "direction_control": "foward",
+    "reset_map": false,
+    "path_data": "",
+    "command_trans": "qgABFxc=",
+    "request": "get_map",
+    "edge_brush": 747,
+    "reset_edge_brush": false,
+    "roll_brush": 1602,
+    "reset_roll_brush": false,
+    "filter": 702,
+    "reset_filter": false,
+    "switch_disturb": false,
+    "volume_set": 0,
+    "break_clean": true,
+    "fault": 0,
+    "total_clean_area": 1483,
+    "total_clean_count": 172,
+    "total_clean_time": 2065,
+    "voice_data": "qgAHNQAAAAAAADU=",
+    "dust_collection_num": 1,
+    "dust_collection_switch": false
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": [
+    "enum_out_range|status|base_sleeping"
+  ]
+}
