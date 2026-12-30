@@ -1,0 +1,114 @@
+{
+  "endpoint": "https://apigw.tuyaus.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Dimmer Switch",
+  "category": "tgkg",
+  "product_id": "jkxm3kquvq7o8c0f",
+  "product_name": "Dimmer Switch",
+  "online": true,
+  "sub": false,
+  "time_zone": "-05:00",
+  "active_time": "2023-12-26T17:22:57+00:00",
+  "create_time": "2023-12-26T17:22:57+00:00",
+  "update_time": "2023-12-26T17:22:57+00:00",
+  "function": {
+    "switch_led_1": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "bright_value_1": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":10,\"max\":1000,\"scale\":0,\"step\":1}"
+    },
+    "brightness_min_1": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":10,\"max\":1000,\"scale\":0,\"step\":1}"
+    },
+    "led_type_1": {
+      "type": "Enum",
+      "value": "{\"range\":[\"incandescent\",\"halogen\"]}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "switch_led_1",
+      "config_item": {
+        "statusFormat": "{\"switch_led_1\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "jkxm3kquvq7o8c0f"
+      }
+    },
+    "2": {
+      "value_convert": "default",
+      "status_code": "bright_value_1",
+      "config_item": {
+        "statusFormat": "{\"bright_value_1\":\"$\"}",
+        "valueDesc": "{\"unit\":\"\",\"min\":10,\"max\":1000,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "jkxm3kquvq7o8c0f"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "brightness_min_1",
+      "config_item": {
+        "statusFormat": "{\"brightness_min_1\":\"$\"}",
+        "valueDesc": "{\"unit\":\"\",\"min\":10,\"max\":1000,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "jkxm3kquvq7o8c0f"
+      }
+    },
+    "4": {
+      "value_convert": "default",
+      "status_code": "led_type_1",
+      "config_item": {
+        "statusFormat": "{\"led_type_1\":\"$\"}",
+        "valueDesc": "{\"range\":[\"incandescent\",\"halogen\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "jkxm3kquvq7o8c0f"
+      }
+    }
+  },
+  "status_range": {
+    "switch_led_1": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "bright_value_1": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":10,\"max\":1000,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "brightness_min_1": {
+      "type": "Integer",
+      "value": "{\"unit\":\"\",\"min\":10,\"max\":1000,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "led_type_1": {
+      "type": "Enum",
+      "value": "{\"range\":[\"incandescent\",\"halogen\"]}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "switch_led_1": false,
+    "bright_value_1": 1000,
+    "brightness_min_1": 148,
+    "led_type_1": "LED"
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": [
+    "enum_out_range|led_type_1|LED"
+  ]
+}
