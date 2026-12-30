@@ -1,0 +1,68 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "HotSpot Spotless Smart",
+  "category": "qn",
+  "product_id": "12vlhhg8w3166nhl",
+  "product_name": "HotSpot Spotless Smart",
+  "online": true,
+  "sub": false,
+  "time_zone": "+00:00",
+  "active_time": "2024-01-01T00:00:00+00:00",
+  "create_time": "2024-01-01T00:00:00+00:00",
+  "update_time": "2024-01-01T00:00:00+00:00",
+  "function": {
+    "switch": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "lock": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "temp_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":5,\"max\":40,\"scale\":0,\"step\":1}"
+    }
+  },
+  "local_strategy": {},
+  "status_range": {
+    "fault": {
+      "type": "Bitmap",
+      "value": "{\"label\":[\"Fault_1\",\"Fault_2\"]}",
+      "report_type": null
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "lock": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "temp_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":5,\"max\":40,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "temp_current": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"unit\":\"min\",\"scale\":0,\"max\":1440,\"step\":60}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "switch": true,
+    "lock": false,
+    "temp_set": 20,
+    "temp_current": 19
+  },
+  "set_up": true,
+  "support_local": false,
+  "quirk": null,
+  "warnings": null
+}
