@@ -1,0 +1,207 @@
+{
+  "mqtt_connected": true,
+  "name": "AC charging pile EVCP",
+  "category": "qccdz",
+  "product_id": "wyi9i6exdmm4nti8",
+  "product_name": "AC charging pile EVCP",
+  "online": true,
+  "sub": false,
+  "function": {
+    "charge_cur_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"A\",\"min\":8,\"max\":32,\"scale\":0,\"step\":1}"
+    },
+    "work_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"charge_now\",\"charge_pct\",\"charge_energy\",\"charge_schedule\"]}"
+    },
+    "clear_energy": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "forward_energy_total",
+      "config_item": {
+        "statusFormat": "{\"forward_energy_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "work_state",
+      "config_item": {
+        "statusFormat": "{\"work_state\":\"$\"}",
+        "valueDesc": "{\"range\":[\"charger_free\",\"charger_insert\",\"charger_free_fault\",\"charger_wait\",\"charger_charging\",\"charger_pause\",\"charger_end\",\"charger_fault\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "4": {
+      "value_convert": "default",
+      "status_code": "charge_cur_set",
+      "config_item": {
+        "statusFormat": "{\"charge_cur_set\":\"$\"}",
+        "valueDesc": "{\"unit\":\"A\",\"min\":8,\"max\":32,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "5": {
+      "value_convert": "default",
+      "status_code": "sigle_phase_power",
+      "config_item": {
+        "statusFormat": "{\"sigle_phase_power\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW\",\"min\":0,\"max\":99999999,\"scale\":3,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "9": {
+      "value_convert": "default",
+      "status_code": "power_total",
+      "config_item": {
+        "statusFormat": "{\"power_total\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW\",\"min\":0,\"max\":99999999,\"scale\":3,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "14": {
+      "value_convert": "default",
+      "status_code": "work_mode",
+      "config_item": {
+        "statusFormat": "{\"work_mode\":\"$\"}",
+        "valueDesc": "{\"range\":[\"charge_now\",\"charge_pct\",\"charge_energy\",\"charge_schedule\"]}",
+        "valueType": "Enum",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "16": {
+      "value_convert": "default",
+      "status_code": "clear_energy",
+      "config_item": {
+        "statusFormat": "{\"clear_energy\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "18": {
+      "value_convert": "default",
+      "status_code": "switch",
+      "config_item": {
+        "statusFormat": "{\"switch\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "24": {
+      "value_convert": "default",
+      "status_code": "temp_current",
+      "config_item": {
+        "statusFormat": "{\"temp_current\":\"$\"}",
+        "valueDesc": "{\"unit\":\"℃\",\"min\":-40,\"max\":200,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    },
+    "25": {
+      "value_convert": "default",
+      "status_code": "charge_energy_once",
+      "config_item": {
+        "statusFormat": "{\"charge_energy_once\":\"$\"}",
+        "valueDesc": "{\"unit\":\"kW·h\",\"min\":1,\"max\":999999,\"scale\":2,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "wyi9i6exdmm4nti8"
+      }
+    }
+  },
+  "status_range": {
+    "forward_energy_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":0,\"max\":99999999,\"scale\":2,\"step\":1}",
+      "report_type": "minux"
+    },
+    "work_state": {
+      "type": "Enum",
+      "value": "{\"range\":[\"charger_free\",\"charger_insert\",\"charger_free_fault\",\"charger_wait\",\"charger_charging\",\"charger_pause\",\"charger_end\",\"charger_fault\"]}",
+      "report_type": null
+    },
+    "charge_cur_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"A\",\"min\":8,\"max\":32,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "sigle_phase_power": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW\",\"min\":0,\"max\":99999999,\"scale\":3,\"step\":1}",
+      "report_type": null
+    },
+    "power_total": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW\",\"min\":0,\"max\":99999999,\"scale\":3,\"step\":1}",
+      "report_type": null
+    },
+    "work_mode": {
+      "type": "Enum",
+      "value": "{\"range\":[\"charge_now\",\"charge_pct\",\"charge_energy\",\"charge_schedule\"]}",
+      "report_type": null
+    },
+    "clear_energy": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "temp_current": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":-40,\"max\":200,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "charge_energy_once": {
+      "type": "Integer",
+      "value": "{\"unit\":\"kW·h\",\"min\":1,\"max\":999999,\"scale\":2,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "forward_energy_total": 250372,
+    "work_state": "charger_free",
+    "charge_cur_set": 8,
+    "sigle_phase_power": 0,
+    "power_total": 0,
+    "work_mode": "charge_schedule",
+    "clear_energy": false,
+    "switch": false,
+    "temp_current": 34,
+    "charge_energy_once": 5985
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": null
+}
