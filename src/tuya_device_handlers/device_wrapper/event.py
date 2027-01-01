@@ -1,7 +1,8 @@
 """Tuya device wrapper."""
 
 import base64
-from typing import Any
+import json
+from typing import Any, Self
 
 from tuya_device_handlers.device import TuyaDevice
 
@@ -113,3 +114,50 @@ class IntegerUserIdEventWrapper(
         if (value := self._read_dpcode_value(device)) is None:
             return None
         return ("triggered", {"user_id": int(value)})
+
+
+class IpcDoorbellEventWrapper(DPCodeRawWrapper[tuple[str, None]]):
+    """Wrapper for the doorbell button in the messages of a camera.
+
+    Cameras push all their messages in one RAW DPCode, as JSON with the kind
+    of message in `cmd`: `ipc_doorbell`, `ipc_motion`, `ipc_human`, ...
+    Raises a 'ring' event for `ipc_doorbell`, other messages are ignored.
+
+    The wrapper is only found if the device has a doorbell button, as cameras
+    without one use the same DPCode.
+    """
+
+    def __init__(self, dpcode: str, type_information: Any) -> None:
+        """Init IpcDoorbellEventWrapper."""
+        super().__init__(dpcode, type_information)
+        self.options = ["ring"]
+
+    @classmethod
+    def find_dpcode(
+        cls,
+        device: TuyaDevice,
+        dpcodes: str | tuple[str, ...] | None,
+        *,
+        prefer_function: bool = False,
+    ) -> Self | None:
+        """Find the dpcode, unless the device has no doorbell button."""
+        if "doorbell_active" not in device.status_range:
+            return None
+        return super().find_dpcode(
+            device, dpcodes, prefer_function=prefer_function
+        )
+
+    def read_device_status(self, device: TuyaDevice) -> tuple[str, None] | None:
+        """Return the event when the message is about the doorbell button."""
+        if (raw_value := self._read_dpcode_value(device)) is None:
+            return None
+        try:
+            message = json.loads(raw_value)
+        except ValueError:
+            return None
+        if (
+            not isinstance(message, dict)
+            or message.get("cmd") != "ipc_doorbell"
+        ):
+            return None
+        return ("ring", None)
