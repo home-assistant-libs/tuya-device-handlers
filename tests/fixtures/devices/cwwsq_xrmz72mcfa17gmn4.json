@@ -1,0 +1,322 @@
+{
+  "endpoint": "https://apigw.tuyaeu.com",
+  "mqtt_connected": true,
+  "disabled_by": null,
+  "disabled_polling": false,
+  "name": "Cat Feeder",
+  "category": "cwwsq",
+  "product_id": "xrmz72mcfa17gmn4",
+  "product_name": "Smart Pet Feeder",
+  "online": false,
+  "sub": false,
+  "time_zone": "+03:00",
+  "active_time": "2026-10-20T10:50:41+00:00",
+  "create_time": "2026-10-20T10:50:41+00:00",
+  "update_time": "2026-10-20T10:50:41+00:00",
+  "function": {
+    "meal_plan": {
+      "type": "Raw",
+      "value": "{}"
+    },
+    "manual_feed": {
+      "type": "Integer",
+      "value": "{\"min\":1,\"max\":12,\"scale\":0,\"step\":1}"
+    },
+    "voice_times": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"max\":10,\"scale\":0,\"step\":1}"
+    },
+    "factory_reset": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "meal_plan",
+      "config_item": {
+        "statusFormat": "{\"meal_plan\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Raw",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "manual_feed",
+      "config_item": {
+        "statusFormat": "{\"manual_feed\":\"$\"}",
+        "valueDesc": "{\"min\":1,\"max\":12,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "battery_percentage",
+      "config_item": {
+        "statusFormat": "{\"battery_percentage\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "14": {
+      "value_convert": "default",
+      "status_code": "feed_report",
+      "config_item": {
+        "statusFormat": "{\"feed_report\":\"$\"}",
+        "valueDesc": "{\"min\":0,\"max\":12,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "16": {
+      "value_convert": "default",
+      "status_code": "voice_times",
+      "config_item": {
+        "statusFormat": "{\"voice_times\":\"$\"}",
+        "valueDesc": "{\"min\":0,\"max\":10,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "24": {
+      "value_convert": "default",
+      "status_code": "factory_reset",
+      "config_item": {
+        "statusFormat": "{\"factory_reset\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "25": {
+      "value_convert": "default",
+      "status_code": "switch",
+      "config_item": {
+        "statusFormat": "{\"switch\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "13": {
+      "value_convert": "default",
+      "status_code": "fault",
+      "config_item": {
+        "statusFormat": "{\"fault\": \"$\"}",
+        "valueDesc": "{\"label\": [\"food_shortage\", \"feed_blockage\", \"low_water\", \"yuliangbuzu\"]}",
+        "valueType": "Bitmap",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    }
+  },
+  "status_range": {
+    "meal_plan": {
+      "type": "Raw",
+      "value": "{}",
+      "report_type": null
+    },
+    "manual_feed": {
+      "type": "Integer",
+      "value": "{\"min\":1,\"max\":12,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "battery_percentage": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "feed_report": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"max\":12,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "voice_times": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"max\":10,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "factory_reset": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "fault": {
+      "type": "Bitmap",
+      "value": "{\"label\": [\"food_shortage\", \"feed_blockage\", \"low_water\", \"yuliangbuzu\"]}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "meal_plan": "",
+    "manual_feed": 1,
+    "battery_percentage": 100,
+    "feed_report": 0,
+    "voice_times": 2,
+    "factory_reset": false,
+    "switch": false
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": "/config/tuya_quirks/cwwsq_xrmz72mcfa17gmn4.py:78",
+  "warnings": null,
+  "original_category": "cwwsq",
+  "original_function": {
+    "meal_plan": {
+      "type": "Raw",
+      "value": "{}"
+    },
+    "manual_feed": {
+      "type": "Integer",
+      "value": "{\"min\":1,\"max\":12,\"scale\":0,\"step\":1}"
+    },
+    "voice_times": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"max\":10,\"scale\":0,\"step\":1}"
+    },
+    "factory_reset": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}"
+    }
+  },
+  "original_local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "meal_plan",
+      "config_item": {
+        "statusFormat": "{\"meal_plan\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Raw",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "manual_feed",
+      "config_item": {
+        "statusFormat": "{\"manual_feed\":\"$\"}",
+        "valueDesc": "{\"min\":1,\"max\":12,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "battery_percentage",
+      "config_item": {
+        "statusFormat": "{\"battery_percentage\":\"$\"}",
+        "valueDesc": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "14": {
+      "value_convert": "default",
+      "status_code": "feed_report",
+      "config_item": {
+        "statusFormat": "{\"feed_report\":\"$\"}",
+        "valueDesc": "{\"min\":0,\"max\":12,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "16": {
+      "value_convert": "default",
+      "status_code": "voice_times",
+      "config_item": {
+        "statusFormat": "{\"voice_times\":\"$\"}",
+        "valueDesc": "{\"min\":0,\"max\":10,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "24": {
+      "value_convert": "default",
+      "status_code": "factory_reset",
+      "config_item": {
+        "statusFormat": "{\"factory_reset\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    },
+    "25": {
+      "value_convert": "default",
+      "status_code": "switch",
+      "config_item": {
+        "statusFormat": "{\"switch\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "xrmz72mcfa17gmn4"
+      }
+    }
+  },
+  "original_status_range": {
+    "meal_plan": {
+      "type": "Raw",
+      "value": "{}",
+      "report_type": null
+    },
+    "manual_feed": {
+      "type": "Integer",
+      "value": "{\"min\":1,\"max\":12,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "battery_percentage": {
+      "type": "Integer",
+      "value": "{\"unit\":\"%\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "feed_report": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"max\":12,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "voice_times": {
+      "type": "Integer",
+      "value": "{\"min\":0,\"max\":10,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "factory_reset": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    }
+  }
+}
