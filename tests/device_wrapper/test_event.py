@@ -1,9 +1,11 @@
 """Test DeviceWrapper classes."""
 
+import base64
 from typing import Any
 
 import pytest
 
+from tests import create_device, without_quirk
 from tuya_device_handlers.device import TuyaDevice
 from tuya_device_handlers.device_wrapper.common import (
     DPCodeTypeInformationWrapper,
@@ -13,6 +15,7 @@ from tuya_device_handlers.device_wrapper.event import (
     Base64Utf8StringEventWrapper,
     BooleanTriggerEventWrapper,
     IntegerUserIdEventWrapper,
+    IpcDoorbellEventWrapper,
     SimpleEventEnumWrapper,
 )
 
@@ -135,3 +138,48 @@ def test_integer_user_id_event_range(unquirked_device: TuyaDevice) -> None:
     # A value outside the datapoint range is not an event
     unquirked_device.status["unlock_fingerprint"] = 1000
     assert wrapper.read_device_status(unquirked_device) is None
+
+
+@pytest.mark.parametrize(
+    ("message", "expected_device_status"),
+    [
+        (
+            b'{"v": "4.0", "cmd": "ipc_doorbell", "type": "image"}',
+            ("ring", None),
+        ),
+        (b'{"v": "4.0", "cmd": "ipc_motion"}', None),
+        (b'{"v": "4.0", "cmd": "ipc_human"}', None),
+        (b'{"v": "4.0"}', None),
+        (b'["ipc_doorbell"]', None),
+        (b"ipc_doorbell", None),
+        (b"\xff\xfe", None),
+        (b"", None),
+    ],
+)
+def test_ipc_doorbell_event(
+    message: bytes, expected_device_status: tuple[str, None] | None
+) -> None:
+    """Test only the message about the doorbell button is a ring."""
+    device = without_quirk(create_device("sp_sdd5f5f2dl5wydjf.json"))
+    wrapper = IpcDoorbellEventWrapper.find_dpcode(device, "initiative_message")
+
+    assert wrapper
+    assert wrapper.options == ["ring"]
+
+    device.status["initiative_message"] = base64.b64encode(message).decode()
+    assert wrapper.read_device_status(device) == expected_device_status
+
+    # No message yet
+    device.status.pop("initiative_message")
+    assert wrapper.read_device_status(device) is None
+
+
+def test_ipc_doorbell_event_without_button() -> None:
+    """Test a camera without a doorbell button does not ring."""
+    device = without_quirk(create_device("sp_sdd5f5f2dl5wydjf.json"))
+    device.status_range.pop("doorbell_active")
+
+    assert (
+        IpcDoorbellEventWrapper.find_dpcode(device, "initiative_message")
+        is None
+    )
