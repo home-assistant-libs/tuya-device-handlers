@@ -1,6 +1,6 @@
-"""Quirk for WIFI thermostat (product_id tqS7rb8AmQtwAza1).
+"""Quirk for Cosytoes Curve-W thermostat (product_id tqS7rb8AmQtwAza1).
 
-Sold in the UK as the Easy Bathrooms Curve Wi-Fi Touchscreen Thermostat:
+Sold in the UK by Easy Bathrooms:
 https://www.easybathrooms.com/curve-wifi-touchscreen-thermostat
 
 The thermostat controls underfloor heating and has two sensors: one for the
@@ -19,7 +19,12 @@ from tuya_device_handlers.const import DPMode
 
 (
     DeviceQuirk()
-    .applies_to(product_id="tqS7rb8AmQtwAza1")
+    .applies_to(
+        product_id="tqS7rb8AmQtwAza1",
+        manufacturer="Cosytoes",
+        model="Curve",
+        model_id="Curve-W",
+    )
     .add_dpid_integer(
         dpid=105,
         dpcode="temp_current",
