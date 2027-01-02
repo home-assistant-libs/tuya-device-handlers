@@ -1,5 +1,8 @@
 """Quirk for WIFI thermostat (product_id tqS7rb8AmQtwAza1).
 
+Sold in the UK as the Easy Bathrooms Curve Wi-Fi Touchscreen Thermostat:
+https://www.easybathrooms.com/curve-wifi-touchscreen-thermostat
+
 The thermostat controls underfloor heating and has two sensors: one for the
 room and an external probe for the floor. The cloud declares neither, but the
 device reports the room temperature on DP 105 and the floor temperature on
