@@ -1,0 +1,159 @@
+{
+  "name": "太阳能热水器控制器",
+  "category": "rs",
+  "product_id": "jgztdpcnyjay4uda",
+  "product_name": "Solar Water Heater Controller",
+  "online": true,
+  "sub": false,
+  "time_zone": "+08:00",
+  "active_time": "2026-07-13T10:44:35+00:00",
+  "create_time": "2026-07-13T10:44:35+00:00",
+  "update_time": "2026-07-13T10:44:35+00:00",
+  "function": {
+    "switch": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "temp_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":10,\"max\":85,\"scale\":0,\"step\":1}"
+    },
+    "instant_heating": {
+      "type": "Boolean",
+      "value": "{}"
+    },
+    "temp_set_f": {
+      "type": "Integer",
+      "value": "{\"unit\":\"˚C\",\"min\":10,\"max\":85,\"scale\":0,\"step\":1}"
+    }
+  },
+  "local_strategy": {
+    "1": {
+      "value_convert": "default",
+      "status_code": "switch",
+      "config_item": {
+        "statusFormat": "{\"switch\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    },
+    "3": {
+      "value_convert": "default",
+      "status_code": "temp_current",
+      "config_item": {
+        "statusFormat": "{\"temp_current\":\"$\"}",
+        "valueDesc": "{\"unit\":\"℃\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    },
+    "4": {
+      "value_convert": "default",
+      "status_code": "temp_set",
+      "config_item": {
+        "statusFormat": "{\"temp_set\":\"$\"}",
+        "valueDesc": "{\"unit\":\"℃\",\"min\":10,\"max\":85,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    },
+    "8": {
+      "value_convert": "default",
+      "status_code": "instant_heating",
+      "config_item": {
+        "statusFormat": "{\"instant_heating\":\"$\"}",
+        "valueDesc": "{}",
+        "valueType": "Boolean",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    },
+    "10": {
+      "value_convert": "default",
+      "status_code": "power_consumption",
+      "config_item": {
+        "statusFormat": "{\"power_consumption\":\"$\"}",
+        "valueDesc": "{\"unit\":\"KwH\",\"min\":0,\"max\":65535,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    },
+    "13": {
+      "value_convert": "default",
+      "status_code": "fault",
+      "config_item": {
+        "statusFormat": "{\"fault\":\"$\"}",
+        "valueDesc": "{\"label\":[\"E1\",\"E2\",\"E3\",\"E4\",\"E5\",\"E6\",\"E7\",\"E8\"]}",
+        "valueType": "bitmap",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    },
+    "15": {
+      "value_convert": "default",
+      "status_code": "temp_set_f",
+      "config_item": {
+        "statusFormat": "{\"temp_set_f\":\"$\"}",
+        "valueDesc": "{\"unit\":\"˚C\",\"min\":10,\"max\":85,\"scale\":0,\"step\":1}",
+        "valueType": "Integer",
+        "enumMappingMap": {},
+        "pid": "jgztdpcnyjay4uda"
+      }
+    }
+  },
+  "status_range": {
+    "switch": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "temp_current": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":0,\"max\":100,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "temp_set": {
+      "type": "Integer",
+      "value": "{\"unit\":\"℃\",\"min\":10,\"max\":85,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "instant_heating": {
+      "type": "Boolean",
+      "value": "{}",
+      "report_type": null
+    },
+    "power_consumption": {
+      "type": "Integer",
+      "value": "{\"unit\":\"KwH\",\"min\":0,\"max\":65535,\"scale\":0,\"step\":1}",
+      "report_type": null
+    },
+    "fault": {
+      "type": "bitmap",
+      "value": "{\"label\":[\"E1\",\"E2\",\"E3\",\"E4\",\"E5\",\"E6\",\"E7\",\"E8\"]}",
+      "report_type": null
+    },
+    "temp_set_f": {
+      "type": "Integer",
+      "value": "{\"unit\":\"˚C\",\"min\":10,\"max\":85,\"scale\":0,\"step\":1}",
+      "report_type": null
+    }
+  },
+  "status": {
+    "switch": false,
+    "temp_current": 52,
+    "temp_set": 60,
+    "instant_heating": false,
+    "power_consumption": 617,
+    "fault": 0,
+    "temp_set_f": 61
+  },
+  "set_up": true,
+  "support_local": true,
+  "quirk": null,
+  "warnings": null
+}
